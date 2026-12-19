@@ -35,3 +35,21 @@ def test_per_email_delay_grows_and_is_capped():
     assert g.wait("a@x", "9.9.9.9") == 0
 
 
+def test_limiter_memory_is_bounded_and_expires():
+    clock = [0.0]
+    lim = ratelimit.WindowCounter(limit=3, window_s=60, maxsize=1000, clock=lambda: clock[0])
+    for i in range(50_000):
+        lim.hit(f"k{i}")
+    assert len(lim) <= 1000
+    lim.hit("x")
+    clock[0] += 61
+    assert lim.retry_after("x") == 0 and "x" not in lim
+
+
+def test_login_guard_memory_is_bounded():
+    g = ratelimit.LoginGuard(pair_max=10, window_s=900, maxsize=500)
+    for i in range(20_000):
+        g.failed(f"user{i}@x", f"10.0.{i % 250}.{i % 199}")
+    assert g.size() <= 1000
+
+
