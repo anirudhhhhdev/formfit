@@ -20,13 +20,29 @@ logging.basicConfig(level=settings.log_level.upper(),
 log = logging.getLogger("formfit")
 
 
+async def _indexes_with_retry() -> None:
+    """Create indexes in the background, retrying while the database is unreachable, so the app can
+    boot (and report `degraded` on /api/health) during a database outage instead of crashing."""
+    delay = 2.0
+    while True:
+        try:
+            await ensure_indexes()
+            log.info("database indexes ready")
+            return
+        except Exception as e:  # noqa: BLE001 - retry any failure
+            log.warning("could not create indexes (%s); retrying in %.0fs", type(e).__name__, delay)
+            await asyncio.sleep(delay)
+            delay = min(delay * 2, 60.0)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    await ensure_indexes()
+    index_task = asyncio.create_task(_indexes_with_retry())
     model = await run_in_threadpool(get_model)  # load the classifiers once
     if not model.ready:
         log.warning("starting in DEGRADED mode: %s", model.error)
     yield
+    index_task.cancel()
     await close_client()
 
 
@@ -109,11 +125,10 @@ async def health():
     except Exception as e:  # noqa: BLE001 - report, don't crash
         log.warning("health: database unreachable (%s)", type(e).__name__)
         db_state = "unreachable"
-    body = {
-        "status": "ok" if m.ready and db_state == "connected" else "degraded",
-        "db": db_state,
-        "model": m.ready,
-        "model_version": m.bundle.get("version") if m.ready else None,
-        "model_error": m.error,
-    }
+    body: dict = {"status": "ok" if m.ready and db_state == "connected" else "degraded"}
+    if settings.env.lower() == "development":
+        # details only locally: in production they would tell anyone which model version and which
+        # error message the server has (operators read them in the Render logs instead)
+        body.update({"db": db_state, "model": m.ready,
+                     "model_version": m.bundle.get("version") if m.ready else None, "model_error": m.error})
     return body if db_state == "connected" else JSONResponse(body, status_code=503)

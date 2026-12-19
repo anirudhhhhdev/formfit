@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import { api, tokenStore } from "./api";
+import { ApiError, api, tokenStore } from "./api";
 
 export type User = { id: string; name: string; email: string };
 type AuthResp = { token: string; user: User };
@@ -13,6 +13,8 @@ type AuthCtx = {
 };
 
 const Ctx = createContext<AuthCtx | null>(null);
+export const ME_RETRIES = 30;
+export const ME_RETRY_MS = 3000;
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -20,7 +22,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!tokenStore.get()) { setLoading(false); return; }
-    api<User>("/api/auth/me").then(setUser).catch(() => tokenStore.set(null)).finally(() => setLoading(false));
+    let cancelled = false;
+    // Only a 401 means the saved session is invalid. A 503 (database down), a 502/504 from the
+    // proxy or a network error usually means the free server is still waking up: keep the token
+    // and try again for up to ~90 s instead of logging the user out.
+    const attempt = async (n: number) => {
+      try {
+        const u = await api<User>("/api/auth/me");
+        if (!cancelled) { setUser(u); setLoading(false); }
+      } catch (e) {
+        if (cancelled) return;
+        if ((e instanceof ApiError && e.status === 401) || n >= ME_RETRIES) { setLoading(false); return; }
+        setTimeout(() => attempt(n + 1), ME_RETRY_MS);
+      }
+    };
+    attempt(1);
+    return () => { cancelled = true; };
   }, []);
 
   const finish = (r: AuthResp) => { tokenStore.set(r.token); setUser(r.user); };
