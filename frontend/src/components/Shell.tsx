@@ -1,4 +1,4 @@
-import { History, Info, LineChart, LogOut, ScanLine, Upload } from "lucide-react";
+import { History, Info, LineChart, LogOut, ScanLine, Upload, UserRound } from "lucide-react";
 import { NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../lib/auth";
 
@@ -8,6 +8,7 @@ const NAV = [
   { to: "/history", label: "History", icon: History },
   { to: "/progress", label: "Progress", icon: LineChart },
   { to: "/about", label: "About", icon: Info },
+  { to: "/account", label: "Account", icon: UserRound },
 ];
 
 export function Logo() {
@@ -47,10 +48,15 @@ export default function Shell() {
         </div>
       </aside>
       <main className="main">
+        {user?.is_demo && (
+          <p className="demo-strip" role="note" data-testid="demo-strip">
+            Demo account: shared with everyone, simulated data, resets automatically.
+          </p>
+        )}
         <Outlet />
         <footer className="app-foot">
           Not medical advice. FormFit gives general technique feedback and cannot assess injury risk.{" "}
-          <NavLink to="/about">How it works</NavLink>
+          <NavLink to="/about">How it works</NavLink> · <NavLink to="/privacy">Privacy</NavLink>
         </footer>
       </main>
     </div>

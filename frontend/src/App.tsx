@@ -12,6 +12,8 @@ const Upload = lazy(() => import("./pages/Upload"));
 const Progress = lazy(() => import("./pages/Progress"));
 const SessionDetail = lazy(() => import("./pages/SessionDetail"));
 const About = lazy(() => import("./pages/About"));
+const Account = lazy(() => import("./pages/Account"));
+const Privacy = lazy(() => import("./pages/Privacy"));
 const wrap = (el: React.ReactNode) => <Suspense fallback={<div className="page muted">Loading…</div>}>{el}</Suspense>;
 
 function Protected() {
@@ -28,6 +30,7 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<Login />} />
+          <Route path="/privacy" element={wrap(<Privacy />)} />
           <Route element={<Protected />}>
             <Route index element={wrap(<Train />)} />
             <Route path="upload" element={wrap(<Upload />)} />
@@ -35,6 +38,7 @@ export default function App() {
             <Route path="history/:id" element={wrap(<SessionDetail />)} />
             <Route path="progress" element={wrap(<Progress />)} />
             <Route path="about" element={wrap(<About />)} />
+            <Route path="account" element={wrap(<Account />)} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

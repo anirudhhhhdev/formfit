@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { ApiError, api, tokenStore } from "./api";
 
-export type User = { id: string; name: string; email: string };
+export type User = { id: string; name: string; email: string; is_demo?: boolean };
 type AuthResp = { token: string; user: User };
 
 type AuthCtx = {
@@ -10,6 +10,8 @@ type AuthCtx = {
   login: (email: string, password: string) => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<void>;
   logout: () => void;
+  /** store a new token for the same user (after a password change) */
+  replaceToken: (token: string) => void;
 };
 
 const Ctx = createContext<AuthCtx | null>(null);
@@ -48,8 +50,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     finish(await api<AuthResp>("/api/auth/register", { method: "POST", json: { name, email, password } }));
   }, []);
   const logout = useCallback(() => { tokenStore.set(null); setUser(null); }, []);
+  const replaceToken = useCallback((t: string) => tokenStore.set(t), []);
 
-  return <Ctx.Provider value={{ user, loading, login, register, logout }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ user, loading, login, register, logout, replaceToken }}>{children}</Ctx.Provider>;
 }
 
 // eslint-disable-next-line react-refresh/only-export-components
