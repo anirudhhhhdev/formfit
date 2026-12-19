@@ -7,13 +7,14 @@ from pymongo.errors import DuplicateKeyError
 from .clientip import client_ip
 from .config import get_settings
 from .db import get_db
-from .ratelimit import LoginGuard
+from .ratelimit import LoginGuard, WindowCounter, enforce
 from .security import create_token, current_user, hash_password, verify_password
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 _s = get_settings()
 login_guard = LoginGuard(_s.login_max_failures, _s.login_window_seconds, _s.login_email_free_failures,
                          _s.login_email_max_delay_seconds, _s.ratelimit_max_keys)
+register_limiter = WindowCounter(_s.register_limit_per_hour, 3600, _s.ratelimit_max_keys)
 
 
 class RegisterIn(BaseModel):
@@ -32,7 +33,8 @@ def public_user(u: dict) -> dict:
 
 
 @router.post("/register", status_code=201)
-async def register(body: RegisterIn):
+async def register(body: RegisterIn, request: Request):
+    enforce(register_limiter, client_ip(request), "new accounts from this network")
     doc = {
         "name": body.name.strip(),
         "email": body.email.lower(),

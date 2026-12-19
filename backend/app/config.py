@@ -30,6 +30,9 @@ class Settings(BaseSettings):
     # how many proxies in front of the app append to X-Forwarded-For (0 = trust none; Render = 1).
     # See app/clientip.py: only the entries those proxies added are used, never the leftmost.
     trusted_proxy_hops: int = 0
+    register_limit_per_hour: int = 5          # new accounts per client IP per hour
+    session_writes_per_hour: int = 60         # POST /api/sessions and .../finish, per user per hour
+    session_writes_per_ip_hour: int = 300     # the same, per client IP per hour
     stale_session_hours: int = 6        # active sessions older than this are marked abandoned
     cors_origins: str = "http://localhost:5175,http://127.0.0.1:5175"
 

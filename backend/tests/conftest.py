@@ -2,6 +2,11 @@ import os
 import uuid
 
 os.environ["MONGO_DB"] = f"test_{uuid.uuid4().hex[:8]}"
+# the test client registers many users and sessions from one address; the limits themselves are
+# tested with their own small limiters (tests/test_write_limits.py)
+os.environ.setdefault("REGISTER_LIMIT_PER_HOUR", "100000")
+os.environ.setdefault("SESSION_WRITES_PER_HOUR", "100000")
+os.environ.setdefault("SESSION_WRITES_PER_IP_HOUR", "100000")
 
 import pytest
 from fastapi.testclient import TestClient

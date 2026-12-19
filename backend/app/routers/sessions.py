@@ -2,17 +2,27 @@ from datetime import datetime, timedelta, timezone
 
 from bson import ObjectId
 from bson.errors import InvalidId
-from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from starlette.concurrency import run_in_threadpool
 
+from ..clientip import client_ip
 from ..config import get_settings
 from ..db import get_db
 from ..schemas import Exercise, SessionCreate, SessionFinish
 from ..security import current_user
 from ..services.form_model import get_model
+from ..ratelimit import WindowCounter, enforce
 from ..services.sessions import build_finished
 
 router = APIRouter(prefix="/api/sessions", tags=["sessions"])
+_s = get_settings()
+write_limiter = WindowCounter(_s.session_writes_per_hour, 3600, _s.ratelimit_max_keys)
+write_ip_limiter = WindowCounter(_s.session_writes_per_ip_hour, 3600, _s.ratelimit_max_keys)
+
+
+def limit_writes(request: Request, user: dict) -> None:
+    enforce(write_limiter, f"user:{user['_id']}", "workout saves")
+    enforce(write_ip_limiter, f"ip:{client_ip(request)}", "workout saves from this network")
 
 
 def _oid(value: str) -> ObjectId:
@@ -42,7 +52,8 @@ def _decode_cursor(cursor: str) -> tuple[datetime, ObjectId]:
 
 
 @router.post("", status_code=201)
-async def create_session(body: SessionCreate, user: dict = Depends(current_user)):
+async def create_session(body: SessionCreate, request: Request, user: dict = Depends(current_user)):
+    limit_writes(request, user)
     now = datetime.now(timezone.utc)
     db = get_db()
     # sessions left open (tab closed mid-workout) are closed off instead of piling up
@@ -65,7 +76,8 @@ async def create_session(body: SessionCreate, user: dict = Depends(current_user)
 
 
 @router.post("/{session_id}/finish")
-async def finish_session(session_id: str, body: SessionFinish, user: dict = Depends(current_user)):
+async def finish_session(session_id: str, body: SessionFinish, request: Request, user: dict = Depends(current_user)):
+    limit_writes(request, user)
     db = get_db()
     sess = await db.sessions.find_one({"_id": _oid(session_id), "user_id": user["_id"]})
     if not sess:

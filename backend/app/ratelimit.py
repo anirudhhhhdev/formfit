@@ -110,3 +110,14 @@ class LoginGuard:
 
     def size(self) -> int:
         return len(self._pairs) + len(self._emails)
+
+
+def enforce(limiter: WindowCounter, key: str, what: str) -> None:
+    """Count one event; raise 429 with Retry-After when the limit is reached."""
+    from fastapi import HTTPException
+
+    wait = limiter.hit(key)
+    if wait:
+        mins = max(1, round(wait / 60))
+        raise HTTPException(429, f"Too many {what}. Please try again in about {mins} min.",
+                            headers={"Retry-After": str(wait)})
