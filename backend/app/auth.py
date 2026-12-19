@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, EmailStr, Field
 from pymongo.errors import DuplicateKeyError
 
+from .clientip import client_ip
 from .config import get_settings
 from .db import get_db
 from .ratelimit import LoginGuard
@@ -49,7 +50,7 @@ async def register(body: RegisterIn):
 
 @router.post("/login")
 async def login(body: LoginIn, request: Request):
-    email, ip = body.email.lower(), (request.client.host if request.client else "-")
+    email, ip = body.email.lower(), client_ip(request)
     wait = login_guard.wait(email, ip)
     if wait:
         msg = f"Too many failed sign-in attempts. Try again in {wait} s." if wait < 60 else \
