@@ -97,11 +97,26 @@ describe("Login", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Incorrect email or password");
   });
 
-  it("requires a name and a 6+ character password when registering", () => {
+  it("requires a name and an 8+ character password when registering", () => {
     renderLogin();
     fireEvent.click(screen.getByRole("button", { name: /create an account/i }));
     expect(screen.getByLabelText("Name")).toBeRequired();
-    expect(screen.getByLabelText("Password")).toHaveAttribute("minLength", "6");
+    expect(screen.getByLabelText("Password")).toHaveAttribute("minLength", "8");
+  });
+
+  it("does not impose the sign-up minimum on sign-in (older accounts)", () => {
+    renderLogin();
+    expect(screen.getByLabelText("Password")).not.toHaveAttribute("minLength");
+  });
+
+  it("rejects a password over 72 bytes before sending it", async () => {
+    renderLogin();
+    fireEvent.click(screen.getByRole("button", { name: /create an account/i }));
+    fireEvent.change(screen.getByLabelText("Name"), { target: { value: "A" } });
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "a@example.com" } });
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "💪".repeat(19) } });
+    fireEvent.click(screen.getByRole("button", { name: "Create account" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("72 bytes");
   });
 });
 

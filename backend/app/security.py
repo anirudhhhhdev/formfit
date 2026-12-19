@@ -12,12 +12,23 @@ from .db import get_db
 bearer = HTTPBearer(auto_error=False)
 
 
+# bcrypt only uses the first 72 bytes of a password, and bcrypt >= 5 raises ValueError for longer
+# input. The API rejects longer passwords at sign-up (schemas), and verification never raises.
+BCRYPT_MAX_BYTES = 72
+
+
 def hash_password(password: str) -> str:
-    return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
+    raw = password.encode("utf-8")
+    if len(raw) > BCRYPT_MAX_BYTES:
+        raise ValueError(f"password is longer than {BCRYPT_MAX_BYTES} bytes")
+    return bcrypt.hashpw(raw, bcrypt.gensalt()).decode()
 
 
 def verify_password(password: str, hashed: str) -> bool:
-    return bcrypt.checkpw(password.encode(), hashed.encode())
+    try:
+        return bcrypt.checkpw(password.encode("utf-8"), hashed.encode())
+    except (ValueError, TypeError):
+        return False   # over-long password or a malformed stored hash: simply not a match
 
 
 def create_token(user_id: str) -> str:

@@ -18,6 +18,11 @@ export default function Login() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     setError(null);
+    // bcrypt (the server's password hash) only accepts up to 72 bytes; emoji count as 4
+    if (mode === "register" && new TextEncoder().encode(password).length > 72) {
+      setError("Password is too long: at most 72 bytes (72 plain letters or digits; emoji and accented letters count more).");
+      return;
+    }
     setBusy(true);
     try {
       if (mode === "login") await login(email, password);
@@ -59,9 +64,12 @@ export default function Login() {
           </label>
           <label className="field">
             <span>Password</span>
-            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6}
-              autoComplete={mode === "login" ? "current-password" : "new-password"} />
+            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required
+              minLength={mode === "register" ? 8 : undefined}
+              autoComplete={mode === "login" ? "current-password" : "new-password"}
+              aria-describedby={mode === "register" ? "pw-hint" : undefined} />
           </label>
+          {mode === "register" && <small id="pw-hint" className="muted field-hint">At least 8 characters.</small>}
           {error && <p className="alert" role="alert">{error}</p>}
           <button className="btn primary wide" disabled={busy} type="submit">
             {busy ? "Please wait…" : mode === "login" ? "Sign in" : "Create account"}

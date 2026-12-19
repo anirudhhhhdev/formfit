@@ -1,14 +1,14 @@
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, field_validator
 from pymongo.errors import DuplicateKeyError
 
 from .clientip import client_ip
 from .config import get_settings
 from .db import get_db
 from .ratelimit import LoginGuard, WindowCounter, enforce
-from .security import create_token, current_user, hash_password, verify_password
+from .security import BCRYPT_MAX_BYTES, create_token, current_user, hash_password, verify_password
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 _s = get_settings()
@@ -17,15 +17,33 @@ login_guard = LoginGuard(_s.login_max_failures, _s.login_window_seconds, _s.logi
 register_limiter = WindowCounter(_s.register_limit_per_hour, 3600, _s.ratelimit_max_keys)
 
 
+PASSWORD_MIN_CHARS = 8
+
+
+def check_new_password(v: str) -> str:
+    """At least 8 characters and at most 72 bytes in UTF-8 (bcrypt's limit; an emoji is 4 bytes)."""
+    if len(v) < PASSWORD_MIN_CHARS:
+        raise ValueError(f"Password must be at least {PASSWORD_MIN_CHARS} characters")
+    if len(v.encode("utf-8")) > BCRYPT_MAX_BYTES:
+        raise ValueError(f"Password must be at most {BCRYPT_MAX_BYTES} bytes "
+                         "(72 plain letters or digits; emoji and accented letters count as 2-4)")
+    return v
+
+
 class RegisterIn(BaseModel):
     name: str = Field(min_length=1, max_length=60)
     email: EmailStr
-    password: str = Field(min_length=6, max_length=128)
+    password: str
+
+    @field_validator("password")
+    @classmethod
+    def _password_rules(cls, v: str) -> str:
+        return check_new_password(v)
 
 
 class LoginIn(BaseModel):
     email: EmailStr
-    password: str
+    password: str = Field(max_length=1024)
 
 
 def public_user(u: dict) -> dict:
