@@ -32,10 +32,12 @@ def verify_password(password: str, hashed: str) -> bool:
         return False   # over-long password or a malformed stored hash: simply not a match
 
 
-def create_token(user_id: str) -> str:
+def create_token(user_id: str, token_version: int = 0) -> str:
+    """`tv` is the user's token_version at signing time. Raising the stored version (password change,
+    "log out everywhere", deletion) makes every older token invalid at once."""
     s = get_settings()
     exp = datetime.now(timezone.utc) + timedelta(minutes=s.jwt_expire_minutes)
-    return jwt.encode({"sub": user_id, "exp": exp}, s.jwt_secret, algorithm="HS256")
+    return jwt.encode({"sub": user_id, "tv": token_version, "exp": exp}, s.jwt_secret, algorithm="HS256")
 
 
 async def current_user(creds: HTTPAuthorizationCredentials | None = Depends(bearer)) -> dict:
@@ -46,6 +48,7 @@ async def current_user(creds: HTTPAuthorizationCredentials | None = Depends(bear
     try:
         payload = jwt.decode(creds.credentials, get_settings().jwt_secret, algorithms=["HS256"])
         user_id = ObjectId(payload["sub"])
+        token_version = int(payload.get("tv", 0))
     except Exception:  # noqa: BLE001 - any decoding problem means "not a valid token"
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid or expired session")
     try:
@@ -53,6 +56,6 @@ async def current_user(creds: HTTPAuthorizationCredentials | None = Depends(bear
     except PyMongoError:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "The database is unavailable. Please try again shortly.",
                             headers={"Retry-After": "10"})
-    if not user:
+    if not user or user.get("token_version", 0) != token_version:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid or expired session")
     return user
