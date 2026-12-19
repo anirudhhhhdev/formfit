@@ -33,6 +33,7 @@ class Settings(BaseSettings):
     register_limit_per_hour: int = 5          # new accounts per client IP per hour
     session_writes_per_hour: int = 60         # POST /api/sessions and .../finish, per user per hour
     session_writes_per_ip_hour: int = 300     # the same, per client IP per hour
+    demo_sessions_per_hour: int = 20          # new sessions on the shared public demo account
     stale_session_hours: int = 6        # active sessions older than this are marked abandoned
     cors_origins: str = "http://localhost:5175,http://127.0.0.1:5175"
 

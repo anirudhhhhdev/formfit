@@ -18,6 +18,7 @@ router = APIRouter(prefix="/api/sessions", tags=["sessions"])
 _s = get_settings()
 write_limiter = WindowCounter(_s.session_writes_per_hour, 3600, _s.ratelimit_max_keys)
 write_ip_limiter = WindowCounter(_s.session_writes_per_ip_hour, 3600, _s.ratelimit_max_keys)
+demo_limiter = WindowCounter(_s.demo_sessions_per_hour, 3600, 10)
 
 
 def limit_writes(request: Request, user: dict) -> None:
@@ -54,6 +55,8 @@ def _decode_cursor(cursor: str) -> tuple[datetime, ObjectId]:
 @router.post("", status_code=201)
 async def create_session(body: SessionCreate, request: Request, user: dict = Depends(current_user)):
     limit_writes(request, user)
+    if user.get("is_demo"):  # everyone shares this account: cap what one visitor can add
+        enforce(demo_limiter, "demo", "new sessions on the shared demo account")
     now = datetime.now(timezone.utc)
     db = get_db()
     # sessions left open (tab closed mid-workout) are closed off instead of piling up

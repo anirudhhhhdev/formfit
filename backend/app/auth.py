@@ -8,6 +8,7 @@ from .clientip import client_ip
 from .config import get_settings
 from .db import get_db
 from .ratelimit import LoginGuard, WindowCounter, enforce
+from .services import demo
 from .security import BCRYPT_MAX_BYTES, create_token, current_user, hash_password, verify_password
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
@@ -47,7 +48,7 @@ class LoginIn(BaseModel):
 
 
 def public_user(u: dict) -> dict:
-    return {"id": str(u["_id"]), "name": u["name"], "email": u["email"]}
+    return {"id": str(u["_id"]), "name": u["name"], "email": u["email"], "is_demo": bool(u.get("is_demo"))}
 
 
 @router.post("/register", status_code=201)
@@ -81,6 +82,7 @@ async def login(body: LoginIn, request: Request):
         login_guard.failed(email, ip)
         raise HTTPException(401, "Incorrect email or password")
     login_guard.succeeded(email, ip)
+    demo.maybe_reseed(get_db(), u)   # the demo account refreshes itself when its data is old
     return {"token": create_token(str(u["_id"])), "user": public_user(u)}
 
 
