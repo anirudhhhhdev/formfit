@@ -6,12 +6,13 @@ from pymongo.errors import DuplicateKeyError
 
 from .config import get_settings
 from .db import get_db
-from .ratelimit import FailureLimiter
+from .ratelimit import LoginGuard
 from .security import create_token, current_user, hash_password, verify_password
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 _s = get_settings()
-login_limiter = FailureLimiter(_s.login_max_failures, _s.login_window_seconds)
+login_guard = LoginGuard(_s.login_max_failures, _s.login_window_seconds, _s.login_email_free_failures,
+                         _s.login_email_max_delay_seconds, _s.ratelimit_max_keys)
 
 
 class RegisterIn(BaseModel):
@@ -48,16 +49,17 @@ async def register(body: RegisterIn):
 
 @router.post("/login")
 async def login(body: LoginIn, request: Request):
-    key = f"{body.email.lower()}|{request.client.host if request.client else '-'}"
-    wait = login_limiter.blocked(key)
+    email, ip = body.email.lower(), (request.client.host if request.client else "-")
+    wait = login_guard.wait(email, ip)
     if wait:
-        raise HTTPException(429, f"Too many failed sign-in attempts. Try again in {wait // 60 + 1} min.",
-                            headers={"Retry-After": str(wait)})
-    u = await get_db().users.find_one({"email": body.email.lower()})
+        msg = f"Too many failed sign-in attempts. Try again in {wait} s." if wait < 60 else \
+            f"Too many failed sign-in attempts. Try again in {wait // 60 + 1} min."
+        raise HTTPException(429, msg, headers={"Retry-After": str(wait)})
+    u = await get_db().users.find_one({"email": email})
     if not u or not verify_password(body.password, u["password_hash"]):
-        login_limiter.fail(key)
+        login_guard.failed(email, ip)
         raise HTTPException(401, "Incorrect email or password")
-    login_limiter.reset(key)
+    login_guard.succeeded(email, ip)
     return {"token": create_token(str(u["_id"])), "user": public_user(u)}
 
 

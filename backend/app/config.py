@@ -24,6 +24,9 @@ class Settings(BaseSettings):
     max_body_bytes: int = 1_000_000
     login_max_failures: int = 10        # per email + client IP ...
     login_window_seconds: int = 900     # ... within this window
+    login_email_free_failures: int = 10       # per email (any IP): failures before the delay starts
+    login_email_max_delay_seconds: int = 30   # the per-email delay doubles per failure up to this
+    ratelimit_max_keys: int = 10_000          # bound on keys held by each in-memory limiter
     stale_session_hours: int = 6        # active sessions older than this are marked abandoned
     cors_origins: str = "http://localhost:5175,http://127.0.0.1:5175"
 
