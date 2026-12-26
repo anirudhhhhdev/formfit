@@ -8,9 +8,11 @@ Steps: fetch clips (manifest) -> extract landmarks (Python MediaPipe, 15 fps, ca
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 from collections import Counter, defaultdict
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 from .extract import LANDMARKS, extract
@@ -84,10 +86,11 @@ def _model_summary(rows: list[dict]) -> dict:
 def run(cfg: dict, out_dir: Path) -> dict:
     manifest = load_manifest()
     fps = cfg.get("analysis_fps", 15.0)
-    status = {}
-    for clip in manifest["clips"]:
-        p = _landmarks_for(clip, fps)
-        status[clip["id"]] = "ok" if p else "unavailable"
+    for clip in manifest["clips"]:   # downloads one at a time (the hosts rate-limit) ...
+        fetch(clip)
+    with ProcessPoolExecutor(max_workers=min(4, os.cpu_count() or 1)) as pool:   # ... pose estimation in parallel
+        paths = list(pool.map(_landmarks_for, manifest["clips"], [fps] * len(manifest["clips"])))
+    status = {c["id"]: "ok" if p else "unavailable" for c, p in zip(manifest["clips"], paths)}
     npx = shutil.which("npx") or shutil.which("npx.cmd")
     if not npx:
         raise RuntimeError("npx not found: install Node.js and run `npm install` in frontend/")
@@ -100,14 +103,14 @@ def run(cfg: dict, out_dir: Path) -> dict:
     for r in rows:
         c = by_id[r["id"]]
         r.update({"license": c["license"], "view": c.get("view"), "gt_method": c.get("gt_method"),
-                  "status": status[r["id"]], "source_type": c.get("source_type"),
+                  "status": status[r["id"]], "split": c.get("split"), "source_type": c.get("source_type"),
                   "conditions": c.get("conditions", []), "gt_verified_by_hand": c.get("gt_verified_by_hand")})
         r["fault_agreement"] = _fault_agreement(c.get("fault_labels"), r.get("reps") or [])
     raw.write_text(json.dumps(rows, indent=1))
     per_ex = defaultdict(list)
     for r in rows:
         per_ex[r["exercise"]].append(r)
-    table = [{k: r.get(k) for k in ("id", "exercise", "view", "gt_reps", "pred_reps", "scored_reps",
+    table = [{k: r.get(k) for k in ("id", "split", "exercise", "view", "gt_reps", "pred_reps", "scored_reps",
                                      "mean_frame_confidence", "frames", "frames_with_pose", "model_status_counts",
                                      "source_type", "conditions", "gt_verified_by_hand",
                                      "status")} for r in rows]
@@ -116,15 +119,20 @@ def run(cfg: dict, out_dir: Path) -> dict:
                     "manifest_sha256": sha256(MANIFEST), "n_clips_listed": len(manifest["clips"])},
         "analysis_fps": fps,
         "overall": _metrics(rows),
+        "per_split": {sp: _metrics([r for r in rows if r["split"] == sp]) for sp in ("dev", "test")},
+        # the 13 gym clips had never been run before the split was made; the older test clips had
+        "test_never_seen": _metrics([r for r in rows if r["split"] == "test" and r["id"].startswith("gym_")]),
+        "original_11": _metrics([r for r in rows if not r["id"].startswith("gym_")]),
         "per_exercise": {ex: _metrics(rs) for ex, rs in sorted(per_ex.items())},
         "per_source_type": {st: _metrics([r for r in rows if r.get("source_type") == st]) for st in ("filmed", "rendered")},
         "hand_verified_only": _metrics([r for r in rows if r.get("gt_verified_by_hand")]),
         "model_on_real_reps": _model_summary(rows),
         "clips": table,
-        "note": "Tiny sample: 1 Wikimedia Commons clip + 10 PushUpBench clips (5 filmed people, 5 rendered 3D avatars). Ground truth per manifest gt_method.",
+        "note": "Small sample: 1 Wikimedia Commons clip, 10 PushUpBench clips (5 filmed people, 5 rendered 3D avatars) and 13 short gym clips (filmed). Ground truth per manifest gt_method.",
     }
     # compact copy served by /api/model so the UI can show the measured numbers
     summary = {"run_id": out_dir.name, "dataset": report["dataset"], "overall": report["overall"],
+               "per_split": report["per_split"], "test_never_seen": report["test_never_seen"],
                "per_exercise": report["per_exercise"], "per_source_type": report["per_source_type"],
                "hand_verified_only": report["hand_verified_only"], "model_on_real_reps": report["model_on_real_reps"],
                "note": report["note"]}

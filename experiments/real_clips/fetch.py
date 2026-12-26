@@ -37,7 +37,25 @@ def load_manifest() -> dict:
 def clip_path(clip: dict) -> Path:
     if clip.get("local_path"):
         return ROOT / clip["local_path"]
+    if clip.get("parquet"):
+        return CACHE / f"{clip['id']}.mp4"
     return CACHE / f"{clip['id']}{Path(clip['url']).suffix.lower()}"
+
+
+def download(url: str, out: Path, retries: int, name: str) -> bool:
+    """Sequential download with growing pauses (servers answer 429 when asked too often)."""
+    part = out.with_suffix(".part")
+    for attempt in range(retries):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120) as r, open(part, "wb") as fh:
+                shutil.copyfileobj(r, fh)
+            part.replace(out)
+            return True
+        except Exception as e:  # noqa: BLE001 - any network problem: wait and try again
+            wait = 30 * (attempt + 1)
+            print(f"[fetch] {name}: {e}; retrying in {wait}s", flush=True)
+            time.sleep(wait)
+    return False
 
 
 def fetch(clip: dict, retries: int = 5) -> Path | None:
@@ -48,24 +66,35 @@ def fetch(clip: dict, retries: int = 5) -> Path | None:
         print(f"[fetch] {clip['id']}: local file missing: {out}")
         return None
     out.parent.mkdir(parents=True, exist_ok=True)
-    for attempt in range(retries):
-        try:
-            req = urllib.request.Request(clip["url"], headers=UA)
-            with urllib.request.urlopen(req, timeout=120) as r, open(out.with_suffix(".part"), "wb") as fh:
-                shutil.copyfileobj(r, fh)
-            out.with_suffix(".part").replace(out)
-            break
-        except Exception as e:  # 429 from Wikimedia is common
-            wait = 30 * (attempt + 1)
-            print(f"[fetch] {clip['id']}: {e}; retrying in {wait}s")
-            time.sleep(wait)
-    else:
+    if clip.get("parquet"):
+        return fetch_from_parquet(clip, out, retries)
+    if not download(clip["url"], out, retries, clip["id"]):
         return None
     digest = sha256(out)
     if clip.get("sha256") and digest != clip["sha256"]:
         print(f"[fetch] {clip['id']}: sha256 mismatch ({digest}), file changed upstream")
         return None
     print(f"[fetch] {clip['id']}: ok ({out.stat().st_size / 1e6:.1f} MB)")
+    return out
+
+
+def fetch_from_parquet(clip: dict, out: Path, retries: int) -> Path | None:
+    """Clips stored as rows of a (large) parquet file on Hugging Face: download it once, then cut out the row."""
+    import pyarrow.parquet as pq  # requirements-eval.txt
+
+    src = clip["parquet"]
+    pq_path = CACHE / "parquet" / src["dataset"].replace("/", "__") / Path(src["file"]).name
+    if not pq_path.exists():
+        pq_path.parent.mkdir(parents=True, exist_ok=True)
+        url = f"https://huggingface.co/datasets/{src['dataset']}/resolve/main/{src['file']}"
+        if not download(url, pq_path, retries, clip["id"]):
+            return None
+    row = pq.ParquetFile(pq_path).read(columns=["video"]).slice(src["row"], 1).to_pylist()[0]
+    out.write_bytes(row["video"]["bytes"])
+    if sha256(out) != clip["sha256"]:
+        print(f"[fetch] {clip['id']}: sha256 mismatch, file changed upstream")
+        return None
+    print(f"[fetch] {clip['id']}: ok")
     return out
 
 
