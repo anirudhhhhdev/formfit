@@ -39,7 +39,8 @@ def test_empty_session_is_valid(client):
 
 
 @pytest.mark.parametrize("payload", [
-    None, "not json", {"reps": "x", "duration_s": 1}, {"duration_s": 1},
+    # {"duration_s": 1} without reps is valid since B1: the server uses the reps sent during the workout
+    None, "not json", {"reps": "x", "duration_s": 1}, {"reps": []},
     {"reps": [_rep(ecc_s=-1)], "duration_s": 1},
     {"reps": [_rep(set=0)], "duration_s": 1},
     {"reps": [_rep(abstain_reason="x" * 500)], "duration_s": 1},

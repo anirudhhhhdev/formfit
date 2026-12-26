@@ -39,9 +39,9 @@ def test_session_lifecycle(client, auth_headers):
     assert [rep["i"] for rep in doc["reps"]] == list(range(1, 21))
     assert "detected" in doc["fatigue"] and len(doc["fatigue"]["index"]) == 20
 
-    # finishing twice is a conflict
+    # finishing twice (a retry after a lost response) returns the finished session unchanged (B1)
     r = client.post(f"/api/sessions/{sid}/finish", json={"reps": [], "duration_s": 1}, headers=auth_headers)
-    assert r.status_code == 409
+    assert r.status_code == 200 and r.json()["summary"]["total_reps"] == 20
 
     detail = client.get(f"/api/sessions/{sid}", headers=auth_headers).json()
     assert detail["id"] == sid and len(detail["reps"]) == 20

@@ -12,6 +12,8 @@ Exercise = Literal["squat", "pushup", "curl", "press", "lunge"]
 class SessionCreate(BaseModel):
     exercise: Exercise
     source: Literal["live", "upload"] = "live"
+    # random id made by the browser: creating the same session twice (a retry) returns the first one
+    client_id: str | None = Field(default=None, min_length=8, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
 
 
 class RepIn(BaseModel):
@@ -52,8 +54,20 @@ class RepIn(BaseModel):
         return {k: round(float(x), 4) for k, x in v.items() if k in FEATURES and math.isfinite(x) and abs(x) < 1e4}
 
 
+MAX_REPS = 500
+
+
+class RepAt(RepIn):
+    index: int = Field(ge=0, lt=MAX_REPS, description="0-based position of the rep in the session")
+
+
+class RepBatch(BaseModel):
+    reps: list[RepAt] = Field(min_length=1, max_length=50)
+
+
 class SessionFinish(BaseModel):
-    reps: list[RepIn] = Field(max_length=500)
+    # None or empty: use the reps already sent through POST /api/sessions/{id}/reps
+    reps: list[RepIn] | None = Field(default=None, max_length=MAX_REPS)
     duration_s: float = Field(ge=0, le=6 * 3600)
 
 

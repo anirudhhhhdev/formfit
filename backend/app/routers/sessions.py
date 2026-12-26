@@ -3,12 +3,14 @@ from datetime import datetime, timedelta, timezone
 from bson import ObjectId
 from bson.errors import InvalidId
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from pymongo import ReturnDocument
+from pymongo.errors import DuplicateKeyError
 from starlette.concurrency import run_in_threadpool
 
 from ..clientip import client_ip
 from ..config import get_settings
 from ..db import get_db
-from ..schemas import Exercise, SessionCreate, SessionFinish
+from ..schemas import Exercise, RepBatch, SessionCreate, SessionFinish
 from ..security import current_user
 from ..services.form_model import get_model
 from ..ratelimit import WindowCounter, enforce
@@ -19,6 +21,7 @@ _s = get_settings()
 write_limiter = WindowCounter(_s.session_writes_per_hour, 3600, _s.ratelimit_max_keys)
 write_ip_limiter = WindowCounter(_s.session_writes_per_ip_hour, 3600, _s.ratelimit_max_keys)
 demo_limiter = WindowCounter(_s.demo_sessions_per_hour, 3600, 10)
+rep_limiter = WindowCounter(_s.rep_batches_per_hour, 3600, _s.ratelimit_max_keys)
 
 
 def limit_writes(request: Request, user: dict) -> None:
@@ -37,6 +40,7 @@ def serialize(doc: dict) -> dict:
     doc = dict(doc)
     doc["id"] = str(doc.pop("_id"))
     doc.pop("user_id", None)
+    doc.pop("pending", None)
     return doc
 
 
@@ -53,7 +57,13 @@ def _decode_cursor(cursor: str) -> tuple[datetime, ObjectId]:
 
 
 @router.post("", status_code=201)
-async def create_session(body: SessionCreate, request: Request, user: dict = Depends(current_user)):
+async def create_session(body: SessionCreate, request: Request, response: Response,
+                         user: dict = Depends(current_user)):
+    if body.client_id:
+        existing = await get_db().sessions.find_one({"user_id": user["_id"], "client_id": body.client_id})
+        if existing:  # a retry of a create that already worked
+            response.status_code = 200
+            return serialize(existing)
     limit_writes(request, user)
     if user.get("is_demo"):  # everyone shares this account: cap what one visitor can add
         enforce(demo_limiter, "demo", "new sessions on the shared demo account")
@@ -73,9 +83,33 @@ async def create_session(body: SessionCreate, request: Request, user: dict = Dep
         "started_at": now,
         "updated_at": now,
     }
-    res = await db.sessions.insert_one(doc)
+    if body.client_id:
+        doc["client_id"] = body.client_id
+    try:
+        res = await db.sessions.insert_one(doc)
+    except DuplicateKeyError:  # two retries raced: return the one that won
+        response.status_code = 200
+        return serialize(await db.sessions.find_one({"user_id": user["_id"], "client_id": body.client_id}))
     doc["_id"] = res.inserted_id
     return serialize(doc)
+
+
+@router.post("/{session_id}/reps")
+async def add_reps(session_id: str, body: RepBatch, user: dict = Depends(current_user)):
+    """Save reps while the workout is running, so closing the tab loses nothing. Each rep is stored
+    under its index, so sending the same rep again (a retry) overwrites it instead of duplicating it."""
+    enforce(rep_limiter, f"user:{user['_id']}", "rep uploads")
+    own = {"_id": _oid(session_id), "user_id": user["_id"]}
+    sets = {f"pending.{r.index}": r.model_dump(exclude={"index"}) for r in body.reps}
+    sets["updated_at"] = datetime.now(timezone.utc)
+    doc = await get_db().sessions.find_one_and_update(
+        {**own, "status": {"$in": ["active", "abandoned"]}},
+        {"$set": sets}, projection={"pending": 1}, return_document=ReturnDocument.AFTER,
+    )
+    if not doc:
+        exists = await get_db().sessions.count_documents(own)
+        raise HTTPException(409 if exists else 404, "Session already finished" if exists else "Session not found")
+    return {"stored": len(doc.get("pending") or {})}
 
 
 @router.post("/{session_id}/finish")
@@ -86,8 +120,12 @@ async def finish_session(session_id: str, body: SessionFinish, request: Request,
     if not sess:
         raise HTTPException(404, "Session not found")
     if sess["status"] == "done":
-        raise HTTPException(409, "Session already finished")
-    reps = [r.model_dump() for r in body.reps]
+        return serialize(sess)   # finishing twice (a retry) returns the finished session
+    if body.reps:   # older clients send every rep here; that list is complete
+        reps = [r.model_dump() for r in body.reps]
+    else:           # newer clients sent the reps during the workout
+        pending = sess.get("pending") or {}
+        reps = [pending[k] for k in sorted(pending, key=int)]
     model_out = await run_in_threadpool(
         get_model().predict, sess["exercise"], [r["features"] for r in reps], [r["scored"] for r in reps])
     built = build_finished(reps, model_out)
@@ -95,11 +133,11 @@ async def finish_session(session_id: str, body: SessionFinish, request: Request,
     update = {**built, "status": "done", "finished_at": now, "updated_at": now,
               "duration_s": round(body.duration_s, 1)}
     doc = await db.sessions.find_one_and_update(
-        {"_id": sess["_id"], "user_id": user["_id"], "status": "active"},
-        {"$set": update}, return_document=True,
+        {"_id": sess["_id"], "user_id": user["_id"], "status": {"$in": ["active", "abandoned"]}},
+        {"$set": update, "$unset": {"pending": ""}}, return_document=ReturnDocument.AFTER,
     )
-    if not doc:
-        raise HTTPException(409, "Session already finished")
+    if not doc:  # a concurrent finish won the race: return its result
+        doc = await db.sessions.find_one({"_id": sess["_id"], "user_id": user["_id"]})
     return serialize(doc)
 
 
