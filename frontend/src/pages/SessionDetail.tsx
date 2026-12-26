@@ -114,11 +114,18 @@ export default function SessionDetail() {
           {f && reps.length > 0 && (
             <p className={"fatigue-note" + (f.detected ? " on" : "")} data-testid="fatigue-note">
               {f.detected
-                ? `Fatigue from rep ${f.onset_rep}: lift time ${f.slopes.con_s >= 0 ? "+" : ""}${(f.slopes.con_s * 1000).toFixed(0)} ms/rep, range ${f.slopes.rom.toFixed(1)}°/rep.`
-                : reps.length < (f.min_reps ?? 6) ? `Fatigue check needs at least ${f.min_reps ?? 6} reps.` : "No clear fatigue: tempo and range held steady."}
+                ? `Possible fatigue from rep ${f.onset_rep}: lift time ${f.slopes.con_s >= 0 ? "+" : ""}${(f.slopes.con_s * 1000).toFixed(0)} ms/rep, range ${f.slopes.rom.toFixed(1)}°/rep.`
+                : reps.length < (f.min_reps ?? 6) ? `Fatigue check needs at least ${f.min_reps ?? 6} reps.` : "No clear fatigue: tempo and range held steady."}{" "}
+              <span className="tag" title="Tested only on simulated sets, where it misses most mild fatigue">experimental</span>
             </p>
           )}
         </div>
+        {s.plausibility?.ok === false && (
+          <p className="notice" data-testid="implausible-note">
+            Some of these numbers don't look like real reps ({s.plausibility.reasons.map((r) => r.replaceAll("_", " ")).join(", ")}),
+            so this session doesn't count towards your personal bests.
+          </p>
+        )}
         {reps.length ? <RepChart reps={reps} onset={f?.detected ? f.onset_rep : null} /> : <p className="empty">No reps were counted in this session.</p>}
       </section>
 

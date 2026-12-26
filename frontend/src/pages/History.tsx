@@ -55,7 +55,7 @@ export default function History() {
           <thead>
             <tr>
               <th>Date</th><th>Exercise</th><th className="r">Reps</th><th className="r">Sets</th>
-              <th className="r">Form</th><th className="r hide-sm" title="Average probability of a clean rep from a classifier trained on synthetic reps">Model %</th><th className="hide-sm">Fatigue</th><th className="hide-sm">Length</th><th aria-label="Open" />
+              <th className="r">Form</th><th className="r hide-sm" title="Average probability of a clean rep from a classifier trained on synthetic reps">Model %</th><th className="hide-sm" title="Experimental: tested only on simulated sets">Fatigue <small>(exp.)</small></th><th className="hide-sm">Length</th><th aria-label="Open" />
             </tr>
           </thead>
           <tbody>

@@ -83,7 +83,7 @@ export default function Progress() {
             <div className="kpi"><span>Reps</span><b>{t.reps}</b></div>
             <div className="kpi"><span>Clean reps</span><b>{t.reps ? Math.round((t.clean_reps / t.reps) * 100) : 0}<small>%</small></b></div>
             <div className="kpi"><span>Avg form</span><b>{t.avg_score ? t.avg_score.toFixed(0) : "—"}</b></div>
-            <div className="kpi"><span>Sessions with fatigue</span><b>{t.fatigue_sessions}</b></div>
+            <div className="kpi"><span>Possible fatigue (experimental)</span><b>{t.fatigue_sessions}</b></div>
           </section>
 
           <div className="two-col">
@@ -126,8 +126,8 @@ export default function Progress() {
                   {data.bests.map((b) => (
                     <tr key={b.exercise}>
                       <td>{exLabel(b.exercise)}<span className="muted tiny block">{b.total_reps} reps · {b.sessions} sessions</span></td>
-                      <td className="r num">{b.max_set_reps}</td>
-                      <td className="r num">{b.max_session_reps}</td>
+                      <td className="r num">{b.max_set_reps ?? "–"}</td>
+                      <td className="r num">{b.max_session_reps ?? "–"}</td>
                       <td className="r num">{b.best_avg_score ?? "—"}</td>
                       <td className={"r num " + (b.trend_per_week === null ? "muted" : b.trend_per_week >= 0 ? "s-good" : "s-bad")}>
                         {b.trend_per_week === null ? "—" : `${b.trend_per_week > 0 ? "+" : ""}${b.trend_per_week}/wk`}
