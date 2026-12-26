@@ -166,7 +166,10 @@ export class RepFsm {
         if (Math.abs(s - this.idleHigh) > c.hysteresis / 2) { this.idleHigh = s; this.idleSince = t; }
         const still = c.shallowDrop > 0 && s >= c.top - TOP_MAX_SHIFT && t - this.idleSince >= STILL_S;
         if (s < top && !still) return null;
-        if (s < top) this.tops = Array(MIN_REPS).fill(s), this.roms = this.roms.length ? this.roms : Array(MIN_REPS).fill(0);
+        if (s < top) {  // remember this lower top, so the threshold sits below it from the first rep on
+          this.tops = Array(MIN_REPS).fill(s);
+          if (!this.roms.length) this.roms = Array(MIN_REPS).fill(0);
+        }
         this.enterTop(t, s);
         return { type: "started" };
       }

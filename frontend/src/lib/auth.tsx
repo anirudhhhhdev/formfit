@@ -20,10 +20,10 @@ export const ME_RETRY_MS = 3000;
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => tokenStore.get() !== null);
 
   useEffect(() => {
-    if (!tokenStore.get()) { setLoading(false); return; }
+    if (!tokenStore.get()) return;
     let cancelled = false;
     // Only a 401 means the saved session is invalid. A 503 (database down), a 502/504 from the
     // proxy or a network error usually means the free server is still waking up: keep the token

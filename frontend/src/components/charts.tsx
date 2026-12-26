@@ -3,15 +3,7 @@ import {
   Tooltip, XAxis, YAxis, Legend,
 } from "recharts";
 import type { Rep } from "../lib/types";
-
-export const C = {
-  accent: "#ff5a1f",
-  ink: "#e9eaec",
-  muted: "#8b9099",
-  grid: "#24272c",
-  blue: "#7aa7c7",
-  sand: "#c9b48a",
-};
+import { C } from "./chart-colors";
 
 const axis = { stroke: C.muted, fontSize: 11, tickLine: false, axisLine: { stroke: C.grid } };
 const tip = {

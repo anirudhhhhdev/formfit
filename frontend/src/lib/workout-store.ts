@@ -89,7 +89,7 @@ function store(): Backend {
 export function reopenWorkoutStore() { backend = null; }
 
 /** Runs `fn`; if IndexedDB turns out to be blocked, switches to memory and runs it there. */
-async function use<T>(fn: (b: Backend) => Promise<T>): Promise<T> {
+async function withStore<T>(fn: (b: Backend) => Promise<T>): Promise<T> {
   try {
     return await fn(store());
   } catch {
@@ -108,10 +108,10 @@ export const workouts = {
   },
   save(w: StoredWorkout): Promise<void> {
     w.updatedAt = Date.now();
-    return use((b) => b.put(w));
+    return withStore((b) => b.put(w));
   },
-  get: (id: string) => use((b) => b.get(id)),
-  remove: (id: string) => use((b) => b.delete(id)),
+  get: (id: string) => withStore((b) => b.get(id)),
+  remove: (id: string) => withStore((b) => b.delete(id)),
   /** Changes only the given fields of the stored copy. The page (new reps) and the sync (server id,
    *  acknowledged count) both write to a workout; patching keeps one from undoing the other. */
   async patch(id: string, change: Partial<StoredWorkout> | ((w: StoredWorkout) => Partial<StoredWorkout>)) {
@@ -125,22 +125,22 @@ export const workouts = {
   },
   /** The newest workout this user never finished, if it has reps and is recent enough to resume. */
   async unfinished(userId: string, maxAgeMs = 24 * HOUR): Promise<StoredWorkout | null> {
-    const all = await use((b) => b.all());
+    const all = await withStore((b) => b.all());
     return all
       .filter((w) => w.userId === userId && w.finishedAt === null && w.reps.length > 0 && Date.now() - w.updatedAt < maxAgeMs)
       .sort((a, b) => b.updatedAt - a.updatedAt)[0] ?? null;
   },
   /** Finished on this device but not yet confirmed by the server. */
   async pendingUploads(userId: string): Promise<StoredWorkout[]> {
-    return (await use((b) => b.all())).filter((w) => w.userId === userId && w.finishedAt !== null);
+    return (await withStore((b) => b.all())).filter((w) => w.userId === userId && w.finishedAt !== null);
   },
   /** Removes everything this user has on the device (used when the account is deleted). */
   async removeAllFor(userId: string) {
-    for (const w of await use((b) => b.all())) if (w.userId === userId) await this.remove(w.localId);
+    for (const w of await withStore((b) => b.all())) if (w.userId === userId) await this.remove(w.localId);
   },
   /** Drops empty workouts older than an hour. Workouts with reps are never dropped automatically. */
   async prune() {
-    for (const w of await use((b) => b.all())) {
+    for (const w of await withStore((b) => b.all())) {
       if (w.reps.length === 0 && Date.now() - w.updatedAt > HOUR) await this.remove(w.localId);
     }
   },

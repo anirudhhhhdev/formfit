@@ -16,8 +16,11 @@ export default function Progress() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    setError(null);
-    api<Overview>(`/api/stats/overview?weeks=${weeks}&tz=${encodeURIComponent(localTz())}`).then(setData).catch((e) => setError(e.message));
+    let current = true;   // ignore an answer that arrives after the user picked another period
+    api<Overview>(`/api/stats/overview?weeks=${weeks}&tz=${encodeURIComponent(localTz())}`)
+      .then((d) => { if (current) { setData(d); setError(null); } })
+      .catch((e) => { if (current) setError(e.message); });
+    return () => { current = false; };
   }, [weeks]);
 
   const weekly = useMemo(() => (data?.weekly ?? []).map((w) => ({ label: shortDay(w.week), reps: w.reps })), [data]);
