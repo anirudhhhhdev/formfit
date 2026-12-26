@@ -8,6 +8,7 @@ import { useAuth } from "../lib/auth";
 import { clock } from "../lib/format";
 import { DARK_LUMA, meanLuminance } from "../lib/lighting";
 import { detect, drawSkeleton, getLandmarker, type Delegate } from "../lib/pose-runtime";
+import { loadPrefs, loadRange, savePrefs, saveRange } from "../lib/prefs";
 import { discardWorkout, onSync, syncWorkout } from "../lib/workout-sync";
 import { workouts, type StoredWorkout } from "../lib/workout-store";
 import { PoseSession } from "../pose/engine";
@@ -47,6 +48,7 @@ export default function Train() {
   const [phase, setPhase] = useState<Phase>("off");
   const [hud, setHud] = useState<HudState>(EMPTY_HUD);
   const [error, setError] = useState<string | null>(null);
+  const [prefs, setPrefs] = useState(loadPrefs);
   const [unfinished, setUnfinished] = useState<StoredWorkout | null>(null);
   const [savedLater, setSavedLater] = useState<{ localId: string; serverId: string | null } | null>(null);
   const [delegate, setDelegate] = useState<Delegate | null>(null);
@@ -178,6 +180,7 @@ export default function Train() {
     const tcn = await loadExerciseModel();
     const eng = new PoseSession(ex, {
       guard: true, recognizer: tcn ? new ExerciseRecognizer(tcn) : null, gateTau: DEFAULT_GATE_TAU,
+      countShallow: prefs.countShallow, range: loadRange(userId, ex),
     });
     const w = resume ?? workouts.create(userId, ex);
     if (resume) eng.restore(resume.results, resume.set, resume.durationS ?? 0);
@@ -228,6 +231,7 @@ export default function Train() {
   async function finish() {
     const w = workoutRef.current, eng = engineRef.current;
     if (!w || !eng) return;
+    saveRange(userId, eng.exercise, eng.userRange);
     await workouts.patch(w.localId, {
       set: eng.set, reps: eng.toApiReps(), results: eng.reps, durationS: eng.elapsed(performance.now() / 1000),
     });
@@ -328,6 +332,13 @@ export default function Train() {
         <div className="hud-meta">
           {phase === "ready" && <p className="muted">Skeleton showing? Press <b>Start session</b> and begin your first set.</p>}
           {phase === "active" && hud.totalReps === 0 && <p className="muted">Stand tall to start. Reps count when you return to the top.</p>}
+          {phase !== "active" && phase !== "saving" && (
+            <label className="check">
+              <input type="checkbox" checked={prefs.countShallow}
+                onChange={(e) => { const p = { ...prefs, countShallow: e.target.checked }; setPrefs(p); savePrefs(p); }} />
+              Count shallow reps (marked "not deep enough")
+            </label>
+          )}
           {delegate && <p className="tiny muted">Pose model: lite · {delegate}</p>}
         </div>
       </Stage>

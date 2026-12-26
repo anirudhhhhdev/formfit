@@ -105,8 +105,16 @@ describe("PoseSession (landmarks -> reps)", () => {
     expect(outs.some((o) => o.cue === "Chest up")).toBe(true);
   });
 
-  it("gives a 'go lower' cue for partial reps and tracks sets", () => {
+  it("counts a shallow rep, marks it as not deep enough and says so", () => {
     const s = new PoseSession("squat");
+    const outs = feed(s, repSeries(174, 135, 1.0, 1.0));
+    expect(s.reps).toHaveLength(1);
+    expect(s.reps[0].faults).toContain("shallow_depth");
+    expect(outs.some((o) => o.cue === "Go lower")).toBe(true);
+  });
+
+  it("gives a 'go lower' cue for partial reps and tracks sets when shallow reps are turned off", () => {
+    const s = new PoseSession("squat", { countShallow: false });
     const outs = feed(s, repSeries(174, 135, 1.0, 1.0));
     expect(s.reps).toHaveLength(0);
     expect(outs.some((o) => o.cue === "Go lower")).toBe(true);

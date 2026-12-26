@@ -1,0 +1,675 @@
+{
+  "dataset": {
+    "name": "formfit-real-clips",
+    "synthetic": false,
+    "manifest_version": 3,
+    "manifest_sha256": "5104d55fbb646620e7db152922197abb6ba0738aa5915bbd7be8abcaedc0f545",
+    "n_clips_listed": 24
+  },
+  "analysis_fps": 15.0,
+  "overall": {
+    "n_clips": 24,
+    "gt_reps_total": 231,
+    "pred_reps_total": 183,
+    "mae": 2.083,
+    "mean_signed_error": -2.0,
+    "exact_match_rate": 0.625,
+    "within_1_rate": 0.875,
+    "relative_count_error": 0.216,
+    "scored_share_of_predicted": 0.88
+  },
+  "per_split": {
+    "dev": {
+      "n_clips": 6,
+      "gt_reps_total": 112,
+      "pred_reps_total": 70,
+      "mae": 7.333,
+      "mean_signed_error": -7.0,
+      "exact_match_rate": 0.333,
+      "within_1_rate": 0.667,
+      "relative_count_error": 0.393,
+      "scored_share_of_predicted": 0.871
+    },
+    "test": {
+      "n_clips": 18,
+      "gt_reps_total": 119,
+      "pred_reps_total": 113,
+      "mae": 0.333,
+      "mean_signed_error": -0.333,
+      "exact_match_rate": 0.722,
+      "within_1_rate": 0.944,
+      "relative_count_error": 0.05,
+      "scored_share_of_predicted": 0.885
+    }
+  },
+  "test_never_seen": {
+    "n_clips": 13,
+    "gt_reps_total": 14,
+    "pred_reps_total": 11,
+    "mae": 0.231,
+    "mean_signed_error": -0.231,
+    "exact_match_rate": 0.769,
+    "within_1_rate": 1.0,
+    "relative_count_error": 0.214,
+    "scored_share_of_predicted": 0.818
+  },
+  "original_11": {
+    "n_clips": 11,
+    "gt_reps_total": 217,
+    "pred_reps_total": 172,
+    "mae": 4.273,
+    "mean_signed_error": -4.091,
+    "exact_match_rate": 0.455,
+    "within_1_rate": 0.727,
+    "relative_count_error": 0.217,
+    "scored_share_of_predicted": 0.884
+  },
+  "per_exercise": {
+    "curl": {
+      "n_clips": 12,
+      "gt_reps_total": 36,
+      "pred_reps_total": 34,
+      "mae": 0.333,
+      "mean_signed_error": -0.167,
+      "exact_match_rate": 0.667,
+      "within_1_rate": 1.0,
+      "relative_count_error": 0.111,
+      "scored_share_of_predicted": 0.794
+    },
+    "lunge": {
+      "n_clips": 2,
+      "gt_reps_total": 70,
+      "pred_reps_total": 67,
+      "mae": 1.5,
+      "mean_signed_error": -1.5,
+      "exact_match_rate": 0.0,
+      "within_1_rate": 0.5,
+      "relative_count_error": 0.043,
+      "scored_share_of_predicted": 0.776
+    },
+    "pushup": {
+      "n_clips": 3,
+      "gt_reps_total": 37,
+      "pred_reps_total": 37,
+      "mae": 0.0,
+      "mean_signed_error": 0.0,
+      "exact_match_rate": 1.0,
+      "within_1_rate": 1.0,
+      "relative_count_error": 0.0,
+      "scored_share_of_predicted": 1.0
+    },
+    "squat": {
+      "n_clips": 7,
+      "gt_reps_total": 88,
+      "pred_reps_total": 45,
+      "mae": 6.143,
+      "mean_signed_error": -6.143,
+      "exact_match_rate": 0.571,
+      "within_1_rate": 0.714,
+      "relative_count_error": 0.489,
+      "scored_share_of_predicted": 1.0
+    }
+  },
+  "per_source_type": {
+    "filmed": {
+      "n_clips": 19,
+      "gt_reps_total": 119,
+      "pred_reps_total": 77,
+      "mae": 2.316,
+      "mean_signed_error": -2.211,
+      "exact_match_rate": 0.737,
+      "within_1_rate": 0.947,
+      "relative_count_error": 0.37,
+      "scored_share_of_predicted": 0.909
+    },
+    "rendered": {
+      "n_clips": 5,
+      "gt_reps_total": 112,
+      "pred_reps_total": 106,
+      "mae": 1.2,
+      "mean_signed_error": -1.2,
+      "exact_match_rate": 0.2,
+      "within_1_rate": 0.6,
+      "relative_count_error": 0.054,
+      "scored_share_of_predicted": 0.858
+    }
+  },
+  "hand_verified_only": {
+    "n_clips": 18,
+    "gt_reps_total": 80,
+    "pred_reps_total": 73,
+    "mae": 0.389,
+    "mean_signed_error": -0.389,
+    "exact_match_rate": 0.667,
+    "within_1_rate": 0.944,
+    "relative_count_error": 0.087,
+    "scored_share_of_predicted": 0.918
+  },
+  "model_on_real_reps": {
+    "reps": 183,
+    "status_counts": {
+      "ok": 84,
+      "uncertain": 60,
+      "not_scored": 22,
+      "out_of_distribution": 17
+    },
+    "ood_features": {
+      "torso_sway": 10,
+      "hip_line_min": 9,
+      "min_angle": 6,
+      "rom": 4,
+      "ecc_s": 1
+    },
+    "note": "Real reps scored by the classifier trained on SYNTHETIC data; no fault labels, so no accuracy."
+  },
+  "clips": [
+    {
+      "id": "squat_fitnessscape_back",
+      "split": "dev",
+      "exercise": "squat",
+      "view": "rear-oblique",
+      "gt_reps": 4,
+      "pred_reps": 4,
+      "scored_reps": 4,
+      "mean_frame_confidence": 0.91,
+      "frames": 213,
+      "frames_with_pose": 213,
+      "model_status_counts": {
+        "ok": 2,
+        "uncertain": 2
+      },
+      "source_type": "filmed",
+      "conditions": [],
+      "gt_verified_by_hand": true,
+      "status": "ok"
+    },
+    {
+      "id": "pub_squat_129",
+      "split": "test",
+      "exercise": "squat",
+      "view": "front",
+      "gt_reps": 15,
+      "pred_reps": 14,
+      "scored_reps": 14,
+      "mean_frame_confidence": 0.95,
+      "frames": 526,
+      "frames_with_pose": 526,
+      "model_status_counts": {
+        "ok": 14
+      },
+      "source_type": "rendered",
+      "conditions": [],
+      "gt_verified_by_hand": true,
+      "status": "ok"
+    },
+    {
+      "id": "pub_squat_130",
+      "split": "dev",
+      "exercise": "squat",
+      "view": "front",
+      "gt_reps": 12,
+      "pred_reps": 10,
+      "scored_reps": 10,
+      "mean_frame_confidence": 0.95,
+      "frames": 451,
+      "frames_with_pose": 451,
+      "model_status_counts": {
+        "ok": 10
+      },
+      "source_type": "rendered",
+      "conditions": [],
+      "gt_verified_by_hand": true,
+      "status": "ok"
+    },
+    {
+      "id": "pub_squat_135",
+      "split": "test",
+      "exercise": "squat",
+      "view": "front",
+      "gt_reps": 15,
+      "pred_reps": 15,
+      "scored_reps": 15,
+      "mean_frame_confidence": 0.95,
+      "frames": 481,
+      "frames_with_pose": 481,
+      "model_status_counts": {
+        "ok": 15
+      },
+      "source_type": "rendered",
+      "conditions": [],
+      "gt_verified_by_hand": true,
+      "status": "ok"
+    },
+    {
+      "id": "pub_lunge_134",
+      "split": "dev",
+      "exercise": "lunge",
+      "view": "side",
+      "gt_reps": 20,
+      "pred_reps": 19,
+      "scored_reps": 15,
+      "mean_frame_confidence": 0.59,
+      "frames": 661,
+      "frames_with_pose": 661,
+      "model_status_counts": {
+        "uncertain": 15,
+        "not_scored": 4
+      },
+      "source_type": "rendered",
+      "conditions": [
+        "alternating legs"
+      ],
+      "gt_verified_by_hand": true,
+      "status": "ok"
+    },
+    {
+      "id": "pub_lunge_008",
+      "split": "test",
+      "exercise": "lunge",
+      "view": "side",
+      "gt_reps": 50,
+      "pred_reps": 48,
+      "scored_reps": 37,
+      "mean_frame_confidence": 0.6,
+      "frames": 1621,
+      "frames_with_pose": 1621,
+      "model_status_counts": {
+        "uncertain": 37,
+        "not_scored": 11
+      },
+      "source_type": "rendered",
+      "conditions": [
+        "alternating legs",
+        "long clip (108 s)"
+      ],
+      "gt_verified_by_hand": false,
+      "status": "ok"
+    },
+    {
+      "id": "pub_curl_085",
+      "split": "dev",
+      "exercise": "curl",
+      "view": "front",
+      "gt_reps": 24,
+      "pred_reps": 25,
+      "scored_reps": 20,
+      "mean_frame_confidence": 0.75,
+      "frames": 631,
+      "frames_with_pose": 631,
+      "model_status_counts": {
+        "not_scored": 5,
+        "uncertain": 5,
+        "ok": 15
+      },
+      "source_type": "filmed",
+      "conditions": [
+        "kneeling",
+        "no weights, arms held out to the sides (variant)"
+      ],
+      "gt_verified_by_hand": false,
+      "status": "ok"
+    },
+    {
+      "id": "pub_pushup_098",
+      "split": "dev",
+      "exercise": "pushup",
+      "view": "side",
+      "gt_reps": 12,
+      "pred_reps": 12,
+      "scored_reps": 12,
+      "mean_frame_confidence": 0.92,
+      "frames": 481,
+      "frames_with_pose": 481,
+      "model_status_counts": {
+        "ok": 12
+      },
+      "source_type": "filmed",
+      "conditions": [
+        "knee push-ups"
+      ],
+      "gt_verified_by_hand": false,
+      "status": "ok"
+    },
+    {
+      "id": "pub_pushup_088",
+      "split": "test",
+      "exercise": "pushup",
+      "view": "oblique",
+      "gt_reps": 11,
+      "pred_reps": 11,
+      "scored_reps": 11,
+      "mean_frame_confidence": 0.95,
+      "frames": 631,
+      "frames_with_pose": 631,
+      "model_status_counts": {
+        "out_of_distribution": 11
+      },
+      "source_type": "filmed",
+      "conditions": [
+        "box push-ups (from the knees)"
+      ],
+      "gt_verified_by_hand": false,
+      "status": "ok"
+    },
+    {
+      "id": "pub_pushup_046",
+      "split": "test",
+      "exercise": "pushup",
+      "view": "side",
+      "gt_reps": 14,
+      "pred_reps": 14,
+      "scored_reps": 14,
+      "mean_frame_confidence": 0.93,
+      "frames": 931,
+      "frames_with_pose": 931,
+      "model_status_counts": {
+        "ok": 14
+      },
+      "source_type": "filmed",
+      "conditions": [
+        "push-up + toe tap (variant)",
+        "second person in an inset video"
+      ],
+      "gt_verified_by_hand": false,
+      "status": "ok"
+    },
+    {
+      "id": "pub_squat_042",
+      "split": "dev",
+      "exercise": "squat",
+      "view": "front",
+      "gt_reps": 40,
+      "pred_reps": 0,
+      "scored_reps": 0,
+      "mean_frame_confidence": 0.99,
+      "frames": 946,
+      "frames_with_pose": 946,
+      "model_status_counts": {},
+      "source_type": "filmed",
+      "conditions": [
+        "drop squats: feet jump/step in and out (variant)",
+        "second person in an inset video"
+      ],
+      "gt_verified_by_hand": false,
+      "status": "ok"
+    },
+    {
+      "id": "gym_curl_007",
+      "split": "test",
+      "exercise": "curl",
+      "view": "front",
+      "gt_reps": 0,
+      "pred_reps": 0,
+      "scored_reps": 0,
+      "mean_frame_confidence": 0.89,
+      "frames": 26,
+      "frames_with_pose": 26,
+      "model_status_counts": {},
+      "source_type": "filmed",
+      "conditions": [
+        "short clip (2-5 s)",
+        "starts with the arms down and ends curled: half a rep"
+      ],
+      "gt_verified_by_hand": true,
+      "status": "ok"
+    },
+    {
+      "id": "gym_curl_008",
+      "split": "test",
+      "exercise": "curl",
+      "view": "side",
+      "gt_reps": 1,
+      "pred_reps": 0,
+      "scored_reps": 0,
+      "mean_frame_confidence": 0.92,
+      "frames": 45,
+      "frames_with_pose": 45,
+      "model_status_counts": {},
+      "source_type": "filmed",
+      "conditions": [
+        "short clip (2-5 s)",
+        "clip starts with the arm already partly bent"
+      ],
+      "gt_verified_by_hand": true,
+      "status": "ok"
+    },
+    {
+      "id": "gym_curl_033",
+      "split": "test",
+      "exercise": "curl",
+      "view": "front",
+      "gt_reps": 1,
+      "pred_reps": 1,
+      "scored_reps": 0,
+      "mean_frame_confidence": 0.47,
+      "frames": 47,
+      "frames_with_pose": 47,
+      "model_status_counts": {
+        "not_scored": 1
+      },
+      "source_type": "filmed",
+      "conditions": [
+        "short clip (2-5 s)",
+        "alternating arms; the second arm only starts"
+      ],
+      "gt_verified_by_hand": true,
+      "status": "ok"
+    },
+    {
+      "id": "gym_squat_043",
+      "split": "test",
+      "exercise": "squat",
+      "view": "side",
+      "gt_reps": 1,
+      "pred_reps": 1,
+      "scored_reps": 1,
+      "mean_frame_confidence": 0.96,
+      "frames": 66,
+      "frames_with_pose": 66,
+      "model_status_counts": {
+        "ok": 1
+      },
+      "source_type": "filmed",
+      "conditions": [
+        "short clip (2-5 s)",
+        "clip starts while standing up from an earlier rep"
+      ],
+      "gt_verified_by_hand": true,
+      "status": "ok"
+    },
+    {
+      "id": "gym_curl_048",
+      "split": "test",
+      "exercise": "curl",
+      "view": "side",
+      "gt_reps": 1,
+      "pred_reps": 1,
+      "scored_reps": 1,
+      "mean_frame_confidence": 0.68,
+      "frames": 44,
+      "frames_with_pose": 43,
+      "model_status_counts": {
+        "ok": 1
+      },
+      "source_type": "filmed",
+      "conditions": [
+        "short clip (2-5 s)"
+      ],
+      "gt_verified_by_hand": true,
+      "status": "ok"
+    },
+    {
+      "id": "gym_curl_057",
+      "split": "test",
+      "exercise": "curl",
+      "view": "oblique",
+      "gt_reps": 1,
+      "pred_reps": 0,
+      "scored_reps": 0,
+      "mean_frame_confidence": 0.47,
+      "frames": 66,
+      "frames_with_pose": 66,
+      "model_status_counts": {},
+      "source_type": "filmed",
+      "conditions": [
+        "short clip (2-5 s)",
+        "upper body only"
+      ],
+      "gt_verified_by_hand": true,
+      "status": "ok"
+    },
+    {
+      "id": "gym_curl_074",
+      "split": "test",
+      "exercise": "curl",
+      "view": "front",
+      "gt_reps": 1,
+      "pred_reps": 1,
+      "scored_reps": 1,
+      "mean_frame_confidence": 0.74,
+      "frames": 47,
+      "frames_with_pose": 47,
+      "model_status_counts": {
+        "out_of_distribution": 1
+      },
+      "source_type": "filmed",
+      "conditions": [
+        "short clip (2-5 s)",
+        "alternating arms; the first arm is already lowering"
+      ],
+      "gt_verified_by_hand": true,
+      "status": "ok"
+    },
+    {
+      "id": "gym_curl_081",
+      "split": "test",
+      "exercise": "curl",
+      "view": "side",
+      "gt_reps": 1,
+      "pred_reps": 1,
+      "scored_reps": 1,
+      "mean_frame_confidence": 0.97,
+      "frames": 75,
+      "frames_with_pose": 75,
+      "model_status_counts": {
+        "uncertain": 1
+      },
+      "source_type": "filmed",
+      "conditions": [
+        "short clip (2-5 s)",
+        "ends halfway through a second rep"
+      ],
+      "gt_verified_by_hand": true,
+      "status": "ok"
+    },
+    {
+      "id": "gym_curl_083",
+      "split": "test",
+      "exercise": "curl",
+      "view": "front",
+      "gt_reps": 1,
+      "pred_reps": 1,
+      "scored_reps": 1,
+      "mean_frame_confidence": 0.72,
+      "frames": 75,
+      "frames_with_pose": 75,
+      "model_status_counts": {
+        "out_of_distribution": 1
+      },
+      "source_type": "filmed",
+      "conditions": [
+        "short clip (2-5 s)",
+        "starts curled; ends halfway through another rep; upper body only"
+      ],
+      "gt_verified_by_hand": true,
+      "status": "ok"
+    },
+    {
+      "id": "gym_curl_093",
+      "split": "test",
+      "exercise": "curl",
+      "view": "side",
+      "gt_reps": 1,
+      "pred_reps": 1,
+      "scored_reps": 1,
+      "mean_frame_confidence": 0.83,
+      "frames": 61,
+      "frames_with_pose": 60,
+      "model_status_counts": {
+        "out_of_distribution": 1
+      },
+      "source_type": "filmed",
+      "conditions": [
+        "short clip (2-5 s)"
+      ],
+      "gt_verified_by_hand": true,
+      "status": "ok"
+    },
+    {
+      "id": "gym_curl_097",
+      "split": "test",
+      "exercise": "curl",
+      "view": "front",
+      "gt_reps": 2,
+      "pred_reps": 2,
+      "scored_reps": 1,
+      "mean_frame_confidence": 0.65,
+      "frames": 74,
+      "frames_with_pose": 74,
+      "model_status_counts": {
+        "out_of_distribution": 1,
+        "not_scored": 1
+      },
+      "source_type": "filmed",
+      "conditions": [
+        "short clip (2-5 s)"
+      ],
+      "gt_verified_by_hand": true,
+      "status": "ok"
+    },
+    {
+      "id": "gym_curl_111",
+      "split": "test",
+      "exercise": "curl",
+      "view": "front",
+      "gt_reps": 2,
+      "pred_reps": 1,
+      "scored_reps": 1,
+      "mean_frame_confidence": 0.78,
+      "frames": 57,
+      "frames_with_pose": 57,
+      "model_status_counts": {
+        "out_of_distribution": 1
+      },
+      "source_type": "filmed",
+      "conditions": [
+        "short clip (2-5 s)",
+        "alternating arms"
+      ],
+      "gt_verified_by_hand": true,
+      "status": "ok"
+    },
+    {
+      "id": "gym_squat_119",
+      "split": "test",
+      "exercise": "squat",
+      "view": "rear",
+      "gt_reps": 1,
+      "pred_reps": 1,
+      "scored_reps": 1,
+      "mean_frame_confidence": 0.84,
+      "frames": 63,
+      "frames_with_pose": 63,
+      "model_status_counts": {
+        "out_of_distribution": 1
+      },
+      "source_type": "filmed",
+      "conditions": [
+        "short clip (2-5 s)"
+      ],
+      "gt_verified_by_hand": true,
+      "status": "ok"
+    }
+  ],
+  "note": "Small sample: 1 Wikimedia Commons clip, 10 PushUpBench clips (5 filmed people, 5 rendered 3D avatars) and 13 short gym clips (filmed). Ground truth per manifest gt_method."
+}

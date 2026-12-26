@@ -5,6 +5,7 @@ import ExercisePicker from "../components/ExercisePicker";
 import { EMPTY_HUD, Stage, type HudState } from "../components/Stage";
 import { api } from "../lib/api";
 import { createFileLandmarker, detectAt, drawSkeleton } from "../lib/pose-runtime";
+import { loadPrefs } from "../lib/prefs";
 import type { Session } from "../lib/types";
 import { PoseSession } from "../pose/engine";
 import { DEFAULT_GATE_TAU, ExerciseRecognizer, loadExerciseModel } from "../pose/exercise";
@@ -83,6 +84,7 @@ export default function Upload() {
       const tcn = await loadExerciseModel();
       const eng = new PoseSession(exercise, {
         guard: true, recognizer: tcn ? new ExerciseRecognizer(tcn) : null, gateTau: DEFAULT_GATE_TAU,
+        countShallow: loadPrefs().countShallow,
       });
       engineRef.current = eng;
       const ctx = canvas.getContext("2d")!;
