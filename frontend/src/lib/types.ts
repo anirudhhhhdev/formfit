@@ -33,6 +33,7 @@ export type Session = {
   id: string; exercise: ExerciseId; source: "live" | "upload"; status: "active" | "done" | "abandoned";
   started_at: string; finished_at?: string; duration_s?: number; demo?: boolean;
   summary?: Summary; fatigue?: Fatigue;
+  plausibility?: { ok: boolean; reasons: string[]; odd_reps: number };
   sets?: { set: number; reps: number; avg_score: number | null; scored_reps?: number }[];
   reps?: Rep[];
 };
@@ -45,8 +46,8 @@ export type Overview = {
   weekly: { week: string; reps: number; sessions: number; minutes: number }[];
   daily: { day: string; exercise: ExerciseId; avg_score: number; avg_model_score: number | null; reps: number }[];
   faults: { code: FaultCode; exercise: ExerciseId; label: string; count: number }[];
-  bests: { exercise: ExerciseId; sessions: number; total_reps: number; max_session_reps: number;
-    max_set_reps: number; best_avg_score: number | null; last: string; trend_per_week: number | null }[];
+  bests: { exercise: ExerciseId; sessions: number; total_reps: number; max_session_reps: number | null;
+    max_set_reps: number | null; best_avg_score: number | null; last: string; trend_per_week: number | null }[];
 };
 
 type Scores = { accuracy: number; f1_faulty: number; roc_auc: number | null; pr_auc_faulty?: number | null; ece?: number | null; brier?: number | null };

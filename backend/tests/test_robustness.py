@@ -88,7 +88,8 @@ def test_low_confidence_reps_are_counted_but_not_scored(client):
     d = r.json()
     s = d["summary"]
     assert s["total_reps"] == 5 and s["scored_reps"] == 3 and s["unscored_reps"] == 2
-    assert s["avg_score"] == 90.0 and s["avg_confidence"] == pytest.approx(0.62)
+    assert s["avg_score"] == 100.0  # the server recomputes 100 - penalties (B7)
+    assert s["avg_confidence"] == pytest.approx(0.62)
     low = [x for x in d["reps"] if not x["scored"]]
     assert all(x["score"] is None and x["faults"] == [] and x["model_score"] is None
                and x["model_status"] == "not_scored" for x in low)
@@ -102,7 +103,7 @@ def test_old_clients_without_confidence_fields_still_work(client):
     r = client.post(f"/api/sessions/{sid}/finish", json={"reps": [_rep()], "duration_s": 3}, headers=h)
     assert r.status_code == 200
     rep = r.json()["reps"][0]
-    assert rep["scored"] is True and rep["score"] == 90 and rep["model_status"] in ("ok", "uncertain", "out_of_distribution")
+    assert rep["scored"] is True and rep["score"] == 100 and rep["model_status"] in ("ok", "uncertain", "out_of_distribution")
 
 
 def test_out_of_distribution_rep_gets_no_model_score():

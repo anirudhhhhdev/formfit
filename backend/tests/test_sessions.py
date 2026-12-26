@@ -2,6 +2,7 @@ import uuid
 
 import numpy as np
 
+from ml import rules
 from ml.simulate import simulate_rep
 
 
@@ -11,8 +12,9 @@ def _reps(n=10, sets=2, fatigue_late=False, exercise="squat"):
     for s in range(1, sets + 1):
         for i in range(n):
             fat = 0.95 if (fatigue_late and i >= n // 2) else 0.0
-            f, good, faults = simulate_rep(exercise, rng, fatigue=fat, fault_rate=0.05, view="side")
-            out.append({"set": s, "score": 100 if good else 70, "faults": [] if good else faults[:2],
+            f, _, _ = simulate_rep(exercise, rng, fatigue=fat, fault_rate=0.05, view="side")
+            score, faults = rules.evaluate(exercise, f)   # what the browser would report
+            out.append({"set": s, "score": score, "faults": faults,
                         "ecc_s": f["ecc_s"], "con_s": f["con_s"], "rom": f["rom"], "t": t, "features": f})
             t += 3
     return out

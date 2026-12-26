@@ -14,6 +14,7 @@ from ..schemas import Exercise, RepBatch, SessionCreate, SessionFinish
 from ..security import current_user
 from ..services.form_model import get_model
 from ..ratelimit import WindowCounter, enforce
+from ..services.plausibility import verify
 from ..services.sessions import build_finished
 
 router = APIRouter(prefix="/api/sessions", tags=["sessions"])
@@ -126,11 +127,12 @@ async def finish_session(session_id: str, body: SessionFinish, request: Request,
     else:           # newer clients sent the reps during the workout
         pending = sess.get("pending") or {}
         reps = [pending[k] for k in sorted(pending, key=int)]
+    reps, plausibility = verify(sess["exercise"], reps, body.duration_s)
     model_out = await run_in_threadpool(
         get_model().predict, sess["exercise"], [r["features"] for r in reps], [r["scored"] for r in reps])
     built = build_finished(reps, model_out)
     now = datetime.now(timezone.utc)
-    update = {**built, "status": "done", "finished_at": now, "updated_at": now,
+    update = {**built, "plausibility": plausibility, "status": "done", "finished_at": now, "updated_at": now,
               "duration_s": round(body.duration_s, 1)}
     doc = await db.sessions.find_one_and_update(
         {"_id": sess["_id"], "user_id": user["_id"], "status": {"$in": ["active", "abandoned"]}},

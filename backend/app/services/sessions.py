@@ -34,6 +34,8 @@ def build_finished(reps: list[dict], model_out: list) -> dict:
     ]
     n = len(out_reps)
     scored = [r for r in out_reps if r["scored"]]
+    # personal bests use only reps that were scored and physically possible (services/plausibility.py)
+    good = Counter(r["set"] for r in scored if not r.get("odd"))
     ms = [r["model_score"] for r in out_reps if r["model_score"] is not None]
     confs = [r["confidence"] for r in out_reps if r.get("confidence") is not None]
     faults = Counter(f for r in out_reps for f in r["faults"])
@@ -44,6 +46,8 @@ def build_finished(reps: list[dict], model_out: list) -> dict:
         "avg_score": _avg([r["score"] for r in scored]),
         "avg_model_score": _avg(ms),
         "best_set_reps": max((s["reps"] for s in set_rows), default=0),
+        "verified_set_reps": max(good.values(), default=0),
+        "verified_reps": sum(good.values()),
         "clean_reps": sum(1 for r in scored if not r["faults"]),
         "scored_reps": len(scored),
         "unscored_reps": n - len(scored),
