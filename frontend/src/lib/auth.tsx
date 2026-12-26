@@ -30,7 +30,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // and try again for up to ~90 s instead of logging the user out.
     const attempt = async (n: number) => {
       try {
-        const u = await api<User>("/api/auth/me");
+        const u = await api<User>("/api/auth/me", { retry: false });
         if (!cancelled) { setUser(u); setLoading(false); }
       } catch (e) {
         if (cancelled) return;
@@ -44,7 +44,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const finish = (r: AuthResp) => { tokenStore.set(r.token); setUser(r.user); };
   const login = useCallback(async (email: string, password: string) => {
-    finish(await api<AuthResp>("/api/auth/login", { method: "POST", json: { email, password } }));
+    finish(await api<AuthResp>("/api/auth/login", { method: "POST", json: { email, password }, retry: true }));
   }, []);
   const register = useCallback(async (name: string, email: string, password: string) => {
     finish(await api<AuthResp>("/api/auth/register", { method: "POST", json: { name, email, password } }));

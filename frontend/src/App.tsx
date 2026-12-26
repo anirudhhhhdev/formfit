@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { ToastProvider } from "./components/Feedback";
 import Shell from "./components/Shell";
+import WakeBanner from "./components/WakeBanner";
 import { AuthProvider, useAuth } from "./lib/auth";
 import History from "./pages/History";
 import Login from "./pages/Login";
@@ -27,6 +28,7 @@ export default function App() {
   return (
     <AuthProvider>
       <ToastProvider>
+      <WakeBanner />
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<Login />} />

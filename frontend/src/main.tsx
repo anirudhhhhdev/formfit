@@ -10,9 +10,12 @@ import "./styles/base.css";
 import "./styles/train.css";
 import "./styles/data.css";
 import App from "./App.tsx";
+import { wakeServer } from "./lib/wake";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <App />
   </StrictMode>,
 );
+
+wakeServer();
