@@ -90,3 +90,7 @@
 }
 .vetoed-btn { margin: var(--s2) var(--s4); font-size: 13px; padding: 6px 10px; }
 @media (max-width: 1100px) { .vetoed-btn { grid-column: 1 / -1; } }
+.resume-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); margin: 0 0 var(--s4); padding: var(--s4); background: var(--panel); border: 1px solid var(--accent); border-radius: var(--r); }
+.resume-card h2 { margin: 0 0 4px; font-size: 18px; }
+.resume-card p { margin: 0; color: var(--ink-2); }
+.notice { margin: 0 0 var(--s4); padding: var(--s3) var(--s4); background: var(--panel); border: 1px solid var(--line-2); border-left: 3px solid var(--good); border-radius: var(--r); }

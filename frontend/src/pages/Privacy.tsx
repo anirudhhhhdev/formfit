@@ -34,7 +34,8 @@ export default function Privacy() {
         <h2>Where and how long</h2>
         <p>
           Data is kept in a MongoDB Atlas database for as long as you keep your account. The browser keeps your sign-in
-          token in local storage until you sign out.
+          token in local storage until you sign out, and keeps the numbers of a workout on your device until they have
+          been uploaded, so a closed tab or a lost connection doesn't lose it.
         </p>
 
         <h2>Your choices</h2>

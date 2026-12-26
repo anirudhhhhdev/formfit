@@ -105,6 +105,7 @@ export class PoseSession {
   private filters: Record<string, OneEuro> = {};
   private buf: Sample[] = [];
   private t0: number | null = null;
+  private offset = 0;   // workout seconds before this engine started (resumed workouts)
   private lastSeen = -Infinity;
   private side: "left" | "right" | null = null;
   private otherSide = 0;
@@ -144,6 +145,15 @@ export class PoseSession {
     return n;
   }
 
+  /** Continue a workout that was interrupted (B1): put back the saved reps and carry on counting.
+   *  `elapsedS` is the workout time already used, so the times of new reps come after the old ones. */
+  restore(reps: RepResult[], set: number, elapsedS: number) {
+    this.reps = reps.map((r) => ({ ...r }));
+    this.set = set;
+    this.setReps = this.reps.filter((r) => r.set === set).length;
+    this.offset = Math.max(elapsedS, ...reps.map((r) => r.t), 0);
+  }
+
   private recognize(force = false): Recognition | null {
     if (!this.recognizer) return null;
     if (force || this.recogFrame++ % 5 === 0) this.recognized = this.recognizer.recognize() ?? this.recognized;
@@ -164,7 +174,7 @@ export class PoseSession {
   }
 
   elapsed(t: number) {
-    return this.t0 === null ? 0 : t - this.t0;
+    return this.offset + (this.t0 === null ? 0 : t - this.t0);
   }
 
   /** lms: MediaPipe normalised landmarks; aspect = video width / height. x and y are normalised

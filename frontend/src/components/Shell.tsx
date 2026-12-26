@@ -1,6 +1,8 @@
 import { History, Info, LineChart, LogOut, ScanLine, Upload, UserRound } from "lucide-react";
+import { useEffect } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../lib/auth";
+import { syncPending } from "../lib/workout-sync";
 
 const NAV = [
   { to: "/", label: "Train", icon: ScanLine, end: true },
@@ -25,6 +27,9 @@ export function Logo() {
 
 export default function Shell() {
   const { user, logout } = useAuth();
+  const userId = user?.id;
+  // workouts that ended while the server was unreachable are uploaded the next time the app opens
+  useEffect(() => { if (userId) void syncPending(userId); }, [userId]);
   return (
     <div className="shell">
       <aside className="side">

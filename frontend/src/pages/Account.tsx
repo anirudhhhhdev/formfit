@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { api, tokenStore } from "../lib/api";
 import { useAuth } from "../lib/auth";
+import { workouts } from "../lib/workout-store";
 
 const DELETE_WORD = "DELETE";
 
@@ -70,6 +71,7 @@ export default function Account() {
     setBusy(true);
     try {
       await api("/api/auth/me", { method: "DELETE", json: { password: delPw } });
+      if (user) await workouts.removeAllFor(user.id);
       logout();
     } catch (err) {
       setDelErr((err as Error).message);

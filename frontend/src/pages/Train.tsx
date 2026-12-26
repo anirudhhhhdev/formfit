@@ -1,18 +1,20 @@
 import { Camera, Flag, Plus, Square, Volume2, VolumeX } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import ExercisePicker from "../components/ExercisePicker";
 import { EMPTY_HUD, Stage, type HudState } from "../components/Stage";
 import { useSpeech } from "../hooks/useSpeech";
-import { api } from "../lib/api";
+import { useAuth } from "../lib/auth";
+import { clock } from "../lib/format";
 import { DARK_LUMA, meanLuminance } from "../lib/lighting";
 import { detect, drawSkeleton, getLandmarker, type Delegate } from "../lib/pose-runtime";
-import type { Session } from "../lib/types";
+import { discardWorkout, onSync, syncWorkout } from "../lib/workout-sync";
+import { workouts, type StoredWorkout } from "../lib/workout-store";
 import { PoseSession } from "../pose/engine";
 import { DEFAULT_GATE_TAU, ExerciseRecognizer, loadExerciseModel } from "../pose/exercise";
 import { EXERCISES, type ExerciseId } from "../pose/rules";
 
-type Phase = "off" | "starting" | "ready" | "active" | "saving";
+type Phase = "off" | "starting" | "ready" | "active" | "saving" | "queued";
 
 declare global {
   interface Window {
@@ -32,8 +34,9 @@ export default function Train() {
   const streamRef = useRef<MediaStream | null>(null);
   const rafRef = useRef<number>(0);
   const engineRef = useRef<PoseSession | null>(null);
-  const sessionIdRef = useRef<string | null>(null);
-  const startRef = useRef(0);
+  const { user } = useAuth();
+  const userId = user!.id;
+  const workoutRef = useRef<StoredWorkout | null>(null);   // the workout being recorded on this device
   const hudTick = useRef(0);
   const lastVideoTime = useRef(-1);
   const cueAt = useRef(0);
@@ -44,6 +47,8 @@ export default function Train() {
   const [phase, setPhase] = useState<Phase>("off");
   const [hud, setHud] = useState<HudState>(EMPTY_HUD);
   const [error, setError] = useState<string | null>(null);
+  const [unfinished, setUnfinished] = useState<StoredWorkout | null>(null);
+  const [savedLater, setSavedLater] = useState<{ localId: string; serverId: string | null } | null>(null);
   const [delegate, setDelegate] = useState<Delegate | null>(null);
   const speech = useSpeech();
   const sayRef = useRef(speech.say);
@@ -56,6 +61,27 @@ export default function Train() {
   }, []);
 
   useEffect(() => stopCamera, [stopCamera]);
+
+  useEffect(() => {
+    let live = true;
+    workouts.unfinished(userId).then((w) => { if (live && w && !workoutRef.current) setUnfinished(w); });
+    return () => { live = false; };
+  }, [userId]);
+
+  // a workout that ended while the server was unreachable: tell the user once it has been uploaded
+  useEffect(() => onSync((localId, r) => {
+    if (r.finished) setSavedLater((s) => (s?.localId === localId ? { localId, serverId: r.serverId } : s));
+  }), []);
+
+  /** Write the current reps to this device at once, then upload them in the background. */
+  const persist = useCallback((resendAll = false) => {
+    const w = workoutRef.current, eng = engineRef.current;
+    if (!w || !eng) return;
+    void workouts.patch(w.localId, {
+      set: eng.set, reps: eng.toApiReps(), results: eng.reps, durationS: eng.elapsed(performance.now() / 1000),
+      ...(resendAll ? { acked: 0 } : {}),
+    }).then(() => syncWorkout(w.localId));
+  }, []);
 
   const loop = useCallback(async () => {
     const { landmarker } = await getLandmarker();
@@ -82,6 +108,7 @@ export default function Train() {
         drawSkeleton(canvas.getContext("2d")!, lms, new Set(out?.badJoints ?? []));
         if (out?.cue) { sayRef.current(out.cue); cueAt.current = now; }
         if (eng) stats.reps = eng.reps.length;
+        if (out?.rep) persist();
 
         // re-render the HUD at most ~8x per second, or immediately on a new rep / cue
         if (out?.rep || out?.cue || now - hudTick.current > 120) {
@@ -92,7 +119,7 @@ export default function Train() {
             set: eng?.set ?? h.set,
             totalReps: eng?.reps.length ?? 0,
             last: out?.rep ?? h.last,
-            elapsed: eng ? (now - startRef.current) / 1000 : 0,
+            elapsed: eng ? eng.elapsed(now / 1000) : 0,
             cue: out?.cue ?? (now - cueAt.current < 2500 ? h.cue : null),
             tracking: lms && (out ? out.visible : true) ? "tracking" : "lost",
             message: out?.message ?? (lms ? null : "Looking for you"),
@@ -107,9 +134,9 @@ export default function Train() {
       rafRef.current = requestAnimationFrame(tick);
     };
     rafRef.current = requestAnimationFrame(tick);
-  }, []);
+  }, [persist]);
 
-  async function startCamera() {
+  async function startCamera(): Promise<boolean> {
     setError(null);
     setPhase("starting");
     setHud({ ...EMPTY_HUD, tracking: "loading" });
@@ -127,6 +154,7 @@ export default function Train() {
       setPhase("ready");
       setHud((h) => ({ ...h, tracking: "lost" }));
       loop();
+      return true;
     } catch (e) {
       stopCamera();
       setPhase("off");
@@ -137,53 +165,77 @@ export default function Train() {
           : name === "NotFoundError" ? "No camera found. You can analyse a recorded video in Upload."
           : `Could not start: ${(e as Error).message}`,
       );
+      return false;
     }
   }
 
-  async function startSession() {
+  /** Starts right away on this device. The server copy is created in the background, so a sleeping
+   *  server never delays a workout. Pass a saved workout to continue it. */
+  async function startSession(resume: StoredWorkout | null = null) {
     setError(null);
-    try {
-      const s = await api<Session>("/api/sessions", { method: "POST", json: { exercise, source: "live" } });
-      sessionIdRef.current = s.id;
-      const tcn = await loadExerciseModel();
-      engineRef.current = new PoseSession(exercise, {
-        guard: true, recognizer: tcn ? new ExerciseRecognizer(tcn) : null, gateTau: DEFAULT_GATE_TAU,
-      });
-      startRef.current = performance.now();
-      cueAt.current = performance.now();
-      setHud((h) => ({ ...h, setReps: 0, set: 1, totalReps: 0, last: null, cue: "Get in position" }));
-      setPhase("active");
-    } catch (e) {
-      setError((e as Error).message);
-    }
+    setSavedLater(null);
+    const ex = resume?.exercise ?? exercise;
+    const tcn = await loadExerciseModel();
+    const eng = new PoseSession(ex, {
+      guard: true, recognizer: tcn ? new ExerciseRecognizer(tcn) : null, gateTau: DEFAULT_GATE_TAU,
+    });
+    const w = resume ?? workouts.create(userId, ex);
+    if (resume) eng.restore(resume.results, resume.set, resume.durationS ?? 0);
+    else await workouts.save(w);
+    workoutRef.current = w;
+    engineRef.current = eng;
+    setUnfinished(null);
+    void syncWorkout(w.localId);
+    cueAt.current = performance.now();
+    setHud((h) => ({
+      ...h, setReps: eng.setReps, set: eng.set, totalReps: eng.reps.length, last: eng.reps.at(-1) ?? null,
+      cue: resume ? "Welcome back, carry on" : "Get in position",
+    }));
+    setPhase("active");
+  }
+
+  async function resumeWorkout(w: StoredWorkout) {
+    setExercise(w.exercise);
+    if (await startCamera()) await startSession(w);
   }
 
   function nextSet() {
-    engineRef.current?.nextSet();
+    const eng = engineRef.current;
+    if (!eng) return;
+    eng.nextSet();
+    persist();
     cueAt.current = performance.now();
-    setHud((h) => ({ ...h, set: engineRef.current!.set, setReps: 0, cue: `Set ${engineRef.current!.set}` }));
+    setHud((h) => ({ ...h, set: eng.set, setReps: 0, cue: `Set ${eng.set}` }));
+  }
+
+  /** Ends the workout on this device first, then uploads it. Works offline. */
+  async function finishWorkout(localId: string) {
+    setPhase("saving");
+    await workouts.patch(localId, { finishedAt: Date.now() });
+    const r = await syncWorkout(localId);
+    // a pass that was already running may have started before the workout was marked finished
+    const last = r.finished || r.state !== "synced" ? r : await syncWorkout(localId);
+    stopCamera();
+    engineRef.current = null;
+    workoutRef.current = null;
+    setUnfinished(null);
+    if (last.finished) { nav(`/history/${last.serverId}`); return; }
+    setHud(EMPTY_HUD);
+    setSavedLater({ localId, serverId: null });
+    setPhase("queued");
   }
 
   async function finish() {
-    const eng = engineRef.current, id = sessionIdRef.current;
-    if (!eng || !id) return;
-    setPhase("saving");
-    try {
-      await api(`/api/sessions/${id}/finish`, {
-        method: "POST",
-        json: { reps: eng.toApiReps(), duration_s: (performance.now() - startRef.current) / 1000 },
-      });
-      stopCamera();
-      engineRef.current = null;
-      nav(`/history/${id}`);
-    } catch (e) {
-      setError((e as Error).message);
-      setPhase("active");
-    }
+    const w = workoutRef.current, eng = engineRef.current;
+    if (!w || !eng) return;
+    await workouts.patch(w.localId, {
+      set: eng.set, reps: eng.toApiReps(), results: eng.reps, durationS: eng.elapsed(performance.now() / 1000),
+    });
+    await finishWorkout(w.localId);
   }
 
   const def = EXERCISES[exercise];
-  const cameraOn = phase !== "off" && phase !== "starting";
+  const cameraOn = phase !== "off" && phase !== "starting" && phase !== "queued";
 
   return (
     <div className="page train">
@@ -208,12 +260,12 @@ export default function Train() {
         <ExercisePicker value={exercise} onChange={setExercise} disabled={phase === "active" || phase === "saving"} />
         <div className="actions">
           {!cameraOn && (
-            <button className="btn primary" onClick={startCamera} disabled={phase === "starting"} data-testid="start-camera">
+            <button className="btn primary" onClick={() => { setSavedLater(null); void startCamera(); }} disabled={phase === "starting"} data-testid="start-camera">
               <Camera size={16} /> {phase === "starting" ? "Starting…" : "Start camera"}
             </button>
           )}
           {phase === "ready" && (
-            <button className="btn primary" onClick={startSession} data-testid="start-session">
+            <button className="btn primary" onClick={() => void startSession()} data-testid="start-session">
               <Flag size={16} /> Start session
             </button>
           )}
@@ -230,12 +282,36 @@ export default function Train() {
         </div>
       </div>
       {error && <p className="alert" role="alert">{error}</p>}
+      {unfinished && phase === "off" && (
+        <section className="resume-card" aria-labelledby="resume-h" data-testid="resume-card">
+          <div>
+            <h2 id="resume-h">Resume your unfinished session?</h2>
+            <p>
+              {EXERCISES[unfinished.exercise].label}: <b data-testid="resume-reps">{unfinished.reps.length}</b>{" "}
+              {unfinished.reps.length === 1 ? "rep" : "reps"} saved, set {unfinished.set}, {clock(unfinished.durationS ?? 0)}.
+            </p>
+          </div>
+          <div className="row-actions">
+            <button className="btn primary" onClick={() => void resumeWorkout(unfinished)} data-testid="resume">Resume</button>
+            <button className="btn" onClick={() => void finishWorkout(unfinished.localId)} data-testid="resume-finish">Save and finish</button>
+            <button className="btn danger" onClick={() => { void discardWorkout(unfinished.localId); setUnfinished(null); }}>Discard</button>
+          </div>
+        </section>
+      )}
+      {savedLater && (
+        <p className="notice" role="status" data-testid="saved-later">
+          {savedLater.serverId
+            ? <>Your workout has been uploaded. <Link to={`/history/${savedLater.serverId}`}>See the results</Link></>
+            : "Your workout is saved on this device. It will upload by itself as soon as the server answers."}
+        </p>
+      )}
 
       <Stage exercise={exercise}
         onAcceptVetoed={() => {
           const eng = engineRef.current;
           if (!eng) return;
           eng.acceptVetoed();
+          persist(true);   // the restored reps change the order, so send every rep again
           setHud((h) => ({ ...h, setReps: eng.setReps, totalReps: eng.reps.length, vetoed: 0 }));
         }}
         videoRef={videoRef}
