@@ -1,0 +1,11 @@
+# Decisions
+
+- **Client IP** comes from the rightmost `X-Forwarded-For` entry (added by Render). Through the Vercel rewrite that is Vercel's
+  address, so limits that must not depend on the IP (login delay) are per email.
+- **Rate limits live in memory** (bounded TTL caches). One free Render process, so no Redis. Lost on restart.
+- **Device first**: a workout is written to IndexedDB, then synced. Every sync step is idempotent on the server.
+- **Suspicious sessions are flagged, not rejected**, because tracking glitches happen to honest users.
+- **The demo account can't be changed or deleted**, and re-seeds itself when its data is over 12 hours old.
+- **No image enhancement in the dark**: measured to make landmarks worse; the app asks for more light instead.
+- **Password reset is left out** until there is an email provider.
+- **Status files are in `project/`**, not the repository root, to keep the root tidy for visitors.
