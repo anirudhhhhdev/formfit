@@ -162,6 +162,13 @@ export class PoseSession {
     this.offset = Math.max(elapsedS, ...reps.map((r) => r.t), 0);
   }
 
+  /** After a pause of `pausedS` seconds: drop the half-seen rep and don't count the pause as workout time. */
+  resumeAfterPause(pausedS: number) {
+    this.offset -= pausedS;
+    this.fsm.interrupt();
+    this.unusableSince = null;
+  }
+
   private recognize(force = false): Recognition | null {
     if (!this.recognizer) return null;
     if (force || this.recogFrame++ % 5 === 0) this.recognized = this.recognizer.recognize() ?? this.recognized;

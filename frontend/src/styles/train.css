@@ -96,3 +96,22 @@
 .notice { margin: 0 0 var(--s4); padding: var(--s3) var(--s4); background: var(--panel); border: 1px solid var(--line-2); border-left: 3px solid var(--good); border-radius: var(--r); }
 .check { display: flex; gap: var(--s2); align-items: flex-start; font-size: 13px; color: var(--ink-2); cursor: pointer; }
 .check input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+.setup-check { margin-bottom: var(--s3); padding: var(--s3); border: 1px solid var(--mid); border-radius: var(--r); font-size: 14px; }
+.setup-check.ok { border-color: var(--good); }
+.setup-check ul { list-style: none; margin: var(--s2) 0 0; padding: 0; display: grid; gap: 6px; }
+.setup-check li { display: grid; grid-template-columns: 18px 1fr; gap: 6px; align-items: start; color: var(--ink-2); }
+.setup-check li svg { margin-top: 2px; }
+.setup-check .ok svg { color: var(--good); } .setup-check .todo svg { color: var(--mid); }
+.slow-note { padding: var(--s2) var(--s3); border-left: 3px solid var(--mid); background: var(--panel-2); font-size: 13px; }
+.safety { margin: 0 0 var(--s4); border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); font-size: 14px; }
+.safety summary { padding: var(--s3) var(--s4); cursor: pointer; font-weight: 600; }
+.safety ul { margin: 0; padding: 0 var(--s4) var(--s3) 34px; color: var(--ink-2); display: grid; gap: 4px; }
+.rest-badge { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: var(--s3) var(--s5); background: rgba(15, 16, 18, 0.82); border: 1px solid var(--line-2); border-radius: var(--r); font: 600 clamp(18px, 3vw, 28px) var(--display); text-align: center; }
+.rest-badge b { color: var(--accent); font-variant-numeric: tabular-nums; }
+kbd { padding: 1px 5px; border: 1px solid var(--line-2); border-radius: 3px; background: var(--panel-2); font: inherit; font-size: 11px; }
+@media (hover: none) { .keys { display: none; } }
+/* during a workout the phone is propped up a few steps away: big targets at the bottom of the screen */
+@media (max-width: 860px) {
+  .actions.live { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); padding: var(--s3) var(--s3) calc(var(--s3) + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line-2); }
+  .actions.live .btn { min-height: 64px; justify-content: center; font-size: 16px; }
+}

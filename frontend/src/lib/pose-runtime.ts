@@ -75,9 +75,16 @@ export function nextTimestamp(ms: number): number {
   return lastTs;
 }
 
-export function detect(lm: PoseLandmarker, source: HTMLVideoElement, ms: number): Point[] | null {
+export function detect(lm: PoseLandmarker, source: HTMLVideoElement | HTMLCanvasElement, ms: number): Point[] | null {
   const res = lm.detectForVideo(source, nextTimestamp(ms));
   return (res.landmarks?.[0] as Point[] | undefined) ?? null;
+}
+
+/** Mirror only a selfie preview: people expect a mirror there. Rear cameras and the fake camera used
+ *  by the automated tests play normal video, where mirrored text would look wrong (B6). */
+export function isSelfie(track: MediaStreamTrack): boolean {
+  const facing = track.getSettings?.().facingMode;
+  return facing !== "environment" && !/^fake_device|\.(y4m|mjpeg)$/i.test(track.label);
 }
 
 const COLOR_OK = "rgba(236, 240, 243, 0.9)";

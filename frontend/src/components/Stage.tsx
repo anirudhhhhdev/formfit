@@ -1,33 +1,14 @@
 import type { ReactNode, RefObject } from "react";
 import { EXERCISES, FAULT_INFO, type ExerciseId } from "../pose/rules";
-import type { RepResult } from "../pose/engine";
+import type { HudState } from "./hud";
 import { clock, scoreClass } from "../lib/format";
 import { ConfidenceMeter } from "./Feedback";
 
-export type HudState = {
-  setReps: number;
-  set: number;
-  totalReps: number;
-  last: RepResult | null;
-  elapsed: number;
-  cue: string | null;
-  tracking: "idle" | "loading" | "tracking" | "lost";
-  message: string | null;
-  confidence: number | null;   // smoothed frame tracking confidence
-  lowConfidence: boolean;      // form feedback currently suppressed
-  seen?: { label: string; p: number } | null;  // temporal exercise classifier, last 2 s
-  vetoed?: number;             // reps not counted because they looked like another movement
-  dark?: boolean;              // scene too dark for reliable landmarks (lib/lighting.ts)
-};
-
-export const EMPTY_HUD: HudState = {
-  setReps: 0, set: 1, totalReps: 0, last: null, elapsed: 0, cue: null, tracking: "idle", message: null,
-  confidence: null, lowConfidence: false,
-};
-
 const movementLabel = (c: string) => (c in EXERCISES ? EXERCISES[c as ExerciseId].label : "No exercise");
 
-export function Stage({ videoRef, canvasRef, mirrored, hud, placeholder, children, exercise, onAcceptVetoed }: {
+export function Stage({ videoRef, canvasRef, mirrored, hud, placeholder, children, exercise, onAcceptVetoed, paused = false }: {
+  paused?: boolean;
+
   exercise?: ExerciseId;
   /** "Count them anyway": the user says the reps the gate rejected were real (an exercise variant) */
   onAcceptVetoed?: () => void;
@@ -53,6 +34,11 @@ export function Stage({ videoRef, canvasRef, mirrored, hud, placeholder, childre
         <div className={"track-pill t-" + (hud.tracking === "tracking" && hud.lowConfidence ? "weak" : hud.tracking)} data-testid="tracking">
           <i aria-hidden="true" />{statusText}
         </div>
+        {(paused || hud.restS != null) && (
+          <div className="rest-badge" role="status" data-testid="rest-badge">
+            {paused ? "Paused" : <>Resting <b>{clock(hud.restS ?? 0)}</b> · set {hud.set} starts when you do</>}
+          </div>
+        )}
         {hud.dark && <div className="dark-hint" role="status">Room is dark: add light in front of you</div>}
         {hud.cue && <div className="cue" role="status" aria-live="polite" key={hud.cue}>{hud.cue}</div>}
       </div>

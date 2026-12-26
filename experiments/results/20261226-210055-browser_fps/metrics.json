@@ -1,0 +1,45 @@
+{
+ "what": "analysed frames per second on the live page; CPU slowdown emulated in headless Chromium",
+ "synthetic": "emulated slowdown, not a real slow device",
+ "camera": "640x360 file, 30 fps",
+ "delegate": "CPU (WASM)",
+ "machine": "4 cores, x86_64",
+ "rows": [
+  {
+   "cpu_slowdown": 1,
+   "quality": "full",
+   "fps": 39.7,
+   "level": 0
+  },
+  {
+   "cpu_slowdown": 1,
+   "quality": "auto",
+   "fps": 39.3,
+   "level": 0
+  },
+  {
+   "cpu_slowdown": 4,
+   "quality": "full",
+   "fps": 8.8,
+   "level": 0
+  },
+  {
+   "cpu_slowdown": 4,
+   "quality": "auto",
+   "fps": 9.3,
+   "level": 2
+  },
+  {
+   "cpu_slowdown": 8,
+   "quality": "full",
+   "fps": 4.4,
+   "level": 0
+  },
+  {
+   "cpu_slowdown": 8,
+   "quality": "auto",
+   "fps": 4.3,
+   "level": 2
+  }
+ ]
+}

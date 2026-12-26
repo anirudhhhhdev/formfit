@@ -115,3 +115,33 @@ def test_demo_account_dashboard(page: Page):
     page.evaluate("() => document.querySelector('[data-testid=model-panel]').scrollIntoView({block: 'start'})")
     page.wait_for_timeout(400)
     page.screenshot(path=str(SHOTS / "05-about-model.png"))
+
+
+def test_hands_free_controls_and_setup_check(page: Page):
+    """B2, B5, B6, B8, B11 on the live page."""
+    register(page)
+    page.goto(f"{BASE}/?delegate=cpu")
+    expect(page.get_by_test_id("safety")).to_contain_text("Stop at once if you feel pain")
+    page.get_by_test_id("ex-squat").click()
+    page.get_by_test_id("start-camera").click()
+    wait_for(page, lambda s: s["poseFrames"] >= 5, 90, "landmarks from the fake camera")
+    expect(page.get_by_test_id("setup-check")).to_be_visible(timeout=15_000)
+    # the fake camera plays an ordinary video, so it must not be mirrored
+    assert page.locator(".stage.mirrored").count() == 0
+    page.get_by_test_id("start-session").click()
+    wait_for(page, lambda s: s["reps"] >= 1, 150, "a squat rep")
+
+    page.keyboard.press("p")
+    expect(page.get_by_test_id("rest-badge")).to_have_text("Paused")
+    before = stats(page)["reps"]
+    page.wait_for_timeout(5000)
+    assert stats(page)["reps"] == before, "no reps are counted while paused"
+    page.keyboard.press("p")
+    expect(page.get_by_test_id("rest-badge")).to_have_count(0)
+
+    page.keyboard.press("Space")
+    expect(page.get_by_text("Reps · set 2")).to_be_visible()
+    s = stats(page)
+    print("fps", s.get("fps"), "level", s.get("level"))
+    page.keyboard.press("Escape")
+    page.wait_for_url("**/history/*", timeout=30_000)
