@@ -1,7 +1,7 @@
 # Only needed for the real-video evaluation (experiments/real_clips) and scripts/dump_landmarks.py
 -r requirements.txt
 mediapipe>=0.10.14
-opencv-python>=4.9
+opencv-python>=5.1.0.95
 # Training the exercise TCN (experiments/cv/classification.py); inference needs only NumPy
 jax[cpu]>=0.4.30
 pyarrow>=17  # clips stored in parquet files
