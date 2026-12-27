@@ -62,7 +62,7 @@ nothing (`lib/workout-store.ts`, `lib/workout-sync.ts`).
 ## How it was tested, and what the numbers mean
 
 - **MAE (mean absolute error):** how many reps the count is off per clip, on average. 1.5 means one or two reps wrong.
-- **PCK@0.2:** the share of body points that land close enough to where a person marked them; "close enough" is 20% of a body-based length.
+- **PCK@0.2:** the share of body points that land close enough to where a person marked them; "close enough" is 20% of the length of the torso.
 - **ROC-AUC:** pick one clean and one faulty rep at random: how often does the clean one get the higher score? 0.5 is guessing, 1.0 is perfect.
 - **ECE (expected calibration error):** when the model says 80%, is it right about 80% of the time? 0.02 means it is off by about 2 points.
 - **Precision / recall:** of the reps it counted, how many were real / of the real reps, how many did it count?

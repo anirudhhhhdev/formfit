@@ -11,3 +11,5 @@
   minute on real clips with the exercise gate on), accepted because missed reps were the bigger problem.
 - **Password reset is left out** until there is an email provider.
 - **Status files are in `project/`**, not the repository root, to keep the root tidy for visitors.
+- **No extra exercise (B12)**: the only real jumping-jack clips found (PushUpBench) are two from one channel, and none of the other
+  data has any. That can't show it works for other people, so it was not added.
