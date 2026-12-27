@@ -5,11 +5,13 @@ import Shell from "./components/Shell";
 import WakeBanner from "./components/WakeBanner";
 import { AuthProvider, useAuth } from "./lib/auth";
 import History from "./pages/History";
+import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 
 // pose runtime (MediaPipe) and charts (recharts) load only when their screens open
 const Train = lazy(() => import("./pages/Train"));
 const Upload = lazy(() => import("./pages/Upload"));
+const TryIt = lazy(() => import("./pages/TryIt"));
 const Progress = lazy(() => import("./pages/Progress"));
 const SessionDetail = lazy(() => import("./pages/SessionDetail"));
 const About = lazy(() => import("./pages/About"));
@@ -31,10 +33,12 @@ export default function App() {
       <WakeBanner />
       <BrowserRouter>
         <Routes>
+          <Route index element={<Landing />} />
+          <Route path="/try" element={wrap(<TryIt />)} />
           <Route path="/login" element={<Login />} />
           <Route path="/privacy" element={wrap(<Privacy />)} />
           <Route element={<Protected />}>
-            <Route index element={wrap(<Train />)} />
+            <Route path="train" element={wrap(<Train />)} />
             <Route path="upload" element={wrap(<Upload />)} />
             <Route path="history" element={<History />} />
             <Route path="history/:id" element={wrap(<SessionDetail />)} />

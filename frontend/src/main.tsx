@@ -9,6 +9,7 @@ import "@fontsource/ibm-plex-sans/600.css";
 import "./styles/base.css";
 import "./styles/train.css";
 import "./styles/data.css";
+import "./styles/landing.css";
 import App from "./App.tsx";
 import { wakeServer } from "./lib/wake";
 
@@ -19,3 +20,8 @@ createRoot(document.getElementById("root")!).render(
 );
 
 wakeServer();
+
+// offline start and caching of the pose model (public/sw.js); not in development, where files change all the time
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("/sw.js").catch(() => undefined); });
+}

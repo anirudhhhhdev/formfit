@@ -75,7 +75,7 @@ export default function Progress() {
       {data && t && t.sessions === 0 && (
         <div className="empty panel">
           <p>Nothing to chart yet.</p>
-          <p className="muted">Your first saved session will start the trend lines. <Link to="/">Start training</Link></p>
+          <p className="muted">Your first saved session will start the trend lines. <Link to="/train">Start training</Link></p>
         </div>
       )}
 

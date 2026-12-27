@@ -100,7 +100,7 @@ export default function History() {
         {!loading && items.length === 0 && (
           <div className="empty">
             <p>No sessions {filter ? `for ${exLabel(filter)} ` : ""}yet.</p>
-            <p className="muted">Finish a set on <Link to="/">Train</Link> or <Link to="/upload">upload a video</Link> and it shows up here.</p>
+            <p className="muted">Finish a set on <Link to="/train">Train</Link> or <Link to="/upload">upload a video</Link> and it shows up here.</p>
           </div>
         )}
         {loading && <div className="pad"><Skeleton rows={4} /></div>}
