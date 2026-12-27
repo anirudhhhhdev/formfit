@@ -1,6 +1,7 @@
 // MediaPipe PoseLandmarker loader + skeleton drawing. Video frames stay in the browser.
 import { FilesetResolver, PoseLandmarker } from "@mediapipe/tasks-vision";
 import { EDGES, type Point } from "../pose/angles";
+import { downloadAll, versioned } from "./download";
 
 export type Delegate = "GPU" | "CPU";
 type Loaded = { landmarker: PoseLandmarker; delegate: Delegate };
@@ -17,10 +18,25 @@ function preferredDelegate(): Delegate {
   return "GPU";
 }
 
+type Files = { fileset: Awaited<ReturnType<typeof FilesetResolver.forVisionTasks>>; model: Uint8Array };
+let files: Promise<Files> | null = null;
+
+/** Downloads the runtime and the model once (with progress, see download.ts); both landmarkers use them. */
+function loadFiles(): Promise<Files> {
+  files ??= (async () => {
+    const paths = await FilesetResolver.forVisionTasks(WASM_BASE);   // picks the variant this browser supports
+    const [wasm, model] = await downloadAll([String(paths.wasmBinaryPath), MODEL_URL]);
+    const wasmBinaryPath = URL.createObjectURL(new Blob([wasm], { type: "application/wasm" }));
+    return { fileset: { ...paths, wasmBinaryPath, wasmLoaderPath: versioned(String(paths.wasmLoaderPath)) }, model };
+  })();
+  files.catch(() => { files = null; });
+  return files;
+}
+
 async function create(delegate: Delegate): Promise<PoseLandmarker> {
-  const fileset = await FilesetResolver.forVisionTasks(WASM_BASE);
+  const { fileset, model } = await loadFiles();
   return PoseLandmarker.createFromOptions(fileset, {
-    baseOptions: { modelAssetPath: MODEL_URL, delegate },
+    baseOptions: { modelAssetBuffer: model, delegate },
     runningMode: "VIDEO",
     numPoses: 1,
     minPoseDetectionConfidence: 0.5,
@@ -75,9 +91,16 @@ export function nextTimestamp(ms: number): number {
   return lastTs;
 }
 
-export function detect(lm: PoseLandmarker, source: HTMLVideoElement, ms: number): Point[] | null {
+export function detect(lm: PoseLandmarker, source: HTMLVideoElement | HTMLCanvasElement, ms: number): Point[] | null {
   const res = lm.detectForVideo(source, nextTimestamp(ms));
   return (res.landmarks?.[0] as Point[] | undefined) ?? null;
+}
+
+/** Mirror only a selfie preview: people expect a mirror there. Rear cameras and the fake camera used
+ *  by the automated tests play normal video, where mirrored text would look wrong (B6). */
+export function isSelfie(track: MediaStreamTrack): boolean {
+  const facing = track.getSettings?.().facingMode;
+  return facing !== "environment" && !/^fake_device|\.(y4m|mjpeg)$/i.test(track.label);
 }
 
 const COLOR_OK = "rgba(236, 240, 243, 0.9)";

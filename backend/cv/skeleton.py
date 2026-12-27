@@ -59,7 +59,7 @@ class Body:
     neck: float
 
     @staticmethod
-    def sample(rng: np.random.Generator) -> "Body":
+    def sample(rng: np.random.Generator) -> Body:
         H = float(rng.uniform(1.55, 1.95))
         j = lambda r: H * r * float(rng.uniform(0.95, 1.05))  # noqa: E731
         return Body(H=H, thigh=j(0.245), shank=j(0.246), trunk=j(0.288), uarm=j(0.186), farm=j(0.146),
@@ -209,7 +209,7 @@ def _squat(u, r, b: Body):
         toe = J["toe_" + k]
         if heel_ang > 0:  # rotate the foot about the toe
             c_, s_ = math.cos(math.radians(heel_ang)), math.sin(math.radians(heel_ang))
-            rot = lambda v: np.array([v[0], v[1] * c_ - v[2] * s_, v[1] * s_ + v[2] * c_])  # noqa: E731  heel goes up
+            rot = lambda v, c_=c_, s_=s_: np.array([v[0], v[1] * c_ - v[2] * s_, v[1] * s_ + v[2] * c_])  # noqa: E731  heel goes up
             J["an_" + k] = toe + rot(J["an_" + k] - toe)
             J["heel_" + k] = toe + rot(J["heel_" + k] - toe)
         an = J["an_" + k]
@@ -509,7 +509,6 @@ def exercise_sequence(ex: str, rng, b: Body, n_reps: int, q: float):
         horiz = math.sqrt(max(body ** 2 - (top_h + 0.02 * b.H - b.ankle_h * 1.6) ** 2, 0.01))
         sp["wrist_z"] = horiz + float(rng.uniform(-0.03, 0.05)) * b.H
     frames, active, reps = [], [], []
-    t = 0.0
     lead = float(rng.uniform(1.0, 2.2))
     first = rep_params(ex, rng, sp, b, q)
     rest_pose = POSE[ex](0.0, first, b)
@@ -525,7 +524,7 @@ def exercise_sequence(ex: str, rng, b: Body, n_reps: int, q: float):
         start = len(frames) / FPS
         rep_P = []
         turn_i = int(np.argmax(us))
-        for j, u in enumerate(us):
+        for u in us:
             P = assemble(POSE[ex](float(u), r, b), b)
             frames.append(P); active.append(True); rep_P.append(P)
         end = start + (int(r["ecc"] * FPS) + int(r["pause"] * FPS) + int(r["con"] * FPS)) / FPS

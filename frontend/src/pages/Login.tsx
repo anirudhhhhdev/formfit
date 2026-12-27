@@ -1,23 +1,28 @@
 import { useState, type FormEvent } from "react";
-import { Navigate } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import { DISCLAIMER } from "../components/Feedback";
 import { Logo } from "../components/Shell";
 import { useAuth } from "../lib/auth";
 
 export default function Login() {
   const { user, login, register } = useAuth();
-  const [mode, setMode] = useState<"login" | "register">("login");
+  const [mode, setMode] = useState<"login" | "register">(useLocation().search === "?new" ? "register" : "login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  if (user) return <Navigate to="/" replace />;
+  if (user) return <Navigate to="/train" replace />;
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     setError(null);
+    // bcrypt (the server's password hash) only accepts up to 72 bytes; emoji count as 4
+    if (mode === "register" && new TextEncoder().encode(password).length > 72) {
+      setError("Password is too long: at most 72 bytes (72 plain letters or digits; emoji and accented letters count more).");
+      return;
+    }
     setBusy(true);
     try {
       if (mode === "login") await login(email, password);
@@ -32,7 +37,7 @@ export default function Login() {
   return (
     <div className="auth">
       <section className="auth-side">
-        <Logo />
+        <Link to="/" aria-label="FormFit home"><Logo /></Link>
         <div className="auth-copy">
           <h1>Count every rep.<br />Fix the ones that don't count.</h1>
           <p>FormFit watches your squats, push-ups, curls and presses through the webcam, counts reps and calls out form faults as they happen. Video never leaves your computer.</p>
@@ -59,9 +64,12 @@ export default function Login() {
           </label>
           <label className="field">
             <span>Password</span>
-            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6}
-              autoComplete={mode === "login" ? "current-password" : "new-password"} />
+            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required
+              minLength={mode === "register" ? 8 : undefined}
+              autoComplete={mode === "login" ? "current-password" : "new-password"}
+              aria-describedby={mode === "register" ? "pw-hint" : undefined} />
           </label>
+          {mode === "register" && <small id="pw-hint" className="muted field-hint">At least 8 characters.</small>}
           {error && <p className="alert" role="alert">{error}</p>}
           <button className="btn primary wide" disabled={busy} type="submit">
             {busy ? "Please wait…" : mode === "login" ? "Sign in" : "Create account"}

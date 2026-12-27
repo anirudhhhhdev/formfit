@@ -1,11 +1,18 @@
 import { ChevronRight } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Skeleton } from "../components/Feedback";
 import { api } from "../lib/api";
 import { duration, exLabel, fmtDate, fmtTime, scoreClass } from "../lib/format";
 import type { Page, Session } from "../lib/types";
 import { EXERCISE_LIST, type ExerciseId } from "../pose/rules";
+
+function fetchPage(filter: ExerciseId | "", cursor: string | null) {
+  const q = new URLSearchParams({ limit: "15" });
+  if (filter) q.set("exercise", filter);
+  if (cursor) q.set("cursor", cursor);
+  return api<Page<Session>>(`/api/sessions?${q}`);
+}
 
 export default function History() {
   const [filter, setFilter] = useState<ExerciseId | "">("");
@@ -14,24 +21,36 @@ export default function History() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async (reset: boolean, cur: string | null) => {
-    setLoading(true);
+  // each filter change starts a new list; answers for an older filter are ignored
+  useEffect(() => {
+    let current = true;
+    fetchPage(filter, null)
+      .then((page) => { if (current) { setItems(page.items); setCursor(page.next_cursor); } })
+      .catch((e) => { if (current) setError((e as Error).message); })
+      .finally(() => { if (current) setLoading(false); });
+    return () => { current = false; };
+  }, [filter]);
+
+  function changeFilter(next: ExerciseId | "") {
+    setFilter(next);
+    setItems([]);
+    setCursor(null);
     setError(null);
+    setLoading(true);
+  }
+
+  async function loadMore() {
+    setLoading(true);
     try {
-      const q = new URLSearchParams({ limit: "15" });
-      if (filter) q.set("exercise", filter);
-      if (!reset && cur) q.set("cursor", cur);
-      const page = await api<Page<Session>>(`/api/sessions?${q}`);
-      setItems((prev) => (reset ? page.items : [...prev, ...page.items]));
+      const page = await fetchPage(filter, cursor);
+      setItems((prev) => [...prev, ...page.items]);
       setCursor(page.next_cursor);
     } catch (e) {
       setError((e as Error).message);
     } finally {
       setLoading(false);
     }
-  }, [filter]);
-
-  useEffect(() => { load(true, null); }, [load]);
+  }
 
   return (
     <div className="page">
@@ -42,7 +61,7 @@ export default function History() {
         </div>
         <label className="select">
           <span className="sr-only">Exercise</span>
-          <select value={filter} onChange={(e) => setFilter(e.target.value as ExerciseId | "")}>
+          <select value={filter} onChange={(e) => changeFilter(e.target.value as ExerciseId | "")}>
             <option value="">All exercises</option>
             {EXERCISE_LIST.map((d) => <option key={d.id} value={d.id}>{d.label}</option>)}
           </select>
@@ -55,7 +74,7 @@ export default function History() {
           <thead>
             <tr>
               <th>Date</th><th>Exercise</th><th className="r">Reps</th><th className="r">Sets</th>
-              <th className="r">Form</th><th className="r hide-sm" title="Average probability of a clean rep from a classifier trained on synthetic reps">Model %</th><th className="hide-sm">Fatigue</th><th className="hide-sm">Length</th><th aria-label="Open" />
+              <th className="r">Form</th><th className="r hide-sm" title="Average probability of a clean rep from a classifier trained on synthetic reps">Model %</th><th className="hide-sm" title="Experimental: tested only on simulated sets">Fatigue <small>(exp.)</small></th><th className="hide-sm">Length</th><th aria-label="Open" />
             </tr>
           </thead>
           <tbody>
@@ -81,12 +100,12 @@ export default function History() {
         {!loading && items.length === 0 && (
           <div className="empty">
             <p>No sessions {filter ? `for ${exLabel(filter)} ` : ""}yet.</p>
-            <p className="muted">Finish a set on <Link to="/">Train</Link> or <Link to="/upload">upload a video</Link> and it shows up here.</p>
+            <p className="muted">Finish a set on <Link to="/train">Train</Link> or <Link to="/upload">upload a video</Link> and it shows up here.</p>
           </div>
         )}
         {loading && <div className="pad"><Skeleton rows={4} /></div>}
       </div>
-      {cursor && !loading && <button className="btn more" onClick={() => load(false, cursor)}>Load older sessions</button>}
+      {cursor && !loading && <button className="btn more" onClick={() => void loadMore()}>Load older sessions</button>}
     </div>
   );
 }

@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "description": "Labelled real exercise videos for rep-count evaluation. Files are not committed (except the small sample); run `python -m experiments.real_clips.fetch`.",
   "schema": {
     "id": "unique slug, also the landmark file name",
@@ -16,7 +16,9 @@
     "gt_method": "how gt_reps was established",
     "fault_labels": "optional per-rep fault labels (list of lists of fault codes), null if not labelled",
     "source_type": "filmed (a person on camera) | rendered (3D-animated avatar)",
-    "conditions": "anything that makes the clip harder or non-standard"
+    "conditions": "anything that makes the clip harder or non-standard",
+    "split": "dev = used while improving the counter; test = only used to report before and after. The five older test clips had been evaluated (and their errors read) in earlier versions; the gym_* clips had never been run before the split was made.",
+    "parquet": "for clips stored inside a parquet file: dataset, file and row"
   },
   "clips": [
     {
@@ -35,7 +37,8 @@
       "fault_labels": null,
       "source_type": "filmed",
       "conditions": [],
-      "gt_verified_by_hand": true
+      "gt_verified_by_hand": true,
+      "split": "dev"
     },
     {
       "id": "pub_squat_129",
@@ -54,7 +57,8 @@
       "gt_reps": 15,
       "gt_method": "Dataset label (PushUpBench `count`), verified by hand from a 2 fps cropped contact sheet: one bottom position every ~2 s, bottoms at 2.5, 4.5, ... 30.5 s (15).",
       "gt_verified_by_hand": true,
-      "fault_labels": null
+      "fault_labels": null,
+      "split": "test"
     },
     {
       "id": "pub_squat_130",
@@ -73,7 +77,8 @@
       "gt_reps": 12,
       "gt_method": "Dataset label (PushUpBench `count`), verified by hand from a 2 fps cropped contact sheet: one bottom position every ~2 s, bottoms at 4.0, 6.0, ... 26.0 s (12).",
       "gt_verified_by_hand": true,
-      "fault_labels": null
+      "fault_labels": null,
+      "split": "dev"
     },
     {
       "id": "pub_squat_135",
@@ -92,7 +97,8 @@
       "gt_reps": 15,
       "gt_method": "Dataset label (PushUpBench `count`), verified by hand from a 2 fps cropped contact sheet: one bottom position every ~2 s, bottoms at 2.5, 4.5, ... 30.5 s (15).",
       "gt_verified_by_hand": true,
-      "fault_labels": null
+      "fault_labels": null,
+      "split": "test"
     },
     {
       "id": "pub_lunge_134",
@@ -113,7 +119,8 @@
       "gt_reps": 20,
       "gt_method": "Dataset label (PushUpBench `count`), verified by hand from a 2 fps cropped contact sheet: one bottom position every ~2 s, lows at 4.0, 6.0, ... 42.0 s (20); legs alternate.",
       "gt_verified_by_hand": true,
-      "fault_labels": null
+      "fault_labels": null,
+      "split": "dev"
     },
     {
       "id": "pub_lunge_008",
@@ -135,7 +142,8 @@
       "gt_reps": 50,
       "gt_method": "Dataset label (PushUpBench `count`). Spot-checked only: the 2 fps sheet shows a regular ~2 s period from 9 s to the end, consistent with 50, but not every rep could be counted.",
       "gt_verified_by_hand": false,
-      "fault_labels": null
+      "fault_labels": null,
+      "split": "test"
     },
     {
       "id": "pub_curl_085",
@@ -157,7 +165,8 @@
       "gt_reps": 24,
       "gt_method": "Dataset label (PushUpBench `count`). Not independently verified: the arm movement is too small to count on a 2 fps contact sheet.",
       "gt_verified_by_hand": false,
-      "fault_labels": null
+      "fault_labels": null,
+      "split": "dev"
     },
     {
       "id": "pub_pushup_098",
@@ -178,7 +187,8 @@
       "gt_reps": 12,
       "gt_method": "Dataset label (PushUpBench `count`). Spot-check at 2 fps inconclusive (bottoms too brief to separate).",
       "gt_verified_by_hand": false,
-      "fault_labels": null
+      "fault_labels": null,
+      "split": "dev"
     },
     {
       "id": "pub_pushup_088",
@@ -199,7 +209,8 @@
       "gt_reps": 11,
       "gt_method": "Dataset label (PushUpBench `count`). Not independently verified.",
       "gt_verified_by_hand": false,
-      "fault_labels": null
+      "fault_labels": null,
+      "split": "test"
     },
     {
       "id": "pub_pushup_046",
@@ -221,7 +232,8 @@
       "gt_reps": 14,
       "gt_method": "Dataset label (PushUpBench `count` accepts 13-15; 14 used). Not independently verified.",
       "gt_verified_by_hand": false,
-      "fault_labels": null
+      "fault_labels": null,
+      "split": "test"
     },
     {
       "id": "pub_squat_042",
@@ -243,7 +255,355 @@
       "gt_reps": 40,
       "gt_method": "Dataset label (PushUpBench `count`). Not independently verified.",
       "gt_verified_by_hand": false,
-      "fault_labels": null
+      "fault_labels": null,
+      "split": "dev"
+    },
+    {
+      "id": "gym_curl_007",
+      "exercise": "curl",
+      "url": null,
+      "parquet": {
+        "dataset": "prithivMLmods/Gym-Exercise-Video-Analysis",
+        "file": "data/train-00002-of-00004.parquet",
+        "row": 7
+      },
+      "local_path": null,
+      "page": "https://huggingface.co/datasets/prithivMLmods/Gym-Exercise-Video-Analysis",
+      "license": "Apache-2.0 (dataset card)",
+      "author": "prithivMLmods/Gym-Exercise-Video-Analysis on Hugging Face, Apache-2.0 as declared on the dataset card; the clips appear to come from third-party videos, so they are downloaded on demand and never redistributed here.",
+      "sha256": "60de31ff2c3bb3ee5561f962de6e3b71c86e3e4ee3ebbbc04ace3a6f1b8b414f",
+      "segment": null,
+      "view": "front",
+      "gt_reps": 0,
+      "gt_method": "Full repetitions (down and back, or up and back) counted by eye from 20 evenly spaced frames, before the counter was run on the clip. starts with the arms down and ends curled: half a rep",
+      "gt_verified_by_hand": true,
+      "fault_labels": null,
+      "source_type": "filmed",
+      "conditions": [
+        "short clip (2-5 s)",
+        "starts with the arms down and ends curled: half a rep"
+      ],
+      "split": "test"
+    },
+    {
+      "id": "gym_curl_008",
+      "exercise": "curl",
+      "url": null,
+      "parquet": {
+        "dataset": "prithivMLmods/Gym-Exercise-Video-Analysis",
+        "file": "data/train-00002-of-00004.parquet",
+        "row": 8
+      },
+      "local_path": null,
+      "page": "https://huggingface.co/datasets/prithivMLmods/Gym-Exercise-Video-Analysis",
+      "license": "Apache-2.0 (dataset card)",
+      "author": "prithivMLmods/Gym-Exercise-Video-Analysis on Hugging Face, Apache-2.0 as declared on the dataset card; the clips appear to come from third-party videos, so they are downloaded on demand and never redistributed here.",
+      "sha256": "15397b7a8c82abe73e16ee13e2de945607e9590a7a0c9dfafabb50526b591f6c",
+      "segment": null,
+      "view": "side",
+      "gt_reps": 1,
+      "gt_method": "Full repetitions (down and back, or up and back) counted by eye from 20 evenly spaced frames, before the counter was run on the clip. clip starts with the arm already partly bent",
+      "gt_verified_by_hand": true,
+      "fault_labels": null,
+      "source_type": "filmed",
+      "conditions": [
+        "short clip (2-5 s)",
+        "clip starts with the arm already partly bent"
+      ],
+      "split": "test"
+    },
+    {
+      "id": "gym_curl_033",
+      "exercise": "curl",
+      "url": null,
+      "parquet": {
+        "dataset": "prithivMLmods/Gym-Exercise-Video-Analysis",
+        "file": "data/train-00002-of-00004.parquet",
+        "row": 33
+      },
+      "local_path": null,
+      "page": "https://huggingface.co/datasets/prithivMLmods/Gym-Exercise-Video-Analysis",
+      "license": "Apache-2.0 (dataset card)",
+      "author": "prithivMLmods/Gym-Exercise-Video-Analysis on Hugging Face, Apache-2.0 as declared on the dataset card; the clips appear to come from third-party videos, so they are downloaded on demand and never redistributed here.",
+      "sha256": "3b667f261c3131716637561b3cf3092ed8778098138160e2eb1677e05517d999",
+      "segment": null,
+      "view": "front",
+      "gt_reps": 1,
+      "gt_method": "Full repetitions (down and back, or up and back) counted by eye from 20 evenly spaced frames, before the counter was run on the clip. alternating arms; the second arm only starts",
+      "gt_verified_by_hand": true,
+      "fault_labels": null,
+      "source_type": "filmed",
+      "conditions": [
+        "short clip (2-5 s)",
+        "alternating arms; the second arm only starts"
+      ],
+      "split": "test"
+    },
+    {
+      "id": "gym_squat_043",
+      "exercise": "squat",
+      "url": null,
+      "parquet": {
+        "dataset": "prithivMLmods/Gym-Exercise-Video-Analysis",
+        "file": "data/train-00002-of-00004.parquet",
+        "row": 43
+      },
+      "local_path": null,
+      "page": "https://huggingface.co/datasets/prithivMLmods/Gym-Exercise-Video-Analysis",
+      "license": "Apache-2.0 (dataset card)",
+      "author": "prithivMLmods/Gym-Exercise-Video-Analysis on Hugging Face, Apache-2.0 as declared on the dataset card; the clips appear to come from third-party videos, so they are downloaded on demand and never redistributed here.",
+      "sha256": "59ac9fbd917a2ebb4de08e86389a45d98f7082716e141136f2bd9407fb8ab4aa",
+      "segment": null,
+      "view": "side",
+      "gt_reps": 1,
+      "gt_method": "Full repetitions (down and back, or up and back) counted by eye from 20 evenly spaced frames, before the counter was run on the clip. clip starts while standing up from an earlier rep",
+      "gt_verified_by_hand": true,
+      "fault_labels": null,
+      "source_type": "filmed",
+      "conditions": [
+        "short clip (2-5 s)",
+        "clip starts while standing up from an earlier rep"
+      ],
+      "split": "test"
+    },
+    {
+      "id": "gym_curl_048",
+      "exercise": "curl",
+      "url": null,
+      "parquet": {
+        "dataset": "prithivMLmods/Gym-Exercise-Video-Analysis",
+        "file": "data/train-00002-of-00004.parquet",
+        "row": 48
+      },
+      "local_path": null,
+      "page": "https://huggingface.co/datasets/prithivMLmods/Gym-Exercise-Video-Analysis",
+      "license": "Apache-2.0 (dataset card)",
+      "author": "prithivMLmods/Gym-Exercise-Video-Analysis on Hugging Face, Apache-2.0 as declared on the dataset card; the clips appear to come from third-party videos, so they are downloaded on demand and never redistributed here.",
+      "sha256": "34786ea887bc998abfee1ce192d0950d980e3acd0dc43f800667e948ed1e1a8a",
+      "segment": null,
+      "view": "side",
+      "gt_reps": 1,
+      "gt_method": "Full repetitions (down and back, or up and back) counted by eye from 20 evenly spaced frames, before the counter was run on the clip. ",
+      "gt_verified_by_hand": true,
+      "fault_labels": null,
+      "source_type": "filmed",
+      "conditions": [
+        "short clip (2-5 s)"
+      ],
+      "split": "test"
+    },
+    {
+      "id": "gym_curl_057",
+      "exercise": "curl",
+      "url": null,
+      "parquet": {
+        "dataset": "prithivMLmods/Gym-Exercise-Video-Analysis",
+        "file": "data/train-00002-of-00004.parquet",
+        "row": 57
+      },
+      "local_path": null,
+      "page": "https://huggingface.co/datasets/prithivMLmods/Gym-Exercise-Video-Analysis",
+      "license": "Apache-2.0 (dataset card)",
+      "author": "prithivMLmods/Gym-Exercise-Video-Analysis on Hugging Face, Apache-2.0 as declared on the dataset card; the clips appear to come from third-party videos, so they are downloaded on demand and never redistributed here.",
+      "sha256": "6d731e0d0521cf383e522140f6aac1ed69016baa4f0762f6ce4f310b1caba321",
+      "segment": null,
+      "view": "oblique",
+      "gt_reps": 1,
+      "gt_method": "Full repetitions (down and back, or up and back) counted by eye from 20 evenly spaced frames, before the counter was run on the clip. upper body only",
+      "gt_verified_by_hand": true,
+      "fault_labels": null,
+      "source_type": "filmed",
+      "conditions": [
+        "short clip (2-5 s)",
+        "upper body only"
+      ],
+      "split": "test"
+    },
+    {
+      "id": "gym_curl_074",
+      "exercise": "curl",
+      "url": null,
+      "parquet": {
+        "dataset": "prithivMLmods/Gym-Exercise-Video-Analysis",
+        "file": "data/train-00002-of-00004.parquet",
+        "row": 74
+      },
+      "local_path": null,
+      "page": "https://huggingface.co/datasets/prithivMLmods/Gym-Exercise-Video-Analysis",
+      "license": "Apache-2.0 (dataset card)",
+      "author": "prithivMLmods/Gym-Exercise-Video-Analysis on Hugging Face, Apache-2.0 as declared on the dataset card; the clips appear to come from third-party videos, so they are downloaded on demand and never redistributed here.",
+      "sha256": "2591c147955dfe217c10b3bc911f6e9594f9a73efcefa6ba1596224c2025acd6",
+      "segment": null,
+      "view": "front",
+      "gt_reps": 1,
+      "gt_method": "Full repetitions (down and back, or up and back) counted by eye from 20 evenly spaced frames, before the counter was run on the clip. alternating arms; the first arm is already lowering",
+      "gt_verified_by_hand": true,
+      "fault_labels": null,
+      "source_type": "filmed",
+      "conditions": [
+        "short clip (2-5 s)",
+        "alternating arms; the first arm is already lowering"
+      ],
+      "split": "test"
+    },
+    {
+      "id": "gym_curl_081",
+      "exercise": "curl",
+      "url": null,
+      "parquet": {
+        "dataset": "prithivMLmods/Gym-Exercise-Video-Analysis",
+        "file": "data/train-00002-of-00004.parquet",
+        "row": 81
+      },
+      "local_path": null,
+      "page": "https://huggingface.co/datasets/prithivMLmods/Gym-Exercise-Video-Analysis",
+      "license": "Apache-2.0 (dataset card)",
+      "author": "prithivMLmods/Gym-Exercise-Video-Analysis on Hugging Face, Apache-2.0 as declared on the dataset card; the clips appear to come from third-party videos, so they are downloaded on demand and never redistributed here.",
+      "sha256": "1f669e75f6bd84a1dfb7dbd02ce2cb0b1a4a03d61374d847c4e0acf85b89d7d1",
+      "segment": null,
+      "view": "side",
+      "gt_reps": 1,
+      "gt_method": "Full repetitions (down and back, or up and back) counted by eye from 20 evenly spaced frames, before the counter was run on the clip. ends halfway through a second rep",
+      "gt_verified_by_hand": true,
+      "fault_labels": null,
+      "source_type": "filmed",
+      "conditions": [
+        "short clip (2-5 s)",
+        "ends halfway through a second rep"
+      ],
+      "split": "test"
+    },
+    {
+      "id": "gym_curl_083",
+      "exercise": "curl",
+      "url": null,
+      "parquet": {
+        "dataset": "prithivMLmods/Gym-Exercise-Video-Analysis",
+        "file": "data/train-00002-of-00004.parquet",
+        "row": 83
+      },
+      "local_path": null,
+      "page": "https://huggingface.co/datasets/prithivMLmods/Gym-Exercise-Video-Analysis",
+      "license": "Apache-2.0 (dataset card)",
+      "author": "prithivMLmods/Gym-Exercise-Video-Analysis on Hugging Face, Apache-2.0 as declared on the dataset card; the clips appear to come from third-party videos, so they are downloaded on demand and never redistributed here.",
+      "sha256": "a10d386239b660512ad03cc7a76d2959d8d745c66ca16ed70a159576d924c88d",
+      "segment": null,
+      "view": "front",
+      "gt_reps": 1,
+      "gt_method": "Full repetitions (down and back, or up and back) counted by eye from 20 evenly spaced frames, before the counter was run on the clip. starts curled; ends halfway through another rep; upper body only",
+      "gt_verified_by_hand": true,
+      "fault_labels": null,
+      "source_type": "filmed",
+      "conditions": [
+        "short clip (2-5 s)",
+        "starts curled; ends halfway through another rep; upper body only"
+      ],
+      "split": "test"
+    },
+    {
+      "id": "gym_curl_093",
+      "exercise": "curl",
+      "url": null,
+      "parquet": {
+        "dataset": "prithivMLmods/Gym-Exercise-Video-Analysis",
+        "file": "data/train-00002-of-00004.parquet",
+        "row": 93
+      },
+      "local_path": null,
+      "page": "https://huggingface.co/datasets/prithivMLmods/Gym-Exercise-Video-Analysis",
+      "license": "Apache-2.0 (dataset card)",
+      "author": "prithivMLmods/Gym-Exercise-Video-Analysis on Hugging Face, Apache-2.0 as declared on the dataset card; the clips appear to come from third-party videos, so they are downloaded on demand and never redistributed here.",
+      "sha256": "486f52b3ad4ebdc68f46c34dd8b09c49bf82ae5f42a956eaeb436500e837d76d",
+      "segment": null,
+      "view": "side",
+      "gt_reps": 1,
+      "gt_method": "Full repetitions (down and back, or up and back) counted by eye from 20 evenly spaced frames, before the counter was run on the clip. ",
+      "gt_verified_by_hand": true,
+      "fault_labels": null,
+      "source_type": "filmed",
+      "conditions": [
+        "short clip (2-5 s)"
+      ],
+      "split": "test"
+    },
+    {
+      "id": "gym_curl_097",
+      "exercise": "curl",
+      "url": null,
+      "parquet": {
+        "dataset": "prithivMLmods/Gym-Exercise-Video-Analysis",
+        "file": "data/train-00002-of-00004.parquet",
+        "row": 97
+      },
+      "local_path": null,
+      "page": "https://huggingface.co/datasets/prithivMLmods/Gym-Exercise-Video-Analysis",
+      "license": "Apache-2.0 (dataset card)",
+      "author": "prithivMLmods/Gym-Exercise-Video-Analysis on Hugging Face, Apache-2.0 as declared on the dataset card; the clips appear to come from third-party videos, so they are downloaded on demand and never redistributed here.",
+      "sha256": "8f81fcafc0aa1e983c75ec879091da0e66e68fabce58aff9828191734ceddab4",
+      "segment": null,
+      "view": "front",
+      "gt_reps": 2,
+      "gt_method": "Full repetitions (down and back, or up and back) counted by eye from 20 evenly spaced frames, before the counter was run on the clip. ",
+      "gt_verified_by_hand": true,
+      "fault_labels": null,
+      "source_type": "filmed",
+      "conditions": [
+        "short clip (2-5 s)"
+      ],
+      "split": "test"
+    },
+    {
+      "id": "gym_curl_111",
+      "exercise": "curl",
+      "url": null,
+      "parquet": {
+        "dataset": "prithivMLmods/Gym-Exercise-Video-Analysis",
+        "file": "data/train-00002-of-00004.parquet",
+        "row": 111
+      },
+      "local_path": null,
+      "page": "https://huggingface.co/datasets/prithivMLmods/Gym-Exercise-Video-Analysis",
+      "license": "Apache-2.0 (dataset card)",
+      "author": "prithivMLmods/Gym-Exercise-Video-Analysis on Hugging Face, Apache-2.0 as declared on the dataset card; the clips appear to come from third-party videos, so they are downloaded on demand and never redistributed here.",
+      "sha256": "aa484c44bf669411857a69e8cd6521117799b3623ed2ed67472991cb69f9426c",
+      "segment": null,
+      "view": "front",
+      "gt_reps": 2,
+      "gt_method": "Full repetitions (down and back, or up and back) counted by eye from 20 evenly spaced frames, before the counter was run on the clip. alternating arms",
+      "gt_verified_by_hand": true,
+      "fault_labels": null,
+      "source_type": "filmed",
+      "conditions": [
+        "short clip (2-5 s)",
+        "alternating arms"
+      ],
+      "split": "test"
+    },
+    {
+      "id": "gym_squat_119",
+      "exercise": "squat",
+      "url": null,
+      "parquet": {
+        "dataset": "prithivMLmods/Gym-Exercise-Video-Analysis",
+        "file": "data/train-00002-of-00004.parquet",
+        "row": 119
+      },
+      "local_path": null,
+      "page": "https://huggingface.co/datasets/prithivMLmods/Gym-Exercise-Video-Analysis",
+      "license": "Apache-2.0 (dataset card)",
+      "author": "prithivMLmods/Gym-Exercise-Video-Analysis on Hugging Face, Apache-2.0 as declared on the dataset card; the clips appear to come from third-party videos, so they are downloaded on demand and never redistributed here.",
+      "sha256": "db57a48171ba2f553331fc98e423ce532adbe970dac176a78b80f4b9d74cba3f",
+      "segment": null,
+      "view": "rear",
+      "gt_reps": 1,
+      "gt_method": "Full repetitions (down and back, or up and back) counted by eye from 20 evenly spaced frames, before the counter was run on the clip. ",
+      "gt_verified_by_hand": true,
+      "fault_labels": null,
+      "source_type": "filmed",
+      "conditions": [
+        "short clip (2-5 s)"
+      ],
+      "split": "test"
     }
   ],
   "wikimedia_candidates": {

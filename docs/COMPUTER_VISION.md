@@ -8,7 +8,7 @@ folder under `experiments/results/`.
 > **Read the data labels.** Many numbers here come from **synthetic** 3-D skeleton sequences
 > (`backend/cv/skeleton.py`). They have exact ground truth, but they are not real people or real
 > MediaPipe output. **Real** results: landmark accuracy against human labels on 493 COCO images, and
-> rep counting, exercise classification and false reps on 11 real exercise clips (217 reps). Real
+> rep counting and false reps on 24 real exercise clips (231 reps; exercise classification on the first 11). Real
 > results disagree with synthetic ones in places, and where they do, the real numbers win. Every table says which kind it is.
 
 ## 1. Image classification vs object detection vs pose estimation
@@ -275,92 +275,97 @@ a fully blind test. The earlier run is kept as `20261126-165737-cv_real_clips`.
 
 ## 8. Rep counting, false repetitions and posture
 
-Synthetic numbers come from run `20261126-171003-cv_repcount`, real-video numbers from `20261126-171149-cv_real_clips`.
-Every number comes from `frontend/src/pose/engine.ts` itself (`scripts/eval-synthetic.ts`), with the guard on unless stated.
+In December 2026 the counter learned to adapt to the user's range and to count shallow reps (`pose/fsm.ts`). Both versions were measured on the
+same data. "Before" runs: `20261226-204806-real_clips_repcount`, `20261226-205405-cv_real_clips_counting_before_b4`, `20261126-171003-cv_repcount`.
+"After" runs: `20261226-205341-real_clips_repcount`, `20261226-205341-cv_real_clips_counting`, `20261226-205207-cv_repcount`.
 A predicted rep matches a ground-truth rep if it closes between the GT turning point and GT end + 1.2 s.
 
-**Rep counting accuracy, real video** (11 clips, 217 reps; 6 filmed people, 5 rendered avatars):
+**Real video.** 24 clips, 231 reps: the original 11 plus 13 short gym clips (0 to 2 reps each). Six of the original clips were used for tuning (*dev*). The other
+18 (*test*) were not, but five of them were known from the earlier evaluation; the 13 gym clips were never looked at before the change.
 
-| Configuration | MAE (reps/clip) | Exact | Within ±1 | Reps counted |
-|---|---|---|---|---|
-| Engine only | 4.27 | 45% | 73% | 172 / 217 |
-| + guard | 4.27 | 45% | 73% | 172 / 217 |
-| + guard + gate (default) | 6.45 | 36% | 55% | 146 / 217 |
-| + gate, user taps "Count anyway" on the curl clip | 4.45 | 36% | 64% | 170 / 217 |
-
-* The gate costs 26 real reps: all 24 on the kneeling curl variant, and 2 on one push-up clip.
-* That is why vetoed reps are **kept, not dropped**. The HUD shows "N not counted" and a "Count anyway"
-  button that restores them and turns the gate off for the session.
-* One filmed squat clip (`pub_squat_042`, 40 shallow "drop squats") gets 0 reps in every configuration:
-  the knee never goes below the 115° bottom threshold. That clip alone accounts for 40 of the 45-rep shortfall.
-* The earlier real run (2026-09-16) reported MAE 4.0 and 64% exact. The engine is the same; the landmarks
-  were re-extracted with a newer MediaPipe Python build (1.2.3), which moved two clips by one rep each.
-
-**Rep counting accuracy, synthetic** (618 exercise sequences, 5,008 reps):
-
-| | MAE (reps/set) | Exact | Within ±1 | Rep precision | Rep recall |
+| Configuration | Clips | MAE before | MAE after | Exact before → after | Counted before → after |
 |---|---|---|---|---|---|
-| All | 1.74 | 48% | 65% | **1.000** | 0.785 |
-| Squat | 2.02 | 33% | – | 1.000 | 0.759 |
-| Push-up | 3.22 | 31% | – | 1.000 | 0.612 |
-| Curl | 2.15 | 40% | – | 1.000 | 0.744 |
-| Press | **0.11** | **92%** | – | 1.000 | **0.987** |
-| Lunge | 1.32 | 43% | – | 1.000 | 0.823 |
+| Engine only | original 11 | 4.27 | **1.55** | 45% → 64% | 172 → 208 / 217 |
+| + guard | original 11 | 4.27 | 1.64 | 45% → 55% | 172 → 207 / 217 |
+| + guard + gate (**app default**) | original 11 | 6.45 | **3.91** | 36% → 45% | 146 → 180 / 217 |
+| Engine only | dev (6) | 7.33 | 2.17 | 33% → 67% | 70 → 101 / 112 |
+| Engine only | test (18) | 0.33 | 0.39 (worse) | 72% → 72% | 113 → 118 / 119 |
+| + guard + gate | test (18) | 0.50 | 0.56 (worse) | 61% → 61% | 110 → 115 / 119 |
+| Engine only | never seen (13) | 0.23 | 0.23 | 77% → 77% | 11 → 11 / 14 |
 
-On synthetic data the counter almost never invents a rep from the person's own set (precision 1.000). It errs by
-**missing** reps. Curl recall is low because half the synthetic curl sets alternate arms, and the engine
-follows the more visible arm only. Push-ups seen from behind are covered in §9. The miss taxonomy (test, guard on):
+* The gain comes mostly from one clip: 40 shallow drop squats (`pub_squat_042`), 0 → 28 counted. The first rep of one lunge clip is no longer missed.
+* The loss on the test clips is one push-up clip (`pub_pushup_046`, push-up plus toe tap): 14 → 17, with 14 true reps.
+* The guard now costs one lunge on the original clips.
+* The gate vetoes 27 real reps: 24 on the kneeling curl variant, 2 on a push-up clip, 1 drop squat. Vetoed reps are **kept, not dropped**: the HUD shows "N not
+  counted" and "Count anyway" restores them and turns the gate off for the session.
+* The model trained on synthetic reps finds more of the new reps strange: 44 of 219 are outside its training range (before: 17 of 183).
 
-| Why a rep was missed | Count |
-|---|---|
-| Partial range: the rep never reached the bottom threshold (by design the app says "Go lower" instead of counting) | 422 |
-| Unfavourable view (front/rear for squat, lunge, curl, push-up) | 162 |
-| Occlusion during the rep | 97 |
-| Body partly out of frame | 88 |
-| Other (mostly the non-working arm in alternating curls, and push-ups with flared elbows) | 308 |
+**Synthetic** (618 exercise sequences, 5,008 reps, guard on), before → after:
+
+| | MAE (reps/set) | Exact | Rep precision | Rep recall |
+|---|---|---|---|---|
+| All | 1.74 → **1.08** | 48% → 65% | 1.000 → 0.998 | 0.785 → **0.869** |
+| Squat | 2.02 → 1.27 | 33% → 51% | 1.000 → 1.000 | 0.759 → 0.848 |
+| Push-up | 3.22 → 1.67 | 31% → 54% | 1.000 → 1.000 | 0.612 → 0.799 |
+| Curl | 2.15 → 1.71 | 40% → 56% | 1.000 → 1.000 | 0.744 → 0.797 |
+| Press | 0.11 → 0.15 (worse) | 92% → 88% | 1.000 → 0.992 | 0.987 → 0.990 |
+| Lunge | 1.32 → 0.63 | 43% → 75% | 1.000 → 0.998 | 0.823 → 0.918 |
+
+The counter still errs mostly by **missing** reps. Curl recall is low because half the synthetic curl sets alternate arms, and the engine
+follows the more visible arm only. On the harder synthetic set MAE went from 2.05 to 1.62, but precision fell from 0.991 to 0.929.
+
+| Why a rep was missed | Before | After |
+|---|---|---|
+| Partial range | 422 | 227 |
+| Unfavourable view (front/rear for squat, lunge, curl, push-up) | 162 | 55 |
+| Occlusion during the rep | 97 | 66 |
+| Body partly out of frame | 88 | 80 |
+| Other (mostly the non-working arm in alternating curls) | 308 | 230 |
 
 **False repetitions: the wrong movement being counted.** Every clip and test sequence was also run with every
 *other* exercise selected (the user picked "curl" but is doing push-ups, or is just waving):
 
-| | No gate | With TCN gate (τ = 0.8) |
+| Reps per minute | No gate, before → after | With TCN gate (τ = 0.8), before → after |
 |---|---|---|
-| **Real video**, wrong exercise selected | **9.42 reps/min** (317 reps) | **0.15 reps/min** (5 reps) |
-| Synthetic, all mismatched combinations | 4.23 reps/min | 0.018 reps/min |
-| Synthetic, non-exercise movement only | 1.10 reps/min | 0.046 reps/min |
-| Synthetic: push-up counter ← curls / curl counter ← presses / lunge counter ← squats | 12.8 / 15.6 / 15.5 | 0.02 / 0.04 / 0.06 |
-| Real: press, curl, push-up and lunge counters ← squats | 51 / 43 / 47 / 46 reps | 0 / 0 / 0 / 0 |
-| Real: squat counter ← lunges | 69 reps | 5 reps |
+| **Real video** (24 clips), wrong exercise selected | 8.84 → 12.36 | **0.30 → 0.81** (11 → 30 reps in 37 min) |
+| Synthetic, all mismatched combinations | 4.23 → 5.57 | 0.018 → 0.031 |
+| Synthetic, non-exercise movement only | 1.10 → 3.93 | 0.046 → 0.112 |
 
-* Why: each counter watches one joint angle. Any movement that swings that angle through both thresholds is a
+* **This got worse**, and it is the price of counting shallow reps: smaller movements now qualify. The largest group on real video is the lunge counter during squats (12 of the 30).
+* Why it happens at all: each counter watches one joint angle. Any movement that swings that angle far enough is a
   "rep", including the knee bend of a lunge when the squat counter is selected.
-* **The fix is the temporal classifier as a gate.** When the counter closes a rep, the TCN looks at
-  the last 2 s. If it is ≥ τ confident that this was a *different* movement, the rep is not counted
-  and the user hears "That didn't look like a squat, not counted".
-* Cost: synthetic, 4 of 3,931 true reps; real, 26 of 172 (24 of them on the out-of-distribution curl variant,
-  recoverable with one tap). τ = 0.8 is shipped (τ = 0.5 blocks slightly more synthetic false reps, 0.005/min, but vetoes more true reps).
+* **The temporal classifier is the gate.** When the counter closes a rep, the TCN looks at the last 2 s. If it is ≥ τ confident that this was a
+  *different* movement, the rep is set aside and the user hears "That didn't look like a squat, not counted".
+* Cost on the right exercise: synthetic, 5 of 4,360 checked reps; real, 27 of 207.
+* The November run on the first 11 clips gave 9.42 → 0.15 reps/min without and with the gate (`20261126-171149-cv_real_clips`).
 
 **Posture evaluation (synthetic).** Rule faults are compared with faults computed from the true 3-D pose.
-3,931 reps were matched and 78.5% were confident enough to be scored:
+4,350 reps were matched and 79.0% were confident enough to be scored (before: 3,931 and 78.5%):
 
-| | Precision | Recall | Support |
+| | Precision before → after | Recall before → after | Faulty reps after |
 |---|---|---|---|
-| Any fault (rep is faulty) | 0.774 | 0.631 | 1,289 faulty reps (1,560 clean) |
-| Side view | 0.883 | 0.758 | 359 |
-| Oblique | 0.801 | 0.644 | 362 |
-| Front | 0.519 | 0.533 | 150 |
-| Rear | 0.584 | 0.460 | 113 |
+| Any fault (rep is faulty) | 0.774 → 0.774 | 0.631 → 0.696 | 1,558 (1,562 clean) |
+| Side view | 0.883 → 0.877 | 0.758 → 0.804 | 443 |
+| Oblique | 0.801 → 0.833 | 0.644 → 0.704 | 432 |
 
-Many rules have high precision and low recall: elbow drift 0.99 / 0.65, torso swing 0.98 / 0.63, back arch
-0.97 / 0.32, no lockout 1.00 / 0.09, partial extension 0.86 / 0.05. They rarely raise false
-alarms but miss mild cases, because **2-D projection under-reads 3-D angles**: an arm that stops 20°
-short looks straight when it points partly toward the camera. Hip sag (0.72 / 0.93) and hip pike
-(0.57 / 1.00) are the reverse: very sensitive, with false alarms from foreshortening. Shallow push-up
-(0.05 / 0.88) has almost no true cases here and many false alarms from flared elbows. Knee valgus (0.58 / 0.69)
-needs a frontal view to be measured at all. **Real-video posture precision/recall still needs coach-labelled reps.**
+Many rules have high precision and low recall (after): elbow drift 0.98 / 0.65, torso swing 0.97 / 0.64, back arch 0.97 / 0.32, no lockout 1.00 / 0.09,
+partial extension 0.89 / 0.06. They rarely raise false alarms but miss mild cases, because **2-D projection under-reads 3-D angles**: an arm that
+stops 20° short looks straight when it points partly toward the camera. Hip sag (0.69 / 0.93) and hip pike (0.61 / 0.99) are the reverse: very
+sensitive, with false alarms from foreshortening. Shallow push-up is right in only 22% of its alarms (recall 1.00), mostly because of flared
+elbows. Knee valgus (0.58 / 0.72) needs a frontal view to be measured at all. **Real-video posture precision/recall still needs coach-labelled reps.**
 
 ## 9. Performance under different camera angles (synthetic sweep)
 
 `sweep`: 5 exercises × 8 yaws × 15 sequences, no occluders. 0° = camera in front of the person, 90° / 270° = side.
+
+**Counting after the December change** (`20261226-205207-cv_repcount`), MAE in reps per set:
+
+| Yaw | 0° | 45° | 90° | 135° | 180° | 225° | 270° | 315° |
+|---|---|---|---|---|---|---|---|---|
+| Before | 3.11 | 1.13 | 1.04 | 2.28 | 2.40 | 2.56 | 1.01 | 1.52 |
+| After | 1.88 | 0.57 | **0.48** | 1.59 | 1.72 | 1.81 | **0.52** | 0.77 |
+
+The order of the views is the same: side views are still 3–4× more accurate than front and rear. The detailed table and notes below are from the November run.
 
 | Yaw | Rep MAE | Exact | Rep recall | Worst exercise (MAE) | Posture P / R (any fault) | Reps form-scored |
 |---|---|---|---|---|---|---|
@@ -426,10 +431,11 @@ python -m experiments.cv.coco_pck --parquet data/coco/val.parquet --model lite -
   guess at MediaPipe's behaviour, and its bodies are rigid stick figures. Treat those numbers as
   *relative* comparisons (which model, which view, guard on vs off), not as real-world accuracy. Where real and
   synthetic disagree (exercise classification: the single-frame model is better on real video), trust the real result.
-* The real-video set is small: 11 clips, 4 exercises, no press and no non-exercise footage; 5 of the clips are rendered avatars.
+* The real-video set is small: 24 clips (13 of them with at most 2 reps), 4 exercises, no press and no non-exercise footage; 5 of the clips are rendered avatars.
   One clip (kneeling curls) is far outside what the classifier was trained on. The sim-to-real fix in §7 was found by
   looking at these clips, so they are not a fully blind test of it.
-* Posture precision/recall on real video still needs reps labelled by a coach. No public dataset has them.
+* Posture precision/recall on real video still needs labelled reps. The app can now collect them
+  ([RECORDING_PROTOCOL.md](RECORDING_PROTOCOL.md)); none exist yet.
 * COCO OKS uses the box area instead of the segmentation area (not in the mirror used), which makes it slightly lenient.
   PCK is unaffected.
 * The temporal gate can veto real reps of an unusual variant (it vetoed all 24 kneeling curls). Vetoed reps are kept,

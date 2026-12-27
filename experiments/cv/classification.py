@@ -20,8 +20,20 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
 
-from cv.classify import (CLS_IDX, WIN, fit_frame_model, fit_stats_model, frame_model_predict, latency_ms,  # noqa: E402
-                         load_split, report, save_tcn, stats_features, tcn_predict, train_tcn, windows)
+from cv.classify import (  # noqa: E402
+    WIN,
+    fit_frame_model,
+    fit_stats_model,
+    frame_model_predict,
+    latency_ms,
+    load_split,
+    report,
+    save_tcn,
+    stats_features,
+    tcn_predict,
+    train_tcn,
+    windows,
+)
 from cv.skeleton import CLASSES  # noqa: E402
 
 ARTIFACT = ROOT / "backend" / "ml" / "artifacts" / "exercise_tcn.npz"

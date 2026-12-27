@@ -53,18 +53,24 @@ def run(cfg: dict, out: Path, log=print) -> dict:
     res = run_engine(jobs)
     res.pop("_ms_per_frame")
 
-    rep: dict = {"data": "REAL video (data/real_clips/manifest.json); 5 of 11 clips are rendered 3-D avatars",
+    rep: dict = {"data": f"REAL video (data/real_clips/manifest.json), {len(clips)} clips, 5 of them rendered 3-D avatars",
                  "gate_tau": GATE, "per_clip": []}
     rows = {v: [] for v in variants}
     for c in clips:
-        line = {"id": c["id"], "exercise": c["exercise"], "view": c["view"], "source": c["source_type"], "gt": c["gt_reps"]}
+        line = {"id": c["id"], "exercise": c["exercise"], "view": c["view"], "source": c["source_type"], "split": c.get("split"), "gt": c["gt_reps"]}
         for v in variants:
             r = res[f"{c['id']}|{v}|{c['exercise']}"]
             line[v] = len(r["reps"])
             if v == "guard_gate":
                 line["vetoed"] = r["vetoed"]
-            rows[v].append({"gt": c["gt_reps"], "pred": len(r["reps"]), "source": c["source_type"]})
+            rows[v].append({"gt": c["gt_reps"], "pred": len(r["reps"]), "source": c["source_type"],
+                            "split": c.get("split"), "id": c["id"]})
         rep["per_clip"].append(line)
+    def group(keep):
+        return {v: _counts([x for x in rs if keep(x)]) for v, rs in rows.items()}
+    rep["by_split"] = {"dev": group(lambda x: x["split"] == "dev"), "test": group(lambda x: x["split"] == "test"),
+                       "test_never_seen": group(lambda x: x["id"].startswith("gym_")),
+                       "original_11": group(lambda x: not x["id"].startswith("gym_"))}
     rep["rep_counting"] = {v: _counts(rs) | {"filmed": _counts([x for x in rs if x["source"] == "filmed"])}
                            for v, rs in rows.items()}
 
@@ -100,12 +106,13 @@ def run(cfg: dict, out: Path, log=print) -> dict:
             y.append(CLS_IDX[c["exercise"]])
             wid.append(c["id"])
     X, y = np.array(X, np.float32), np.array(y)
-    log(f"{len(y)} real windows; training the frame model on the synthetic train split ...")
-    fm = fit_frame_model(load_split("train", augment_mirror=True))
+    models = [("tcn (temporal)", tcn_predict(tcn, X).argmax(1))]
+    if cfg.get("frame_model", True):   # slow: needs the synthetic train split and a few minutes
+        log(f"{len(y)} real windows; training the frame model on the synthetic train split ...")
+        models.append(("frame (pose-based)", frame_model_predict(fit_frame_model(load_split("train", augment_mirror=True)), X).argmax(1)))
     present = sorted(set(y.tolist()))
     cls_rep = {}
-    for name, pred in (("tcn (temporal)", tcn_predict(tcn, X).argmax(1)),
-                       ("frame (pose-based)", frame_model_predict(fm, X).argmax(1))):
+    for name, pred in models:
         per = {}
         for c in sorted(set(wid)):
             k = np.array([w == c for w in wid])

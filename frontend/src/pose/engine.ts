@@ -3,7 +3,7 @@
 import { OneEuro, type Point } from "./angles";
 import { FRAME_MIN, JitterMeter, jitterScore, repQuality, visibilityScore, weakestPart } from "./confidence";
 import { CueThrottle } from "./cues";
-import { RepFsm, type FsmState, type RepTiming } from "./fsm";
+import { RepFsm, type FsmState, type RepTiming, type UserRange } from "./fsm";
 import { LandmarkGuard, type GuardOptions } from "./guard";
 import type { ExerciseRecognizer, Recognition } from "./exercise";
 import {
@@ -49,6 +49,10 @@ export type SessionOptions = {
   recognizer?: ExerciseRecognizer | null;
   /** veto a rep when the classifier gives another class at least this probability (0 = never veto) */
   gateTau?: number;
+  /** count dips that don't reach full depth as reps with a "go deeper" fault (default true) */
+  countShallow?: boolean;
+  /** this user's range for this exercise, learned in earlier workouts */
+  range?: UserRange | null;
 };
 
 type Sample = { t: number; conf: number } & FrameMetrics;
@@ -104,7 +108,11 @@ export class PoseSession {
   private cues = new CueThrottle();
   private filters: Record<string, OneEuro> = {};
   private buf: Sample[] = [];
+  /** The range learned so far, to start the next workout with. */
+  get userRange(): UserRange | null { return this.fsm.range; }
+  private unusableSince: number | null = null;   // in view, but the needed joints can't be measured
   private t0: number | null = null;
+  private offset = 0;   // workout seconds before this engine started (resumed workouts)
   private lastSeen = -Infinity;
   private side: "left" | "right" | null = null;
   private otherSide = 0;
@@ -126,7 +134,8 @@ export class PoseSession {
 
   constructor(exercise: ExerciseId, opts: SessionOptions = {}) {
     this.exercise = exercise;
-    this.fsm = new RepFsm(EXERCISES[exercise].fsm);
+    const { fsm } = EXERCISES[exercise];
+    this.fsm = new RepFsm(opts.countShallow === false ? { ...fsm, shallowDrop: 0 } : fsm, opts.range);
     this.guard = opts.guard === false || opts.guard === undefined ? null
       : new LandmarkGuard(opts.guard === true ? {} : opts.guard);
     this.recognizer = opts.recognizer ?? null;
@@ -144,6 +153,22 @@ export class PoseSession {
     return n;
   }
 
+  /** Continue a workout that was interrupted (B1): put back the saved reps and carry on counting.
+   *  `elapsedS` is the workout time already used, so the times of new reps come after the old ones. */
+  restore(reps: RepResult[], set: number, elapsedS: number) {
+    this.reps = reps.map((r) => ({ ...r }));
+    this.set = set;
+    this.setReps = this.reps.filter((r) => r.set === set).length;
+    this.offset = Math.max(elapsedS, ...reps.map((r) => r.t), 0);
+  }
+
+  /** After a pause of `pausedS` seconds: drop the half-seen rep and don't count the pause as workout time. */
+  resumeAfterPause(pausedS: number) {
+    this.offset -= pausedS;
+    this.fsm.interrupt();
+    this.unusableSince = null;
+  }
+
   private recognize(force = false): Recognition | null {
     if (!this.recognizer) return null;
     if (force || this.recogFrame++ % 5 === 0) this.recognized = this.recognizer.recognize() ?? this.recognized;
@@ -159,12 +184,12 @@ export class PoseSession {
   nextSet() {
     this.set += 1;
     this.setReps = 0;
-    this.fsm.state = "idle";
+    this.fsm.interrupt();
     this.cues.reset();
   }
 
   elapsed(t: number) {
-    return this.t0 === null ? 0 : t - this.t0;
+    return this.offset + (this.t0 === null ? 0 : t - this.t0);
   }
 
   /** lms: MediaPipe normalised landmarks; aspect = video width / height. x and y are normalised
@@ -192,7 +217,8 @@ export class PoseSession {
         base.weakest = this.weakest;
       }
       // a short dropout keeps the rep going; a long one resets the state machine
-      if (t - this.lastSeen > 1.5 && this.fsm.state !== "idle") this.fsm.state = "idle";
+      if (t - this.lastSeen > 1.5 && this.fsm.state !== "idle") this.fsm.interrupt();
+      this.unusableSince = lms && lms.length >= 33 ? this.unusableSince ?? t : null;
       base.message = v.reason;
       base.cue = this.cues.offer(v.reason, t, 4)?.text ?? null;
       return base;
@@ -238,6 +264,9 @@ export class PoseSession {
     out.badJoints = live.flatMap((f) => f.joints);
     let cue = live.length ? this.cues.offer(FAULT_INFO[live[0].code].cue, t, 2) : null;
 
+    // someone we could see but not measure, already at the bottom: they are in the middle of a rep
+    if (this.unusableSince !== null && t - this.unusableSince >= 1) this.fsm.startMidRep(t, def.signal(m.primary));
+    this.unusableSince = null;
     const ev = this.fsm.update(t, def.signal(m.primary));
     let veto = false;
     if (ev?.type === "rep" && this.gateTau > 0) {
@@ -258,7 +287,8 @@ export class PoseSession {
         end - start,
         this.weakest,
       );
-      const verdict = q.scored ? evaluateRep(this.exercise, features) : { score: null, faults: [] as FaultCode[] };
+      if (!ev.startSeen) { q.scored = false; q.reason = "The start of this rep was out of view"; }
+      const verdict = q.scored ? evaluateRep(this.exercise, features, ev.shallow) : { score: null, faults: [] as FaultCode[] };
       const rep: RepResult = {
         n: this.reps.length + 1, set: this.set, score: verdict.score, faults: verdict.faults,
         confidence: q.confidence, scored: q.scored, abstainReason: q.reason,

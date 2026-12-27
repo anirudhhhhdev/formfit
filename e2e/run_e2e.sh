@@ -36,7 +36,7 @@ curl -sf http://127.0.0.1:8003/api/health || { echo "backend did not start"; cat
 
 (cd "$ROOT/backend" && "$PY" -m scripts.seed)
 status=0
-FAKE_CAM="$Y4M" "$PY" -m pytest "$HERE/test_e2e.py" -v -s "$@" || status=$?
+FAKE_CAM="$Y4M" "$PY" -m pytest "${E2E_TESTS:-$HERE}" -v -s "$@" || status=$?
 
 # remove the throwaway e2e accounts (and their sessions) created by the test
 (cd "$ROOT/backend" && "$PY" - <<'PYEOF'

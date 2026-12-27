@@ -1,0 +1,16 @@
+{
+  "name": "FormFit: rep counter and form coach",
+  "short_name": "FormFit",
+  "description": "Counts your reps and checks your form through the camera. Video never leaves your device.",
+  "id": "/",
+  "start_url": "/train",
+  "display": "standalone",
+  "background_color": "#0f1012",
+  "theme_color": "#0f1012",
+  "categories": ["fitness", "health", "sports"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

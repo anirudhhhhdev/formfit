@@ -1,8 +1,7 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-
 from ml.features import FAULT_LABEL
 
 from ..db import get_db
@@ -21,6 +20,10 @@ def _tz(tz: str) -> str:
     return tz
 
 
+def _if_plausible(value) -> dict:
+    return {"$cond": [{"$eq": ["$plausibility.ok", False]}, None, value]}
+
+
 @router.get("/stats/overview")
 async def overview(
     user: dict = Depends(current_user),
@@ -28,7 +31,7 @@ async def overview(
     tz: str = Query("UTC", max_length=64),
 ):
     tz = _tz(tz)
-    since = datetime.now(timezone.utc) - timedelta(weeks=weeks)
+    since = datetime.now(UTC) - timedelta(weeks=weeks)
     match = {"$match": {"user_id": user["_id"], "status": "done", "started_at": {"$gte": since}}}
     pipeline = [
         match,
@@ -64,9 +67,11 @@ async def overview(
                     "_id": "$exercise",
                     "sessions": {"$sum": 1},
                     "total_reps": {"$sum": "$summary.total_reps"},
-                    "max_session_reps": {"$max": "$summary.total_reps"},
-                    "max_set_reps": {"$max": "$summary.best_set_reps"},
-                    "best_avg_score": {"$max": {"$cond": [{"$gte": ["$summary.total_reps", 5]}, "$summary.avg_score", None]}},
+                    # bests ignore flagged sessions; sessions saved before B7 have neither field
+                    "max_session_reps": {"$max": _if_plausible({"$ifNull": ["$summary.verified_reps", "$summary.total_reps"]})},
+                    "max_set_reps": {"$max": _if_plausible({"$ifNull": ["$summary.verified_set_reps", "$summary.best_set_reps"]})},
+                    "best_avg_score": {"$max": _if_plausible(
+                        {"$cond": [{"$gte": ["$summary.total_reps", 5]}, "$summary.avg_score", None]})},
                     "last": {"$max": "$started_at"},
                 }},
                 {"$sort": {"total_reps": -1}},

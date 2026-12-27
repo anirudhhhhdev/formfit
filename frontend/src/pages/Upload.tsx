@@ -1,10 +1,12 @@
-import { FileVideo, Play, Save } from "lucide-react";
+import { Clapperboard, FileVideo, Play, Save } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import ExercisePicker from "../components/ExercisePicker";
-import { EMPTY_HUD, Stage, type HudState } from "../components/Stage";
+import { EMPTY_HUD, type HudState } from "../components/hud";
+import { Stage } from "../components/Stage";
 import { api } from "../lib/api";
 import { createFileLandmarker, detectAt, drawSkeleton } from "../lib/pose-runtime";
+import { loadPrefs } from "../lib/prefs";
 import type { Session } from "../lib/types";
 import { PoseSession } from "../pose/engine";
 import { DEFAULT_GATE_TAU, ExerciseRecognizer, loadExerciseModel } from "../pose/exercise";
@@ -23,7 +25,10 @@ function seek(video: HTMLVideoElement, t: number) {
   });
 }
 
-export default function Upload() {
+const SAMPLE = "/media/squat_demo.webm";   // 4 squats, CC BY 3.0, see samples/ATTRIBUTION.md
+
+/** guest: used without an account on /try, so nothing can be saved */
+export default function Upload({ guest = false }: { guest?: boolean }) {
   const nav = useNavigate();
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -65,6 +70,18 @@ export default function Upload() {
     canvasRef.current?.getContext("2d")?.clearRect(0, 0, 9999, 9999);
   }
 
+  async function loadSample() {
+    setError(null);
+    try {
+      const res = await fetch(SAMPLE);
+      if (!res.ok) throw new Error();
+      setExercise("squat");
+      pick(new File([await res.blob()], "Sample: 4 squats", { type: "video/webm" }));
+    } catch {
+      setError("The sample clip could not be loaded. Check your connection and try again.");
+    }
+  }
+
   async function analyse() {
     const video = videoRef.current!, canvas = canvasRef.current!;
     setError(null);
@@ -83,6 +100,7 @@ export default function Upload() {
       const tcn = await loadExerciseModel();
       const eng = new PoseSession(exercise, {
         guard: true, recognizer: tcn ? new ExerciseRecognizer(tcn) : null, gateTau: DEFAULT_GATE_TAU,
+        countShallow: loadPrefs().countShallow,
       });
       engineRef.current = eng;
       const ctx = canvas.getContext("2d")!;
@@ -143,8 +161,9 @@ export default function Upload() {
     <div className="page upload">
       <header className="page-head">
         <div>
-          <h1>Upload a set</h1>
-          <p className="sub">Analyse a recorded video with the same pose pipeline. The file stays in this browser.</p>
+          <h1>{guest ? "Try it on a clip" : "Upload a set"}</h1>
+          <p className="sub">{guest ? "Use the sample or a video of your own. It is analysed in this browser and nothing is uploaded or saved."
+            : "Analyse a recorded video with the same pose pipeline. The file stays in this browser."}</p>
         </div>
       </header>
 
@@ -156,12 +175,15 @@ export default function Upload() {
             <input type="file" accept="video/*" hidden disabled={busy} data-testid="video-input"
               onChange={(e) => pick(e.target.files?.[0])} />
           </label>
+          <button className="btn" onClick={loadSample} disabled={busy} data-testid="use-sample">
+            <Clapperboard size={16} /> Use sample clip
+          </button>
           {(phase === "loaded" || phase === "done") && (
             <button className="btn primary" onClick={analyse} data-testid="analyse">
               <Play size={16} /> {phase === "done" ? "Analyse again" : "Analyse"}
             </button>
           )}
-          {(phase === "done" || phase === "saving") && (
+          {!guest && (phase === "done" || phase === "saving") && (
             <button className="btn primary" onClick={save} disabled={phase === "saving" || reps.length === 0} data-testid="save-upload">
               <Save size={16} /> {phase === "saving" ? "Saving…" : "Save session"}
             </button>
@@ -201,6 +223,7 @@ export default function Upload() {
             <p><b className="num">{reps.length}</b> reps found · pose detected in <b className="num">{Math.round((poseRate ?? 0) * 100)}%</b> of frames
               {reps.length > 0 && <> · <b className="num">{reps.filter((r) => r.scored).length}</b> scored</>}</p>
             {reps.length === 0 && <p className="muted">No full reps. Check the exercise matches the video and the whole body is visible.</p>}
+            {guest && <p><Link to="/login?new">Create a free account</Link> to save your sets and follow your progress.</p>}
             <ol className="rep-mini">
               {reps.slice(0, 12).map((r) => (
                 <li key={r.n}>

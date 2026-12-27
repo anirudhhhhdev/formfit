@@ -1,0 +1,1728 @@
+{
+ "engine": "frontend/src/pose/engine.ts via scripts/eval-synthetic.ts",
+ "data": "synthetic",
+ "test_guard_off": {
+  "counting": {
+   "n": 618,
+   "gt_reps": 5008,
+   "pred_reps": 4368,
+   "mae": 1.068,
+   "bias": -1.036,
+   "exact": 0.626,
+   "within_1": 0.767,
+   "rep_precision": 0.993,
+   "rep_recall": 0.866,
+   "mae_full_range": 1.435,
+   "exact_full_range": 0.383
+  },
+  "counting_by_exercise": {
+   "squat": {
+    "n": 117,
+    "gt_reps": 980,
+    "pred_reps": 825,
+    "mae": 1.325,
+    "bias": -1.325,
+    "exact": 0.479,
+    "within_1": 0.701,
+    "rep_precision": 1.0,
+    "rep_recall": 0.842,
+    "mae_full_range": 1.085,
+    "exact_full_range": 0.496
+   },
+   "pushup": {
+    "n": 114,
+    "gt_reps": 945,
+    "pred_reps": 760,
+    "mae": 1.623,
+    "bias": -1.623,
+    "exact": 0.553,
+    "within_1": 0.693,
+    "rep_precision": 0.999,
+    "rep_recall": 0.803,
+    "mae_full_range": 1.623,
+    "exact_full_range": 0.439
+   },
+   "curl": {
+    "n": 134,
+    "gt_reps": 1127,
+    "pred_reps": 923,
+    "mae": 1.537,
+    "bias": -1.522,
+    "exact": 0.537,
+    "within_1": 0.612,
+    "rep_precision": 0.979,
+    "rep_recall": 0.802,
+    "mae_full_range": 1.746,
+    "exact_full_range": 0.269
+   },
+   "press": {
+    "n": 122,
+    "gt_reps": 979,
+    "pred_reps": 968,
+    "mae": 0.205,
+    "bias": -0.09,
+    "exact": 0.844,
+    "within_1": 0.951,
+    "rep_precision": 0.993,
+    "rep_recall": 0.982,
+    "mae_full_range": 1.549,
+    "exact_full_range": 0.311
+   },
+   "lunge": {
+    "n": 131,
+    "gt_reps": 977,
+    "pred_reps": 892,
+    "mae": 0.679,
+    "bias": -0.649,
+    "exact": 0.71,
+    "within_1": 0.878,
+    "rep_precision": 0.998,
+    "rep_recall": 0.911,
+    "mae_full_range": 1.16,
+    "exact_full_range": 0.42
+   }
+  },
+  "counting_by_view": {
+   "front": {
+    "n": 92,
+    "gt_reps": 761,
+    "pred_reps": 623,
+    "mae": 1.5,
+    "bias": -1.5,
+    "exact": 0.467,
+    "within_1": 0.652,
+    "rep_precision": 1.0,
+    "rep_recall": 0.819,
+    "mae_full_range": 1.087,
+    "exact_full_range": 0.478
+   },
+   "oblique": {
+    "n": 148,
+    "gt_reps": 1147,
+    "pred_reps": 1044,
+    "mae": 0.764,
+    "bias": -0.696,
+    "exact": 0.709,
+    "within_1": 0.824,
+    "rep_precision": 0.995,
+    "rep_recall": 0.906,
+    "mae_full_range": 1.351,
+    "exact_full_range": 0.399
+   },
+   "side": {
+    "n": 149,
+    "gt_reps": 1241,
+    "pred_reps": 1139,
+    "mae": 0.685,
+    "bias": -0.685,
+    "exact": 0.745,
+    "within_1": 0.826,
+    "rep_precision": 0.989,
+    "rep_recall": 0.908,
+    "mae_full_range": 1.604,
+    "exact_full_range": 0.302
+   },
+   "rear-oblique": {
+    "n": 154,
+    "gt_reps": 1243,
+    "pred_reps": 1051,
+    "mae": 1.312,
+    "bias": -1.247,
+    "exact": 0.558,
+    "within_1": 0.74,
+    "rep_precision": 0.989,
+    "rep_recall": 0.836,
+    "mae_full_range": 1.669,
+    "exact_full_range": 0.325
+   },
+   "rear": {
+    "n": 75,
+    "gt_reps": 616,
+    "pred_reps": 511,
+    "mae": 1.4,
+    "bias": -1.4,
+    "exact": 0.56,
+    "within_1": 0.733,
+    "rep_precision": 1.0,
+    "rep_recall": 0.83,
+    "mae_full_range": 1.213,
+    "exact_full_range": 0.52
+   }
+  },
+  "counting_occluded": {
+   "n": 168,
+   "gt_reps": 1396,
+   "pred_reps": 1187,
+   "mae": 1.256,
+   "bias": -1.244,
+   "exact": 0.405,
+   "within_1": 0.702,
+   "rep_precision": 0.993,
+   "rep_recall": 0.845,
+   "mae_full_range": 1.351,
+   "exact_full_range": 0.357
+  },
+  "false_reps": {
+   "double_count": 11,
+   "tracking_glitch": 16,
+   "spurious": 2
+  },
+  "missed_reps": {
+   "partial_range": 222,
+   "unfavourable_view": 53,
+   "occlusion": 94,
+   "out_of_frame": 80,
+   "other": 220
+  },
+  "posture": {
+   "matched_reps": 4339,
+   "scored_reps": 3355,
+   "coverage": 0.773,
+   "any_fault": {
+    "precision": 0.782,
+    "recall": 0.701,
+    "support": 1546,
+    "tn": 1507
+   },
+   "per_fault": {
+    "shallow_depth": {
+     "precision": 0.34,
+     "recall": 0.956,
+     "support": 91
+    },
+    "forward_lean": {
+     "precision": 0.943,
+     "recall": 0.407,
+     "support": 123
+    },
+    "knee_valgus": {
+     "precision": 0.599,
+     "recall": 0.746,
+     "support": 118
+    },
+    "heel_lift": {
+     "precision": 0.82,
+     "recall": 0.318,
+     "support": 129
+    },
+    "rushed_descent": {
+     "precision": 0.664,
+     "recall": 0.806,
+     "support": 103
+    },
+    "no_lockout": {
+     "precision": 1.0,
+     "recall": 0.086,
+     "support": 442
+    },
+    "hip_sag": {
+     "precision": 0.669,
+     "recall": 0.925,
+     "support": 120
+    },
+    "hip_pike": {
+     "precision": 0.638,
+     "recall": 0.99,
+     "support": 96
+    },
+    "shallow_pushup": {
+     "precision": 0.231,
+     "recall": 1.0,
+     "support": 70
+    },
+    "elbow_drift": {
+     "precision": 0.976,
+     "recall": 0.638,
+     "support": 130
+    },
+    "torso_swing": {
+     "precision": 0.968,
+     "recall": 0.669,
+     "support": 136
+    },
+    "partial_extension": {
+     "precision": 0.875,
+     "recall": 0.054,
+     "support": 129
+    },
+    "partial_curl": {
+     "precision": 0.963,
+     "recall": 0.672,
+     "support": 116
+    },
+    "short_press": {
+     "precision": 0.966,
+     "recall": 0.57,
+     "support": 100
+    },
+    "back_arch": {
+     "precision": 0.969,
+     "recall": 0.287,
+     "support": 108
+    },
+    "shallow_lunge": {
+     "precision": 0.784,
+     "recall": 0.976,
+     "support": 82
+    },
+    "torso_lean_lunge": {
+     "precision": 1.0,
+     "recall": 0.764,
+     "support": 89
+    }
+   },
+   "any_fault_by_view": {
+    "oblique": {
+     "precision": 0.836,
+     "recall": 0.708,
+     "support": 431
+    },
+    "side": {
+     "precision": 0.88,
+     "recall": 0.814,
+     "support": 415
+    },
+    "front": {
+     "precision": 0.583,
+     "recall": 0.652,
+     "support": 204
+    },
+    "rear": {
+     "precision": 0.598,
+     "recall": 0.534,
+     "support": 131
+    },
+    "rear-oblique": {
+     "precision": 0.814,
+     "recall": 0.649,
+     "support": 365
+    }
+   }
+  },
+  "engine_ms_per_frame": 0.0061
+ },
+ "test_guard_on": {
+  "counting": {
+   "n": 618,
+   "gt_reps": 5008,
+   "pred_reps": 4360,
+   "mae": 1.081,
+   "bias": -1.049,
+   "exact": 0.65,
+   "within_1": 0.773,
+   "rep_precision": 0.998,
+   "rep_recall": 0.869,
+   "mae_full_range": 1.471,
+   "exact_full_range": 0.39
+  },
+  "counting_by_exercise": {
+   "squat": {
+    "n": 117,
+    "gt_reps": 980,
+    "pred_reps": 831,
+    "mae": 1.274,
+    "bias": -1.274,
+    "exact": 0.513,
+    "within_1": 0.726,
+    "rep_precision": 1.0,
+    "rep_recall": 0.848,
+    "mae_full_range": 1.103,
+    "exact_full_range": 0.504
+   },
+   "pushup": {
+    "n": 114,
+    "gt_reps": 945,
+    "pred_reps": 755,
+    "mae": 1.667,
+    "bias": -1.667,
+    "exact": 0.544,
+    "within_1": 0.684,
+    "rep_precision": 1.0,
+    "rep_recall": 0.799,
+    "mae_full_range": 1.632,
+    "exact_full_range": 0.482
+   },
+   "curl": {
+    "n": 134,
+    "gt_reps": 1127,
+    "pred_reps": 898,
+    "mae": 1.709,
+    "bias": -1.709,
+    "exact": 0.56,
+    "within_1": 0.597,
+    "rep_precision": 1.0,
+    "rep_recall": 0.797,
+    "mae_full_range": 1.873,
+    "exact_full_range": 0.254
+   },
+   "press": {
+    "n": 122,
+    "gt_reps": 979,
+    "pred_reps": 977,
+    "mae": 0.148,
+    "bias": -0.016,
+    "exact": 0.877,
+    "within_1": 0.975,
+    "rep_precision": 0.992,
+    "rep_recall": 0.99,
+    "mae_full_range": 1.574,
+    "exact_full_range": 0.311
+   },
+   "lunge": {
+    "n": 131,
+    "gt_reps": 977,
+    "pred_reps": 899,
+    "mae": 0.626,
+    "bias": -0.595,
+    "exact": 0.748,
+    "within_1": 0.885,
+    "rep_precision": 0.998,
+    "rep_recall": 0.918,
+    "mae_full_range": 1.153,
+    "exact_full_range": 0.42
+   }
+  },
+  "counting_by_view": {
+   "front": {
+    "n": 92,
+    "gt_reps": 761,
+    "pred_reps": 624,
+    "mae": 1.489,
+    "bias": -1.489,
+    "exact": 0.478,
+    "within_1": 0.641,
+    "rep_precision": 1.0,
+    "rep_recall": 0.82,
+    "mae_full_range": 1.12,
+    "exact_full_range": 0.467
+   },
+   "oblique": {
+    "n": 148,
+    "gt_reps": 1147,
+    "pred_reps": 1052,
+    "mae": 0.696,
+    "bias": -0.642,
+    "exact": 0.743,
+    "within_1": 0.858,
+    "rep_precision": 0.996,
+    "rep_recall": 0.914,
+    "mae_full_range": 1.351,
+    "exact_full_range": 0.405
+   },
+   "side": {
+    "n": 149,
+    "gt_reps": 1241,
+    "pred_reps": 1126,
+    "mae": 0.785,
+    "bias": -0.772,
+    "exact": 0.752,
+    "within_1": 0.826,
+    "rep_precision": 0.999,
+    "rep_recall": 0.907,
+    "mae_full_range": 1.664,
+    "exact_full_range": 0.315
+   },
+   "rear-oblique": {
+    "n": 154,
+    "gt_reps": 1243,
+    "pred_reps": 1044,
+    "mae": 1.357,
+    "bias": -1.292,
+    "exact": 0.591,
+    "within_1": 0.74,
+    "rep_precision": 0.995,
+    "rep_recall": 0.836,
+    "mae_full_range": 1.74,
+    "exact_full_range": 0.325
+   },
+   "rear": {
+    "n": 75,
+    "gt_reps": 616,
+    "pred_reps": 514,
+    "mae": 1.36,
+    "bias": -1.36,
+    "exact": 0.6,
+    "within_1": 0.733,
+    "rep_precision": 1.0,
+    "rep_recall": 0.834,
+    "mae_full_range": 1.2,
+    "exact_full_range": 0.547
+   }
+  },
+  "counting_occluded": {
+   "n": 168,
+   "gt_reps": 1396,
+   "pred_reps": 1206,
+   "mae": 1.143,
+   "bias": -1.131,
+   "exact": 0.5,
+   "within_1": 0.744,
+   "rep_precision": 0.999,
+   "rep_recall": 0.863,
+   "mae_full_range": 1.405,
+   "exact_full_range": 0.363
+  },
+  "false_reps": {
+   "double_count": 8,
+   "spurious": 2
+  },
+  "missed_reps": {
+   "partial_range": 227,
+   "unfavourable_view": 55,
+   "occlusion": 66,
+   "out_of_frame": 80,
+   "other": 230
+  },
+  "posture": {
+   "matched_reps": 4350,
+   "scored_reps": 3436,
+   "coverage": 0.79,
+   "any_fault": {
+    "precision": 0.774,
+    "recall": 0.696,
+    "support": 1558,
+    "tn": 1562
+   },
+   "per_fault": {
+    "shallow_depth": {
+     "precision": 0.348,
+     "recall": 0.957,
+     "support": 92
+    },
+    "forward_lean": {
+     "precision": 0.936,
+     "recall": 0.4,
+     "support": 110
+    },
+    "knee_valgus": {
+     "precision": 0.577,
+     "recall": 0.718,
+     "support": 110
+    },
+    "heel_lift": {
+     "precision": 0.808,
+     "recall": 0.328,
+     "support": 128
+    },
+    "rushed_descent": {
+     "precision": 0.568,
+     "recall": 0.771,
+     "support": 70
+    },
+    "no_lockout": {
+     "precision": 1.0,
+     "recall": 0.087,
+     "support": 425
+    },
+    "hip_sag": {
+     "precision": 0.693,
+     "recall": 0.927,
+     "support": 124
+    },
+    "hip_pike": {
+     "precision": 0.61,
+     "recall": 0.989,
+     "support": 95
+    },
+    "shallow_pushup": {
+     "precision": 0.222,
+     "recall": 1.0,
+     "support": 70
+    },
+    "elbow_drift": {
+     "precision": 0.977,
+     "recall": 0.647,
+     "support": 133
+    },
+    "torso_swing": {
+     "precision": 0.968,
+     "recall": 0.643,
+     "support": 140
+    },
+    "partial_extension": {
+     "precision": 0.889,
+     "recall": 0.061,
+     "support": 131
+    },
+    "partial_curl": {
+     "precision": 0.976,
+     "recall": 0.684,
+     "support": 117
+    },
+    "short_press": {
+     "precision": 0.948,
+     "recall": 0.519,
+     "support": 106
+    },
+    "back_arch": {
+     "precision": 0.973,
+     "recall": 0.319,
+     "support": 113
+    },
+    "shallow_lunge": {
+     "precision": 0.796,
+     "recall": 0.935,
+     "support": 92
+    },
+    "torso_lean_lunge": {
+     "precision": 1.0,
+     "recall": 0.77,
+     "support": 100
+    }
+   },
+   "any_fault_by_view": {
+    "oblique": {
+     "precision": 0.833,
+     "recall": 0.704,
+     "support": 432
+    },
+    "side": {
+     "precision": 0.877,
+     "recall": 0.804,
+     "support": 443
+    },
+    "rear-oblique": {
+     "precision": 0.792,
+     "recall": 0.641,
+     "support": 357
+    },
+    "front": {
+     "precision": 0.571,
+     "recall": 0.646,
+     "support": 198
+    },
+    "rear": {
+     "precision": 0.578,
+     "recall": 0.523,
+     "support": 128
+    }
+   }
+  },
+  "engine_ms_per_frame": 0.0091
+ },
+ "test_hard_guard_off": {
+  "counting": {
+   "n": 449,
+   "gt_reps": 3664,
+   "pred_reps": 3257,
+   "mae": 1.597,
+   "bias": -0.906,
+   "exact": 0.412,
+   "within_1": 0.661,
+   "rep_precision": 0.926,
+   "rep_recall": 0.823,
+   "mae_full_range": 2.082,
+   "exact_full_range": 0.223
+  },
+  "counting_by_exercise": {
+   "squat": {
+    "n": 83,
+    "gt_reps": 668,
+    "pred_reps": 588,
+    "mae": 1.108,
+    "bias": -0.964,
+    "exact": 0.494,
+    "within_1": 0.783,
+    "rep_precision": 0.981,
+    "rep_recall": 0.864,
+    "mae_full_range": 1.434,
+    "exact_full_range": 0.337
+   },
+   "pushup": {
+    "n": 107,
+    "gt_reps": 910,
+    "pred_reps": 714,
+    "mae": 1.85,
+    "bias": -1.832,
+    "exact": 0.449,
+    "within_1": 0.692,
+    "rep_precision": 0.978,
+    "rep_recall": 0.767,
+    "mae_full_range": 2.019,
+    "exact_full_range": 0.243
+   },
+   "curl": {
+    "n": 103,
+    "gt_reps": 852,
+    "pred_reps": 691,
+    "mae": 1.913,
+    "bias": -1.563,
+    "exact": 0.35,
+    "within_1": 0.505,
+    "rep_precision": 0.936,
+    "rep_recall": 0.759,
+    "mae_full_range": 2.029,
+    "exact_full_range": 0.214
+   },
+   "press": {
+    "n": 84,
+    "gt_reps": 687,
+    "pred_reps": 767,
+    "mae": 1.238,
+    "bias": 0.952,
+    "exact": 0.464,
+    "within_1": 0.726,
+    "rep_precision": 0.847,
+    "rep_recall": 0.946,
+    "mae_full_range": 2.56,
+    "exact_full_range": 0.083
+   },
+   "lunge": {
+    "n": 72,
+    "gt_reps": 547,
+    "pred_reps": 497,
+    "mae": 1.75,
+    "bias": -0.694,
+    "exact": 0.292,
+    "within_1": 0.625,
+    "rep_precision": 0.895,
+    "rep_recall": 0.814,
+    "mae_full_range": 2.444,
+    "exact_full_range": 0.236
+   }
+  },
+  "counting_by_view": {
+   "front": {
+    "n": 51,
+    "gt_reps": 455,
+    "pred_reps": 380,
+    "mae": 1.706,
+    "bias": -1.471,
+    "exact": 0.412,
+    "within_1": 0.647,
+    "rep_precision": 0.976,
+    "rep_recall": 0.815,
+    "mae_full_range": 1.824,
+    "exact_full_range": 0.196
+   },
+   "oblique": {
+    "n": 114,
+    "gt_reps": 954,
+    "pred_reps": 880,
+    "mae": 1.211,
+    "bias": -0.649,
+    "exact": 0.5,
+    "within_1": 0.711,
+    "rep_precision": 0.932,
+    "rep_recall": 0.86,
+    "mae_full_range": 2.07,
+    "exact_full_range": 0.202
+   },
+   "side": {
+    "n": 100,
+    "gt_reps": 767,
+    "pred_reps": 756,
+    "mae": 1.31,
+    "bias": -0.11,
+    "exact": 0.43,
+    "within_1": 0.71,
+    "rep_precision": 0.885,
+    "rep_recall": 0.872,
+    "mae_full_range": 2.1,
+    "exact_full_range": 0.21
+   },
+   "rear-oblique": {
+    "n": 126,
+    "gt_reps": 1022,
+    "pred_reps": 863,
+    "mae": 2.103,
+    "bias": -1.262,
+    "exact": 0.325,
+    "within_1": 0.595,
+    "rep_precision": 0.913,
+    "rep_recall": 0.771,
+    "mae_full_range": 2.357,
+    "exact_full_range": 0.23
+   },
+   "rear": {
+    "n": 58,
+    "gt_reps": 466,
+    "pred_reps": 378,
+    "mae": 1.655,
+    "bias": -1.517,
+    "exact": 0.397,
+    "within_1": 0.638,
+    "rep_precision": 0.976,
+    "rep_recall": 0.792,
+    "mae_full_range": 1.707,
+    "exact_full_range": 0.293
+   }
+  },
+  "counting_occluded": {
+   "n": 318,
+   "gt_reps": 2629,
+   "pred_reps": 2290,
+   "mae": 1.682,
+   "bias": -1.066,
+   "exact": 0.374,
+   "within_1": 0.645,
+   "rep_precision": 0.925,
+   "rep_recall": 0.806,
+   "mae_full_range": 2.094,
+   "exact_full_range": 0.198
+  },
+  "false_reps": {
+   "spurious": 75,
+   "double_count": 126,
+   "tracking_glitch": 39
+  },
+  "missed_reps": {
+   "occlusion": 182,
+   "other": 172,
+   "partial_range": 131,
+   "out_of_frame": 100,
+   "unfavourable_view": 62
+  },
+  "posture": {
+   "matched_reps": 3017,
+   "scored_reps": 839,
+   "coverage": 0.278,
+   "any_fault": {
+    "precision": 0.708,
+    "recall": 0.87,
+    "support": 431,
+    "tn": 253
+   },
+   "per_fault": {
+    "shallow_depth": {
+     "precision": 0.419,
+     "recall": 0.867,
+     "support": 30
+    },
+    "forward_lean": {
+     "precision": 0.833,
+     "recall": 0.385,
+     "support": 39
+    },
+    "knee_valgus": {
+     "precision": 0.329,
+     "recall": 0.73,
+     "support": 37
+    },
+    "heel_lift": {
+     "precision": 0.435,
+     "recall": 0.4,
+     "support": 25
+    },
+    "rushed_descent": {
+     "precision": 0.588,
+     "recall": 0.909,
+     "support": 22
+    },
+    "no_lockout": {
+     "precision": 0.7,
+     "recall": 0.041,
+     "support": 169
+    },
+    "hip_sag": {
+     "precision": 0.532,
+     "recall": 0.938,
+     "support": 80
+    },
+    "hip_pike": {
+     "precision": 0.646,
+     "recall": 0.961,
+     "support": 76
+    },
+    "shallow_pushup": {
+     "precision": 0.529,
+     "recall": 1.0,
+     "support": 82
+    },
+    "elbow_drift": {
+     "precision": 0.929,
+     "recall": 0.765,
+     "support": 17
+    },
+    "torso_swing": {
+     "precision": 0.812,
+     "recall": 0.929,
+     "support": 14
+    },
+    "partial_extension": {
+     "precision": 1.0,
+     "recall": 0.083,
+     "support": 12
+    },
+    "partial_curl": {
+     "precision": 1.0,
+     "recall": 0.8,
+     "support": 5
+    },
+    "short_press": {
+     "precision": 0.833,
+     "recall": 0.833,
+     "support": 6
+    },
+    "back_arch": {
+     "precision": null,
+     "recall": 0.0,
+     "support": 5
+    },
+    "shallow_lunge": {
+     "precision": 0.667,
+     "recall": 1.0,
+     "support": 4
+    },
+    "torso_lean_lunge": {
+     "precision": 1.0,
+     "recall": 0.5,
+     "support": 4
+    }
+   },
+   "any_fault_by_view": {
+    "oblique": {
+     "precision": 0.764,
+     "recall": 0.887,
+     "support": 124
+    },
+    "front": {
+     "precision": 0.6,
+     "recall": 0.969,
+     "support": 65
+    },
+    "rear-oblique": {
+     "precision": 0.562,
+     "recall": 0.843,
+     "support": 70
+    },
+    "side": {
+     "precision": 0.898,
+     "recall": 0.839,
+     "support": 137
+    },
+    "rear": {
+     "precision": 0.583,
+     "recall": 0.8,
+     "support": 35
+    }
+   }
+  },
+  "engine_ms_per_frame": 0.0061
+ },
+ "test_hard_guard_on": {
+  "counting": {
+   "n": 449,
+   "gt_reps": 3664,
+   "pred_reps": 3291,
+   "mae": 1.619,
+   "bias": -0.831,
+   "exact": 0.414,
+   "within_1": 0.659,
+   "rep_precision": 0.929,
+   "rep_recall": 0.834,
+   "mae_full_range": 2.145,
+   "exact_full_range": 0.223
+  },
+  "counting_by_exercise": {
+   "squat": {
+    "n": 83,
+    "gt_reps": 668,
+    "pred_reps": 595,
+    "mae": 1.0,
+    "bias": -0.88,
+    "exact": 0.542,
+    "within_1": 0.795,
+    "rep_precision": 0.983,
+    "rep_recall": 0.876,
+    "mae_full_range": 1.446,
+    "exact_full_range": 0.349
+   },
+   "pushup": {
+    "n": 107,
+    "gt_reps": 910,
+    "pred_reps": 726,
+    "mae": 1.776,
+    "bias": -1.72,
+    "exact": 0.495,
+    "within_1": 0.71,
+    "rep_precision": 0.977,
+    "rep_recall": 0.779,
+    "mae_full_range": 1.981,
+    "exact_full_range": 0.299
+   },
+   "curl": {
+    "n": 103,
+    "gt_reps": 852,
+    "pred_reps": 678,
+    "mae": 2.078,
+    "bias": -1.689,
+    "exact": 0.35,
+    "within_1": 0.495,
+    "rep_precision": 0.954,
+    "rep_recall": 0.759,
+    "mae_full_range": 2.155,
+    "exact_full_range": 0.194
+   },
+   "press": {
+    "n": 84,
+    "gt_reps": 687,
+    "pred_reps": 783,
+    "mae": 1.333,
+    "bias": 1.143,
+    "exact": 0.393,
+    "within_1": 0.714,
+    "rep_precision": 0.845,
+    "rep_recall": 0.964,
+    "mae_full_range": 2.726,
+    "exact_full_range": 0.06
+   },
+   "lunge": {
+    "n": 72,
+    "gt_reps": 547,
+    "pred_reps": 509,
+    "mae": 1.778,
+    "bias": -0.528,
+    "exact": 0.264,
+    "within_1": 0.597,
+    "rep_precision": 0.892,
+    "rep_recall": 0.83,
+    "mae_full_range": 2.5,
+    "exact_full_range": 0.194
+   }
+  },
+  "counting_by_view": {
+   "front": {
+    "n": 51,
+    "gt_reps": 455,
+    "pred_reps": 384,
+    "mae": 1.627,
+    "bias": -1.392,
+    "exact": 0.431,
+    "within_1": 0.686,
+    "rep_precision": 0.977,
+    "rep_recall": 0.824,
+    "mae_full_range": 1.824,
+    "exact_full_range": 0.157
+   },
+   "oblique": {
+    "n": 114,
+    "gt_reps": 954,
+    "pred_reps": 880,
+    "mae": 1.298,
+    "bias": -0.649,
+    "exact": 0.482,
+    "within_1": 0.684,
+    "rep_precision": 0.945,
+    "rep_recall": 0.872,
+    "mae_full_range": 2.158,
+    "exact_full_range": 0.193
+   },
+   "side": {
+    "n": 100,
+    "gt_reps": 767,
+    "pred_reps": 772,
+    "mae": 1.41,
+    "bias": 0.05,
+    "exact": 0.42,
+    "within_1": 0.69,
+    "rep_precision": 0.883,
+    "rep_recall": 0.889,
+    "mae_full_range": 2.3,
+    "exact_full_range": 0.21
+   },
+   "rear-oblique": {
+    "n": 126,
+    "gt_reps": 1022,
+    "pred_reps": 873,
+    "mae": 2.071,
+    "bias": -1.183,
+    "exact": 0.341,
+    "within_1": 0.603,
+    "rep_precision": 0.912,
+    "rep_recall": 0.779,
+    "mae_full_range": 2.357,
+    "exact_full_range": 0.23
+   },
+   "rear": {
+    "n": 58,
+    "gt_reps": 466,
+    "pred_reps": 382,
+    "mae": 1.621,
+    "bias": -1.448,
+    "exact": 0.414,
+    "within_1": 0.655,
+    "rep_precision": 0.974,
+    "rep_recall": 0.798,
+    "mae_full_range": 1.672,
+    "exact_full_range": 0.345
+   }
+  },
+  "counting_occluded": {
+   "n": 318,
+   "gt_reps": 2629,
+   "pred_reps": 2329,
+   "mae": 1.679,
+   "bias": -0.943,
+   "exact": 0.381,
+   "within_1": 0.654,
+   "rep_precision": 0.928,
+   "rep_recall": 0.822,
+   "mae_full_range": 2.154,
+   "exact_full_range": 0.204
+  },
+  "false_reps": {
+   "spurious": 71,
+   "double_count": 136,
+   "tracking_glitch": 27
+  },
+  "missed_reps": {
+   "occlusion": 133,
+   "other": 179,
+   "partial_range": 137,
+   "out_of_frame": 95,
+   "unfavourable_view": 63
+  },
+  "posture": {
+   "matched_reps": 3057,
+   "scored_reps": 907,
+   "coverage": 0.297,
+   "any_fault": {
+    "precision": 0.697,
+    "recall": 0.862,
+    "support": 457,
+    "tn": 279
+   },
+   "per_fault": {
+    "shallow_depth": {
+     "precision": 0.435,
+     "recall": 0.882,
+     "support": 34
+    },
+    "forward_lean": {
+     "precision": 0.81,
+     "recall": 0.459,
+     "support": 37
+    },
+    "knee_valgus": {
+     "precision": 0.333,
+     "recall": 0.707,
+     "support": 41
+    },
+    "heel_lift": {
+     "precision": 0.393,
+     "recall": 0.407,
+     "support": 27
+    },
+    "rushed_descent": {
+     "precision": 0.543,
+     "recall": 0.95,
+     "support": 20
+    },
+    "no_lockout": {
+     "precision": 0.75,
+     "recall": 0.034,
+     "support": 174
+    },
+    "hip_sag": {
+     "precision": 0.531,
+     "recall": 0.939,
+     "support": 82
+    },
+    "hip_pike": {
+     "precision": 0.626,
+     "recall": 0.963,
+     "support": 80
+    },
+    "shallow_pushup": {
+     "precision": 0.515,
+     "recall": 1.0,
+     "support": 85
+    },
+    "elbow_drift": {
+     "precision": 0.882,
+     "recall": 0.789,
+     "support": 19
+    },
+    "torso_swing": {
+     "precision": 0.842,
+     "recall": 0.941,
+     "support": 17
+    },
+    "partial_extension": {
+     "precision": 1.0,
+     "recall": 0.056,
+     "support": 18
+    },
+    "partial_curl": {
+     "precision": 1.0,
+     "recall": 0.833,
+     "support": 6
+    },
+    "short_press": {
+     "precision": 0.8,
+     "recall": 0.8,
+     "support": 5
+    },
+    "back_arch": {
+     "precision": null,
+     "recall": 0.0,
+     "support": 4
+    },
+    "shallow_lunge": {
+     "precision": 0.625,
+     "recall": 1.0,
+     "support": 5
+    },
+    "torso_lean_lunge": {
+     "precision": 1.0,
+     "recall": 0.333,
+     "support": 6
+    }
+   },
+   "any_fault_by_view": {
+    "oblique": {
+     "precision": 0.766,
+     "recall": 0.855,
+     "support": 138
+    },
+    "front": {
+     "precision": 0.594,
+     "recall": 0.969,
+     "support": 65
+    },
+    "rear-oblique": {
+     "precision": 0.565,
+     "recall": 0.867,
+     "support": 75
+    },
+    "side": {
+     "precision": 0.875,
+     "recall": 0.832,
+     "support": 143
+    },
+    "rear": {
+     "precision": 0.537,
+     "recall": 0.806,
+     "support": 36
+    }
+   }
+  },
+  "engine_ms_per_frame": 0.0089
+ },
+ "sweep_by_yaw": {
+  "0": {
+   "counting": {
+    "n": 75,
+    "gt_reps": 556,
+    "pred_reps": 415,
+    "mae": 1.88,
+    "bias": -1.88,
+    "exact": 0.387,
+    "within_1": 0.533,
+    "rep_precision": 1.0,
+    "rep_recall": 0.746,
+    "mae_full_range": 1.613,
+    "exact_full_range": 0.267
+   },
+   "by_exercise_mae": {
+    "squat": 2.933,
+    "pushup": 1.0,
+    "curl": 1.867,
+    "press": 0.0,
+    "lunge": 3.6
+   },
+   "posture_any_fault": {
+    "precision": 0.681,
+    "recall": 0.782,
+    "support": 142,
+    "tn": 99
+   },
+   "posture_coverage": 0.706
+  },
+  "45": {
+   "counting": {
+    "n": 75,
+    "gt_reps": 559,
+    "pred_reps": 516,
+    "mae": 0.573,
+    "bias": -0.573,
+    "exact": 0.84,
+    "within_1": 0.867,
+    "rep_precision": 1.0,
+    "rep_recall": 0.923,
+    "mae_full_range": 1.44,
+    "exact_full_range": 0.253
+   },
+   "by_exercise_mae": {
+    "squat": 0.333,
+    "pushup": 0.067,
+    "curl": 2.4,
+    "press": 0.0,
+    "lunge": 0.067
+   },
+   "posture_any_fault": {
+    "precision": 0.892,
+    "recall": 0.781,
+    "support": 201,
+    "tn": 177
+   },
+   "posture_coverage": 0.769
+  },
+  "90": {
+   "counting": {
+    "n": 75,
+    "gt_reps": 588,
+    "pred_reps": 556,
+    "mae": 0.48,
+    "bias": -0.427,
+    "exact": 0.8,
+    "within_1": 0.907,
+    "rep_precision": 0.993,
+    "rep_recall": 0.939,
+    "mae_full_range": 1.573,
+    "exact_full_range": 0.24
+   },
+   "by_exercise_mae": {
+    "squat": 0.133,
+    "pushup": 0.467,
+    "curl": 1.133,
+    "press": 0.067,
+    "lunge": 0.6
+   },
+   "posture_any_fault": {
+    "precision": 0.907,
+    "recall": 0.853,
+    "support": 218,
+    "tn": 165
+   },
+   "posture_coverage": 0.728
+  },
+  "135": {
+   "counting": {
+    "n": 75,
+    "gt_reps": 603,
+    "pred_reps": 492,
+    "mae": 1.587,
+    "bias": -1.48,
+    "exact": 0.613,
+    "within_1": 0.72,
+    "rep_precision": 0.992,
+    "rep_recall": 0.809,
+    "mae_full_range": 1.853,
+    "exact_full_range": 0.333
+   },
+   "by_exercise_mae": {
+    "squat": 0.2,
+    "pushup": 5.0,
+    "curl": 2.133,
+    "press": 0.2,
+    "lunge": 0.4
+   },
+   "posture_any_fault": {
+    "precision": 0.771,
+    "recall": 0.738,
+    "support": 164,
+    "tn": 137
+   },
+   "posture_coverage": 0.691
+  },
+  "180": {
+   "counting": {
+    "n": 75,
+    "gt_reps": 603,
+    "pred_reps": 474,
+    "mae": 1.72,
+    "bias": -1.72,
+    "exact": 0.547,
+    "within_1": 0.627,
+    "rep_precision": 1.0,
+    "rep_recall": 0.786,
+    "mae_full_range": 1.573,
+    "exact_full_range": 0.48
+   },
+   "by_exercise_mae": {
+    "squat": 1.8,
+    "pushup": 0.333,
+    "curl": 2.4,
+    "press": 0.0,
+    "lunge": 4.067
+   },
+   "posture_any_fault": {
+    "precision": 0.48,
+    "recall": 0.598,
+    "support": 122,
+    "tn": 119
+   },
+   "posture_coverage": 0.675
+  },
+  "225": {
+   "counting": {
+    "n": 75,
+    "gt_reps": 602,
+    "pred_reps": 468,
+    "mae": 1.813,
+    "bias": -1.787,
+    "exact": 0.587,
+    "within_1": 0.68,
+    "rep_precision": 0.998,
+    "rep_recall": 0.776,
+    "mae_full_range": 2.227,
+    "exact_full_range": 0.28
+   },
+   "by_exercise_mae": {
+    "squat": 0.8,
+    "pushup": 5.933,
+    "curl": 2.267,
+    "press": 0.067,
+    "lunge": 0.0
+   },
+   "posture_any_fault": {
+    "precision": 0.79,
+    "recall": 0.738,
+    "support": 168,
+    "tn": 146
+   },
+   "posture_coverage": 0.743
+  },
+  "270": {
+   "counting": {
+    "n": 75,
+    "gt_reps": 618,
+    "pred_reps": 583,
+    "mae": 0.52,
+    "bias": -0.467,
+    "exact": 0.853,
+    "within_1": 0.907,
+    "rep_precision": 0.997,
+    "rep_recall": 0.94,
+    "mae_full_range": 1.693,
+    "exact_full_range": 0.307
+   },
+   "by_exercise_mae": {
+    "squat": 0.867,
+    "pushup": 0.067,
+    "curl": 1.6,
+    "press": 0.067,
+    "lunge": 0.0
+   },
+   "posture_any_fault": {
+    "precision": 0.942,
+    "recall": 0.852,
+    "support": 209,
+    "tn": 233
+   },
+   "posture_coverage": 0.78
+  },
+  "315": {
+   "counting": {
+    "n": 75,
+    "gt_reps": 608,
+    "pred_reps": 550,
+    "mae": 0.773,
+    "bias": -0.773,
+    "exact": 0.84,
+    "within_1": 0.853,
+    "rep_precision": 1.0,
+    "rep_recall": 0.905,
+    "mae_full_range": 1.853,
+    "exact_full_range": 0.267
+   },
+   "by_exercise_mae": {
+    "squat": 1.133,
+    "pushup": 0.0,
+    "curl": 2.267,
+    "press": 0.0,
+    "lunge": 0.467
+   },
+   "posture_any_fault": {
+    "precision": 0.86,
+    "recall": 0.796,
+    "support": 216,
+    "tn": 208
+   },
+   "posture_coverage": 0.822
+  }
+ },
+ "false_reps_no_gate": {
+  "per_cell_reps_per_min": {
+   "squat|hinge": 0.12,
+   "squat|lunge": 13.68,
+   "squat|pushup": 1.05,
+   "squat|idle": 0.0,
+   "squat|arm_wave": 0.11,
+   "squat|press": 0.09,
+   "squat|curl": 0.03,
+   "squat|march": 6.9,
+   "squat|walk": 11.73,
+   "pushup|hinge": 0.12,
+   "pushup|lunge": 0.45,
+   "pushup|idle": 0.82,
+   "pushup|arm_wave": 20.28,
+   "pushup|press": 15.26,
+   "pushup|squat": 0.64,
+   "pushup|curl": 13.11,
+   "pushup|march": 0.65,
+   "pushup|walk": 1.52,
+   "curl|hinge": 0.36,
+   "curl|lunge": 0.36,
+   "curl|pushup": 15.19,
+   "curl|idle": 0.14,
+   "curl|arm_wave": 19.94,
+   "curl|press": 15.76,
+   "curl|squat": 0.55,
+   "curl|march": 0.0,
+   "curl|walk": 0.55,
+   "press|hinge": 0.0,
+   "press|lunge": 1.46,
+   "press|pushup": 8.48,
+   "press|idle": 0.0,
+   "press|arm_wave": 9.57,
+   "press|squat": 1.42,
+   "press|curl": 11.9,
+   "press|march": 0.0,
+   "press|walk": 0.0,
+   "lunge|hinge": 0.36,
+   "lunge|pushup": 1.18,
+   "lunge|idle": 0.27,
+   "lunge|arm_wave": 0.23,
+   "lunge|press": 0.56,
+   "lunge|squat": 16.23,
+   "lunge|curl": 0.22,
+   "lunge|march": 7.55,
+   "lunge|walk": 13.8
+  },
+  "overall_reps_per_min": 5.572,
+  "non_exercise_reps_per_min": 3.927
+ },
+ "false_reps_gate": {
+  "0.5": {
+   "per_cell_reps_per_min": {
+    "squat|hinge": 0.0,
+    "squat|lunge": 0.0,
+    "squat|pushup": 0.0,
+    "squat|idle": 0.0,
+    "squat|arm_wave": 0.0,
+    "squat|press": 0.0,
+    "squat|curl": 0.0,
+    "squat|march": 0.26,
+    "squat|walk": 0.0,
+    "pushup|hinge": 0.0,
+    "pushup|lunge": 0.0,
+    "pushup|idle": 0.0,
+    "pushup|arm_wave": 0.0,
+    "pushup|press": 0.02,
+    "pushup|squat": 0.0,
+    "pushup|curl": 0.0,
+    "pushup|march": 0.0,
+    "pushup|walk": 0.0,
+    "curl|hinge": 0.0,
+    "curl|lunge": 0.0,
+    "curl|pushup": 0.0,
+    "curl|idle": 0.14,
+    "curl|arm_wave": 0.0,
+    "curl|press": 0.02,
+    "curl|squat": 0.0,
+    "curl|march": 0.0,
+    "curl|walk": 0.0,
+    "press|hinge": 0.0,
+    "press|lunge": 0.0,
+    "press|pushup": 0.0,
+    "press|idle": 0.0,
+    "press|arm_wave": 0.0,
+    "press|squat": 0.0,
+    "press|curl": 0.03,
+    "press|march": 0.0,
+    "press|walk": 0.0,
+    "lunge|hinge": 0.0,
+    "lunge|pushup": 0.0,
+    "lunge|idle": 0.0,
+    "lunge|arm_wave": 0.0,
+    "lunge|press": 0.0,
+    "lunge|squat": 0.02,
+    "lunge|curl": 0.0,
+    "lunge|march": 0.0,
+    "lunge|walk": 0.0
+   },
+   "overall_reps_per_min": 0.006,
+   "non_exercise_reps_per_min": 0.015
+  },
+  "0.6": {
+   "per_cell_reps_per_min": {
+    "squat|hinge": 0.0,
+    "squat|lunge": 0.02,
+    "squat|pushup": 0.0,
+    "squat|idle": 0.0,
+    "squat|arm_wave": 0.0,
+    "squat|press": 0.0,
+    "squat|curl": 0.0,
+    "squat|march": 0.26,
+    "squat|walk": 0.0,
+    "pushup|hinge": 0.12,
+    "pushup|lunge": 0.0,
+    "pushup|idle": 0.0,
+    "pushup|arm_wave": 0.11,
+    "pushup|press": 0.02,
+    "pushup|squat": 0.0,
+    "pushup|curl": 0.0,
+    "pushup|march": 0.0,
+    "pushup|walk": 0.0,
+    "curl|hinge": 0.12,
+    "curl|lunge": 0.02,
+    "curl|pushup": 0.0,
+    "curl|idle": 0.14,
+    "curl|arm_wave": 0.11,
+    "curl|press": 0.02,
+    "curl|squat": 0.0,
+    "curl|march": 0.0,
+    "curl|walk": 0.0,
+    "press|hinge": 0.0,
+    "press|lunge": 0.02,
+    "press|pushup": 0.0,
+    "press|idle": 0.0,
+    "press|arm_wave": 0.34,
+    "press|squat": 0.0,
+    "press|curl": 0.03,
+    "press|march": 0.0,
+    "press|walk": 0.0,
+    "lunge|hinge": 0.0,
+    "lunge|pushup": 0.0,
+    "lunge|idle": 0.14,
+    "lunge|arm_wave": 0.0,
+    "lunge|press": 0.0,
+    "lunge|squat": 0.04,
+    "lunge|curl": 0.0,
+    "lunge|march": 0.0,
+    "lunge|walk": 0.0
+   },
+   "overall_reps_per_min": 0.015,
+   "non_exercise_reps_per_min": 0.056
+  },
+  "0.8": {
+   "per_cell_reps_per_min": {
+    "squat|hinge": 0.12,
+    "squat|lunge": 0.03,
+    "squat|pushup": 0.0,
+    "squat|idle": 0.0,
+    "squat|arm_wave": 0.0,
+    "squat|press": 0.02,
+    "squat|curl": 0.0,
+    "squat|march": 0.26,
+    "squat|walk": 0.14,
+    "pushup|hinge": 0.12,
+    "pushup|lunge": 0.02,
+    "pushup|idle": 0.0,
+    "pushup|arm_wave": 0.34,
+    "pushup|press": 0.02,
+    "pushup|squat": 0.0,
+    "pushup|curl": 0.02,
+    "pushup|march": 0.0,
+    "pushup|walk": 0.0,
+    "curl|hinge": 0.12,
+    "curl|lunge": 0.02,
+    "curl|pushup": 0.0,
+    "curl|idle": 0.14,
+    "curl|arm_wave": 0.34,
+    "curl|press": 0.04,
+    "curl|squat": 0.0,
+    "curl|march": 0.0,
+    "curl|walk": 0.0,
+    "press|hinge": 0.0,
+    "press|lunge": 0.02,
+    "press|pushup": 0.0,
+    "press|idle": 0.0,
+    "press|arm_wave": 0.68,
+    "press|squat": 0.0,
+    "press|curl": 0.08,
+    "press|march": 0.0,
+    "press|walk": 0.0,
+    "lunge|hinge": 0.0,
+    "lunge|pushup": 0.0,
+    "lunge|idle": 0.14,
+    "lunge|arm_wave": 0.0,
+    "lunge|press": 0.0,
+    "lunge|squat": 0.06,
+    "lunge|curl": 0.0,
+    "lunge|march": 0.0,
+    "lunge|walk": 0.28
+   },
+   "overall_reps_per_min": 0.031,
+   "non_exercise_reps_per_min": 0.112
+  },
+  "0.9": {
+   "per_cell_reps_per_min": {
+    "squat|hinge": 0.12,
+    "squat|lunge": 0.03,
+    "squat|pushup": 0.0,
+    "squat|idle": 0.0,
+    "squat|arm_wave": 0.0,
+    "squat|press": 0.02,
+    "squat|curl": 0.02,
+    "squat|march": 0.26,
+    "squat|walk": 0.14,
+    "pushup|hinge": 0.12,
+    "pushup|lunge": 0.02,
+    "pushup|idle": 0.27,
+    "pushup|arm_wave": 0.57,
+    "pushup|press": 0.04,
+    "pushup|squat": 0.0,
+    "pushup|curl": 0.09,
+    "pushup|march": 0.0,
+    "pushup|walk": 0.0,
+    "curl|hinge": 0.12,
+    "curl|lunge": 0.02,
+    "curl|pushup": 0.0,
+    "curl|idle": 0.14,
+    "curl|arm_wave": 0.68,
+    "curl|press": 0.04,
+    "curl|squat": 0.0,
+    "curl|march": 0.0,
+    "curl|walk": 0.0,
+    "press|hinge": 0.0,
+    "press|lunge": 0.02,
+    "press|pushup": 0.0,
+    "press|idle": 0.0,
+    "press|arm_wave": 0.91,
+    "press|squat": 0.0,
+    "press|curl": 0.11,
+    "press|march": 0.0,
+    "press|walk": 0.0,
+    "lunge|hinge": 0.0,
+    "lunge|pushup": 0.0,
+    "lunge|idle": 0.14,
+    "lunge|arm_wave": 0.0,
+    "lunge|press": 0.0,
+    "lunge|squat": 0.06,
+    "lunge|curl": 0.0,
+    "lunge|march": 0.0,
+    "lunge|walk": 0.28
+   },
+   "overall_reps_per_min": 0.044,
+   "non_exercise_reps_per_min": 0.157
+  }
+ },
+ "gate_cost_on_correct_selection": {
+  "0.5": {
+   "rep_recall_before": 0.869,
+   "rep_recall_after": 0.867,
+   "mae_before": 1.081,
+   "mae_after": 1.094,
+   "vetoed": 8,
+   "checked": 4360
+  },
+  "0.6": {
+   "rep_recall_before": 0.869,
+   "rep_recall_after": 0.867,
+   "mae_before": 1.081,
+   "mae_after": 1.091,
+   "vetoed": 6,
+   "checked": 4360
+  },
+  "0.8": {
+   "rep_recall_before": 0.869,
+   "rep_recall_after": 0.868,
+   "mae_before": 1.081,
+   "mae_after": 1.089,
+   "vetoed": 5,
+   "checked": 4360
+  },
+  "0.9": {
+   "rep_recall_before": 0.869,
+   "rep_recall_after": 0.868,
+   "mae_before": 1.081,
+   "mae_after": 1.086,
+   "vetoed": 3,
+   "checked": 4360
+  }
+ }
+}

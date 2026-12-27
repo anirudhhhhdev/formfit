@@ -108,7 +108,7 @@ export const EXERCISES: Record<ExerciseId, ExerciseDef> = {
   squat: {
     id: "squat", label: "Squat", left: LEG_L, right: LEG_R, oneSide: true,
     signal: (a) => a,
-    fsm: { top: 150, bottom: 115, hysteresis: 8, minRepS: 0.7, partialMinDrop: 18 },
+    fsm: { top: 150, bottom: 115, hysteresis: 8, minRepS: 0.7, partialMinDrop: 18, shallowDrop: 28 },
     concentricFirst: false,
     setup: "Side-on or 45°, whole body in frame, feet shoulder-width.",
     liveChecks: (m) => {
@@ -132,7 +132,7 @@ export const EXERCISES: Record<ExerciseId, ExerciseDef> = {
   pushup: {
     id: "pushup", label: "Push-up", left: PLANK_L, right: PLANK_R, oneSide: true,
     signal: (a) => a,
-    fsm: { top: 145, bottom: 110, hysteresis: 8, minRepS: 0.6, partialMinDrop: 15 },
+    fsm: { top: 145, bottom: 110, hysteresis: 8, minRepS: 0.6, partialMinDrop: 15, shallowDrop: 30 },
     concentricFirst: false,
     setup: "Side-on to the camera, head to heels in frame.",
     liveChecks: (m) => {
@@ -152,7 +152,7 @@ export const EXERCISES: Record<ExerciseId, ExerciseDef> = {
   curl: {
     id: "curl", label: "Bicep curl", left: ARM_L, right: ARM_R, oneSide: true,
     signal: (a) => a,
-    fsm: { top: 140, bottom: 80, hysteresis: 10, minRepS: 0.6, partialMinDrop: 25 },
+    fsm: { top: 140, bottom: 80, hysteresis: 10, minRepS: 0.6, partialMinDrop: 25, shallowDrop: 45 },
     concentricFirst: true,
     setup: "Side-on, standing tall, working arm closest to the camera.",
     liveChecks: (m) => {
@@ -174,7 +174,7 @@ export const EXERCISES: Record<ExerciseId, ExerciseDef> = {
     id: "press", label: "Shoulder press", left: ARM_L, right: ARM_R, oneSide: false,
     // rest position is the rack (small elbow angle) -> invert so rest is high
     signal: (a) => 180 - a,
-    fsm: { top: 80, bottom: 35, hysteresis: 8, minRepS: 0.6, partialMinDrop: 20 },
+    fsm: { top: 80, bottom: 35, hysteresis: 8, minRepS: 0.6, partialMinDrop: 20, shallowDrop: 35 },
     concentricFirst: true,
     setup: "Facing the camera or 45°, hips to hands in frame.",
     liveChecks: (m) => (m.torsoLean > 13 ? [{ code: "back_arch", joints: TORSO }] : []),
@@ -188,7 +188,7 @@ export const EXERCISES: Record<ExerciseId, ExerciseDef> = {
   lunge: {
     id: "lunge", label: "Lunge", left: LEG_L, right: LEG_R, oneSide: false,
     signal: (a) => a,
-    fsm: { top: 150, bottom: 120, hysteresis: 8, minRepS: 0.8, partialMinDrop: 15 },
+    fsm: { top: 150, bottom: 120, hysteresis: 8, minRepS: 0.8, partialMinDrop: 15, shallowDrop: 30 },
     concentricFirst: false,
     setup: "Side-on, both legs visible through the whole step.",
     liveChecks: (m) => {
@@ -207,17 +207,32 @@ export const EXERCISES: Record<ExerciseId, ExerciseDef> = {
   },
 };
 
+/** The fault that says "you did not go far enough" (every shallow rep gets it). */
+export const SHALLOW_FAULT: Record<ExerciseId, FaultCode> = {
+  squat: "shallow_depth", pushup: "shallow_pushup", curl: "partial_curl", press: "short_press", lunge: "shallow_lunge",
+};
+
 export const EXERCISE_LIST: ExerciseDef[] = Object.values(EXERCISES);
 
 // Neutral values for features that cannot be measured (mirrors backend/ml/features.py NEUTRAL)
 export const NEUTRAL = { valgusMin: 1.0, depth: 0.0, heelRise: 0.0 };
 
+/** Every fault the rules know per exercise (same as LABEL_FAULTS in backend/app/schemas.py). */
+export const EXERCISE_FAULTS: Record<ExerciseId, FaultCode[]> = {
+  squat: ["shallow_depth", "forward_lean", "knee_valgus", "heel_lift", "rushed_descent", "no_lockout"],
+  pushup: ["hip_sag", "hip_pike", "shallow_pushup", "no_lockout"],
+  curl: ["elbow_drift", "torso_swing", "partial_extension", "partial_curl"],
+  press: ["short_press", "back_arch"],
+  lunge: ["shallow_lunge", "torso_lean_lunge", "knee_valgus"],
+};
+
 export function scoreFaults(faults: FaultCode[]): number {
   return Math.max(0, 100 - faults.reduce((s, f) => s + PENALTY[f], 0));
 }
 
-export function evaluateRep(ex: ExerciseId, f: RepFeatures): { score: number; faults: FaultCode[] } {
+export function evaluateRep(ex: ExerciseId, f: RepFeatures, shallow = false): { score: number; faults: FaultCode[] } {
   const faults = EXERCISES[ex].evaluate(f);
+  if (shallow && !faults.includes(SHALLOW_FAULT[ex])) faults.unshift(SHALLOW_FAULT[ex]);
   return { score: scoreFaults(faults), faults };
 }
 

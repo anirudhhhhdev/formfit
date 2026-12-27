@@ -1,14 +1,15 @@
 """Robustness: malformed / empty / huge / low-confidence input, missing or broken model, secrets."""
 import uuid
+from datetime import UTC
 
 import numpy as np
 import pytest
-
 from app.config import Settings, _check_secret
 from app.services import form_model as fm
 from app.services.analytics import detect_fatigue
 from ml import rules
 from ml.simulate import simulate_rep
+from pymongo.errors import OperationFailure, ServerSelectionTimeoutError
 
 
 def _user(client):
@@ -39,7 +40,8 @@ def test_empty_session_is_valid(client):
 
 
 @pytest.mark.parametrize("payload", [
-    None, "not json", {"reps": "x", "duration_s": 1}, {"duration_s": 1},
+    # {"duration_s": 1} without reps is valid since B1: the server uses the reps sent during the workout
+    None, "not json", {"reps": "x", "duration_s": 1}, {"reps": []},
     {"reps": [_rep(ecc_s=-1)], "duration_s": 1},
     {"reps": [_rep(set=0)], "duration_s": 1},
     {"reps": [_rep(abstain_reason="x" * 500)], "duration_s": 1},
@@ -87,7 +89,8 @@ def test_low_confidence_reps_are_counted_but_not_scored(client):
     d = r.json()
     s = d["summary"]
     assert s["total_reps"] == 5 and s["scored_reps"] == 3 and s["unscored_reps"] == 2
-    assert s["avg_score"] == 90.0 and s["avg_confidence"] == pytest.approx(0.62)
+    assert s["avg_score"] == 100.0  # the server recomputes 100 - penalties (B7)
+    assert s["avg_confidence"] == pytest.approx(0.62)
     low = [x for x in d["reps"] if not x["scored"]]
     assert all(x["score"] is None and x["faults"] == [] and x["model_score"] is None
                and x["model_status"] == "not_scored" for x in low)
@@ -101,7 +104,7 @@ def test_old_clients_without_confidence_fields_still_work(client):
     r = client.post(f"/api/sessions/{sid}/finish", json={"reps": [_rep()], "duration_s": 3}, headers=h)
     assert r.status_code == 200
     rep = r.json()["reps"][0]
-    assert rep["scored"] is True and rep["score"] == 90 and rep["model_status"] in ("ok", "uncertain", "out_of_distribution")
+    assert rep["scored"] is True and rep["score"] == 100 and rep["model_status"] in ("ok", "uncertain", "out_of_distribution")
 
 
 def test_out_of_distribution_rep_gets_no_model_score():
@@ -176,14 +179,15 @@ def test_placeholder_jwt_secret_policy():
 
 
 def test_stale_active_sessions_are_abandoned(client):
+    from datetime import datetime, timedelta
+
     import pymongo
-    from datetime import datetime, timedelta, timezone
     from app.config import get_settings
     h = _user(client)
     sid = _session(client, h)
     db = pymongo.MongoClient(get_settings().mongo_uri)[get_settings().mongo_db]
     from bson import ObjectId
-    db.sessions.update_one({"_id": ObjectId(sid)}, {"$set": {"started_at": datetime.now(timezone.utc) - timedelta(hours=7)}})
+    db.sessions.update_one({"_id": ObjectId(sid)}, {"$set": {"started_at": datetime.now(UTC) - timedelta(hours=7)}})
     _session(client, h)
     assert db.sessions.find_one({"_id": ObjectId(sid)})["status"] == "abandoned"
 
@@ -234,3 +238,18 @@ def test_health_reports_unreachable_database(client, monkeypatch):
     r = client.get("/api/health")
     assert r.status_code == 503
     assert r.json()["status"] == "degraded" and r.json()["db"] == "unreachable"
+
+
+@pytest.mark.parametrize("error", [
+    ServerSelectionTimeoutError("no server"),
+    OperationFailure("bad auth : authentication failed", 8000),   # Atlas: wrong user or password in MONGO_URI
+])
+def test_database_outage_answers_503_with_a_clear_message(client, monkeypatch, error):
+    class Broken:
+        def __getattr__(self, _name):
+            raise error
+
+    monkeypatch.setattr("app.auth.get_db", lambda: Broken())
+    r = client.post("/api/auth/login", json={"email": "outage@formfit.app", "password": "whatever-1234"})
+    assert r.status_code == 503 and "database" in r.json()["detail"]
+    assert "auth" not in r.text   # no internal details

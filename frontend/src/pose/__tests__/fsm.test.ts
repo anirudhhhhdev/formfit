@@ -70,6 +70,44 @@ describe("RepFsm", () => {
     expect(events.filter((e) => e.type === "rep")).toHaveLength(1);
   });
 
+  const cal = { ...cfg, shallowDrop: 28 };
+  const repsOf = (ev: FsmEvent[]) => ev.filter((e) => e.type === "rep") as Extract<FsmEvent, { type: "rep" }>[];
+
+  it("counts shallow reps as shallow, but not small dips", () => {
+    const fsm = new RepFsm(cal);
+    const reps = repsOf(run(fsm, [...repSeries(172, 130, 0.6, 0.6), ...repSeries(172, 150, 0.8, 0.8), ...repSeries(172, 80, 1, 1)]));
+    expect(reps.map((r) => r.shallow)).toEqual([true, false]);
+  });
+
+  it("learns the user's range and then ignores dips that are small for them", () => {
+    const fsm = new RepFsm(cal);
+    expect(fsm.minDrop).toBe(28);
+    run(fsm, [...repSeries(172, 70, 1, 1), ...repSeries(172, 72, 1, 1)]);
+    expect(fsm.range).toMatchObject({ reps: 2 });
+    expect(fsm.minDrop).toBeCloseTo(0.4 * 101, 0);
+    expect(repsOf(run(fsm, repSeries(172, 138, 1, 1), 10))).toHaveLength(0);   // 34 degrees: fidgeting
+  });
+
+  it("adapts the top to someone who never straightens fully", () => {
+    const series = [...Array(45).fill(143), ...repSeries(143, 80, 1, 1), ...repSeries(143, 80, 1, 1)];
+    expect(repsOf(run(new RepFsm(cfg), series))).toHaveLength(0);      // fixed thresholds: stuck in idle
+    expect(repsOf(run(new RepFsm(cal), series))).toHaveLength(2);
+  });
+
+  it("starts with a range remembered from an earlier workout", () => {
+    const fsm = new RepFsm(cal, { top: 150, rom: 60, reps: 9 });
+    expect(fsm.topAt).toBe(138);
+    expect(fsm.range?.reps).toBe(9);
+  });
+
+  it("counts a rep that was already under way when the joints came into view", () => {
+    const fsm = new RepFsm(cal);
+    fsm.startMidRep(0, 90);
+    const reps = repsOf(run(fsm, repSeries(172, 90, 1, 1).slice(40)));
+    expect(reps).toHaveLength(1);
+    expect(reps[0].startSeen).toBe(false);
+  });
+
   it("validates thresholds", () => {
     expect(() => new RepFsm({ top: 100, bottom: 95, hysteresis: 8 })).toThrow();
   });

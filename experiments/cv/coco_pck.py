@@ -94,7 +94,7 @@ def main() -> None:
     labelled_det = np.zeros(17)
     oks_all, missed = [], 0
     people = 0
-    for img_id, img, kp, bbox, area in samples():
+    for _, img, kp, bbox, area in samples():
         people += 1
         x, y, w, h = bbox
         cx, cy, s = x + w / 2, y + h / 2, 1.25

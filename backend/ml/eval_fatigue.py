@@ -13,8 +13,8 @@ import json
 from pathlib import Path
 
 import numpy as np
-
 from app.services.analytics import FATIGUE_SHIFT, FATIGUE_T, detect_fatigue
+
 from ml import rules
 from ml.simulate import SIMULATOR_VERSION, simulate_rep
 

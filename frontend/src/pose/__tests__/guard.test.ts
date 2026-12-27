@@ -95,3 +95,18 @@ describe("false-rep gate", () => {
     expect(s.gateTau).toBe(0);
   });
 });
+
+describe("restoring an interrupted workout", () => {
+  it("keeps the saved reps and continues numbering, set and time after them", () => {
+    const go = (s: PoseSession) => repSeries(172, 70, 1.2, 1.0, 0.3).forEach((k, i) => s.process(frame(k), 100 + i / FPS));
+    const first = new PoseSession("squat");
+    go(first);
+    const second = new PoseSession("squat");
+    second.restore(first.reps, 1, 40);
+    expect(second.setReps).toBe(1);
+    go(second);
+    expect(second.reps.map((r) => r.n)).toEqual([1, 2]);
+    expect(second.reps[1].t).toBeGreaterThan(40);
+    expect(second.setReps).toBe(2);
+  });
+});

@@ -1,13 +1,16 @@
-import { History, Info, LineChart, LogOut, ScanLine, Upload } from "lucide-react";
+import { History, Info, LineChart, LogOut, ScanLine, Upload, UserRound } from "lucide-react";
+import { useEffect } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../lib/auth";
+import { syncPending } from "../lib/workout-sync";
 
 const NAV = [
-  { to: "/", label: "Train", icon: ScanLine, end: true },
+  { to: "/train", label: "Train", icon: ScanLine },
   { to: "/upload", label: "Upload", icon: Upload },
   { to: "/history", label: "History", icon: History },
   { to: "/progress", label: "Progress", icon: LineChart },
   { to: "/about", label: "About", icon: Info },
+  { to: "/account", label: "Account", icon: UserRound },
 ];
 
 export function Logo() {
@@ -24,13 +27,16 @@ export function Logo() {
 
 export default function Shell() {
   const { user, logout } = useAuth();
+  const userId = user?.id;
+  // workouts that ended while the server was unreachable are uploaded the next time the app opens
+  useEffect(() => { if (userId) void syncPending(userId); }, [userId]);
   return (
     <div className="shell">
       <aside className="side">
         <Logo />
         <nav className="nav" aria-label="Main">
-          {NAV.map(({ to, label, icon: Icon, end }) => (
-            <NavLink key={to} to={to} end={end} aria-label={label} className={({ isActive }) => "nav-link" + (isActive ? " active" : "")}>
+          {NAV.map(({ to, label, icon: Icon }) => (
+            <NavLink key={to} to={to} aria-label={label} className={({ isActive }) => "nav-link" + (isActive ? " active" : "")}>
               <Icon size={18} strokeWidth={2} aria-hidden="true" />
               <span>{label}</span>
             </NavLink>
@@ -47,10 +53,15 @@ export default function Shell() {
         </div>
       </aside>
       <main className="main">
+        {user?.is_demo && (
+          <p className="demo-strip" role="note" data-testid="demo-strip">
+            Demo account: shared with everyone, simulated data, resets automatically.
+          </p>
+        )}
         <Outlet />
         <footer className="app-foot">
           Not medical advice. FormFit gives general technique feedback and cannot assess injury risk.{" "}
-          <NavLink to="/about">How it works</NavLink>
+          <NavLink to="/about">How it works</NavLink> · <NavLink to="/privacy">Privacy</NavLink>
         </footer>
       </main>
     </div>

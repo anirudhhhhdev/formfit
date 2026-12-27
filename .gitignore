@@ -31,3 +31,7 @@ data/real_clips/landmarks/
 data/synthetic/
 data/models/
 data/coco/
+data/real_clips/gym/
+
+# reps labelled by real people (backend/scripts/export_labels.py): not public without asking them
+data/labelled_reps/

@@ -16,7 +16,10 @@ COPY . .
 RUN useradd --create-home --uid 10001 app && chown -R app /app
 USER app
 
-ENV ENV=production
+ENV ENV=production \
+    TRUSTED_PROXY_HOPS=1
 EXPOSE 8000
-# Render sets $PORT. Proxy headers are trusted so rate limiting sees the client IP.
-CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips='*'"]
+# Render sets $PORT. Uvicorn's --proxy-headers is NOT used: with --forwarded-allow-ips='*' it takes
+# the LEFTMOST X-Forwarded-For entry, which the client controls. app/clientip.py reads the entry
+# Render's proxy appends (TRUSTED_PROXY_HOPS=1, the rightmost) instead.
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --no-server-header"]

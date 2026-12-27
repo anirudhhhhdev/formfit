@@ -63,3 +63,9 @@ Excluding the drop-squat clip, the filmed MAE would be 0.2, but that clip is a r
   more relevant one, and it has only 6 clips.
 - Wikimedia Commons candidates (kettlebell squats, push-ups, a strict press) are listed in the
   manifest but could not be downloaded (HTTP 429 during the whole session).
+
+## Update, December 2026
+
+The counter was changed because of points 1 and 2 above, using only the six *dev* clips. The set grew to 24 clips with 13 short gym clips.
+Counter alone, before (`20261226-204806`) → after (`20261226-205341`): original 11 clips MAE 4.27 → 1.55; 18 test clips 0.33 → 0.39; 13
+never-seen clips 0.23 → 0.23. Drop squats 0 → 28 of 40; `pub_pushup_046` 14 → 17 with 14 true reps. All tables: `docs/COMPUTER_VISION.md` §8.

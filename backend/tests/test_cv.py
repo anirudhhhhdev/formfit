@@ -3,12 +3,10 @@ import math
 
 import numpy as np
 import pytest
-
 from cv.classify import CLS_IDX, WIN, tcn_forward_np, tcn_init
 from cv.engine_eval import match_reps
 from cv.normalize import FRAME_FEATURES, frame_features, frames_to_array, mirror, normalize
-from cv.skeleton import (EXERCISES, L_ANK, L_HIP, L_KNEE, R_HIP, Body, interior, make_sequence, two_bone,
-                         view_name)
+from cv.skeleton import EXERCISES, L_ANK, L_HIP, L_KNEE, R_HIP, Body, interior, make_sequence, two_bone, view_name
 
 
 def test_two_bone_ik_keeps_segment_lengths():

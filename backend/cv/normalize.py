@@ -20,8 +20,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from .skeleton import (L_ANK, L_EL, L_HIP, L_KNEE, L_SH, L_WR, LEFT_IDX, R_ANK, R_EL, R_HIP, R_KNEE, R_SH,
-                       R_WR, RIGHT_IDX)
+from .skeleton import L_ANK, L_EL, L_HIP, L_KNEE, L_SH, L_WR, LEFT_IDX, R_ANK, R_EL, R_HIP, R_KNEE, R_SH, R_WR, RIGHT_IDX
 
 BODY12 = [L_SH, R_SH, L_EL, R_EL, L_WR, R_WR, L_HIP, R_HIP, L_KNEE, R_KNEE, L_ANK, R_ANK]
 SWAP33 = np.arange(33)

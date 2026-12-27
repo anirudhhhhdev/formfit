@@ -5,83 +5,19 @@ Needs backend on :8003 and frontend on :5175 (run_e2e.sh starts both) and a fake
 
 Journey: register -> Train (squat) -> fake camera -> landmarks + skeleton -> reps counted ->
 end session -> session detail with rep chart -> Upload mode on the same clip -> save ->
-History -> Progress. Screenshots go to docs/screenshots/.
+History -> Progress. Screenshots go to docs/screenshots/ with
+UPDATE_SCREENSHOTS=1, otherwise to e2e/.cache/shots/.
 """
 import json
-import os
-import time
-import uuid
-from pathlib import Path
 
-import pytest
-from playwright.sync_api import Page, expect, sync_playwright
-
-ROOT = Path(__file__).resolve().parents[1]
-BASE = os.environ.get("E2E_BASE", "http://127.0.0.1:5175")
-FAKE_CAM = os.environ.get("FAKE_CAM", str(ROOT / "e2e" / ".cache" / "squat.y4m"))
-SAMPLE = ROOT / "samples" / "squat_demo.webm"
-HERE = Path(__file__).resolve().parent
-SHOTS = ROOT / "docs" / "screenshots"
-SHOTS.mkdir(parents=True, exist_ok=True)
-
-
-@pytest.fixture(scope="module")
-def browser():
-    assert Path(FAKE_CAM).exists(), f"fake camera file missing: {FAKE_CAM}"
-    with sync_playwright() as p:
-        # CHROMIUM_PATH: use an already installed Chromium when Playwright's own download is not available
-        b = p.chromium.launch(headless=True, executable_path=os.environ.get("CHROMIUM_PATH") or None, args=[
-            "--use-fake-ui-for-media-stream",
-            "--use-fake-device-for-media-stream",
-            f"--use-file-for-fake-video-capture={FAKE_CAM}",
-            "--enable-unsafe-swiftshader",
-            "--use-angle=swiftshader",
-            "--autoplay-policy=no-user-gesture-required",
-        ])
-        yield b
-        b.close()
-
-
-@pytest.fixture()
-def page(browser):
-    ctx = browser.new_context(viewport={"width": 1440, "height": 900}, permissions=["camera"])
-    pg = ctx.new_page()
-    pg.on("console", lambda m: m.type in ("error",) and print("[console]", m.text))
-    yield pg
-    ctx.close()
-
-
-def stats(page: Page) -> dict:
-    return page.evaluate("() => window.__formfit || {frames: 0, poseFrames: 0, reps: 0}")
-
-
-def wait_for(page: Page, cond, timeout_s: float, what: str):
-    end = time.time() + timeout_s
-    while time.time() < end:
-        s = stats(page)
-        if cond(s):
-            return s
-        page.wait_for_timeout(500)
-    raise AssertionError(f"timed out waiting for {what}; last stats={stats(page)}")
-
-
-def register(page: Page) -> str:
-    email = f"e2e_{uuid.uuid4().hex[:8]}@example.com"
-    page.goto(f"{BASE}/login")
-    expect(page.get_by_role("heading", name="Sign in")).to_be_visible()
-    page.get_by_role("button", name="New here? Create an account").click()
-    page.get_by_label("Name").fill("E2E Lifter")
-    page.get_by_label("Email").fill(email)
-    page.get_by_label("Password").fill("secret123")
-    page.get_by_role("button", name="Create account").click()
-    expect(page.get_by_role("heading", name="Train")).to_be_visible()
-    return email
+from conftest import BASE, HERE, SAMPLE, register, shot, stats, wait_for
+from playwright.sync_api import Page, expect
 
 
 def test_full_journey(page: Page):
     register(page)
     # CPU delegate: faster than GPU-on-SwiftShader in headless CI (GPU->CPU fallback is automatic in real use)
-    page.goto(f"{BASE}/?delegate=cpu")
+    page.goto(f"{BASE}/train?delegate=cpu")
 
     # ---- live session with the fake webcam ----
     page.get_by_test_id("ex-squat").click()
@@ -106,7 +42,7 @@ def test_full_journey(page: Page):
     expect(page.get_by_test_id("confidence")).to_contain_text("%")
     # screenshot while the lifter is mid-rep and the skeleton is on screen
     page.wait_for_timeout(1200)
-    page.screenshot(path=str(SHOTS / "01-live-session.png"))
+    shot(page, "01-live-session.png")
 
     page.get_by_test_id("finish").click()
     page.wait_for_url("**/history/*", timeout=20_000)
@@ -116,6 +52,18 @@ def test_full_journey(page: Page):
     expect(page.locator(".recharts-surface").first).to_be_visible()
     expect(page.get_by_test_id("fatigue-note")).to_be_visible()
     expect(page.get_by_test_id("tracking-quality")).to_be_visible()
+
+    # ---- the user judges their own reps (B3) ----
+    page.get_by_test_id("label-reps").locator("summary").click()
+    page.get_by_label("Rep 1", exact=True).select_option("clean")
+    page.get_by_label("Rep 2", exact=True).select_option("shallow_depth")
+    expect(page.get_by_test_id("save-labels")).to_be_disabled()   # not without consent
+    page.get_by_label("These reps' numbers").check()
+    page.get_by_test_id("save-labels").click()
+    expect(page.get_by_text("Thank you, your answers are saved")).to_be_visible()
+    page.reload()
+    page.get_by_test_id("label-reps").locator("summary").click()
+    expect(page.get_by_label("Rep 2", exact=True)).to_have_value("shallow_depth")
 
     # ---- upload mode on the same clip ----
     page.evaluate("() => { window.__formfitTrace = true }")  # keep raw landmarks for the parity check
@@ -138,7 +86,7 @@ def test_full_journey(page: Page):
     assert int(page.get_by_test_id("detail-reps").inner_text()) == s["reps"]
     # the uploaded clip is analysed at 15 fps, so its reps are scored (headless live mode is too slow for that)
     page.wait_for_timeout(600)
-    page.screenshot(path=str(SHOTS / "02-session-detail.png"), full_page=False)
+    shot(page, "02-session-detail.png")
 
     # ---- history + progress ----
     page.get_by_label("Main").get_by_role("link", name="History").click()
@@ -157,10 +105,10 @@ def test_demo_account_dashboard(page: Page):
     page.get_by_label("Main").get_by_role("link", name="Progress").click()
     expect(page.locator(".recharts-surface").first).to_be_visible(timeout=15_000)
     page.wait_for_timeout(800)
-    page.screenshot(path=str(SHOTS / "03-progress.png"))
+    shot(page, "03-progress.png")
     page.get_by_label("Main").get_by_role("link", name="History").click()
     expect(page.locator("table.sessions tbody tr").first).to_be_visible()
-    page.screenshot(path=str(SHOTS / "04-history.png"))
+    shot(page, "04-history.png")
     # mobile layout sanity check (no horizontal scroll)
     page.set_viewport_size({"width": 375, "height": 800})
     page.get_by_label("Main").get_by_role("link", name="Progress").click()
@@ -168,7 +116,7 @@ def test_demo_account_dashboard(page: Page):
     overflow = page.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
     assert overflow <= 1, f"horizontal overflow {overflow}px at 375px"
     page.wait_for_timeout(600)
-    page.screenshot(path=str(SHOTS / "06-mobile-progress.png"))
+    shot(page, "06-mobile-progress.png")
     # About / model card panel: synthetic label and disclaimer are visible
     page.set_viewport_size({"width": 1440, "height": 900})
     page.get_by_label("Main").get_by_role("link", name="About").click()
@@ -178,4 +126,34 @@ def test_demo_account_dashboard(page: Page):
     page.get_by_test_id("model-panel").scroll_into_view_if_needed()
     page.evaluate("() => document.querySelector('[data-testid=model-panel]').scrollIntoView({block: 'start'})")
     page.wait_for_timeout(400)
-    page.screenshot(path=str(SHOTS / "05-about-model.png"))
+    shot(page, "05-about-model.png")
+
+
+def test_hands_free_controls_and_setup_check(page: Page):
+    """B2, B5, B6, B8, B11 on the live page."""
+    register(page)
+    page.goto(f"{BASE}/train?delegate=cpu")
+    expect(page.get_by_test_id("safety")).to_contain_text("Stop at once if you feel pain")
+    page.get_by_test_id("ex-squat").click()
+    page.get_by_test_id("start-camera").click()
+    wait_for(page, lambda s: s["poseFrames"] >= 5, 90, "landmarks from the fake camera")
+    expect(page.get_by_test_id("setup-check")).to_be_visible(timeout=15_000)
+    # the fake camera plays an ordinary video, so it must not be mirrored
+    assert page.locator(".stage.mirrored").count() == 0
+    page.get_by_test_id("start-session").click()
+    wait_for(page, lambda s: s["reps"] >= 1, 150, "a squat rep")
+
+    page.keyboard.press("p")
+    expect(page.get_by_test_id("rest-badge")).to_have_text("Paused")
+    before = stats(page)["reps"]
+    page.wait_for_timeout(5000)
+    assert stats(page)["reps"] == before, "no reps are counted while paused"
+    page.keyboard.press("p")
+    expect(page.get_by_test_id("rest-badge")).to_have_count(0)
+
+    page.keyboard.press("Space")
+    expect(page.get_by_text("Reps · set 2")).to_be_visible()
+    s = stats(page)
+    print("fps", s.get("fps"), "level", s.get("level"))
+    page.keyboard.press("Escape")
+    page.wait_for_url("**/history/*", timeout=30_000)
