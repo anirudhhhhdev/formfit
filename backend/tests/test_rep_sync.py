@@ -74,9 +74,8 @@ def test_reps_cannot_be_added_after_finish(client):
 def test_abandoned_session_can_still_be_finished_from_saved_reps(client):
     """The tab was closed; the server marked the session abandoned; the browser comes back later."""
     import pymongo
-    from bson import ObjectId
-
     from app.config import get_settings
+    from bson import ObjectId
     h = _user(client)
     sid = _start(client, h, "curl")
     client.post(f"/api/sessions/{sid}/reps", json={"reps": [_rep(0), _rep(1)]}, headers=h)

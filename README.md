@@ -1,5 +1,7 @@
 # FormFit
 
+[![CI](https://github.com/anirudhhhhdev/formfit/actions/workflows/ci.yml/badge.svg)](https://github.com/anirudhhhhdev/formfit/actions/workflows/ci.yml)
+
 Browser-based rep counter and exercise-form feedback. Pose estimation runs on-device, and a FastAPI + MongoDB backend stores sessions, scores reps and tracks progress.
 
 > Not medical advice. FormFit gives general exercise-technique feedback from a webcam. It cannot assess injury

@@ -9,11 +9,9 @@ os.environ.setdefault("SESSION_WRITES_PER_HOUR", "100000")
 os.environ.setdefault("SESSION_WRITES_PER_IP_HOUR", "100000")
 
 import pytest
-from fastapi.testclient import TestClient
-
-from app.db import get_client
 from app.config import get_settings
 from app.main import app
+from fastapi.testclient import TestClient
 
 
 @pytest.fixture(scope="session")

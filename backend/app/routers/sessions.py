@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from bson import ObjectId
 from bson.errors import InvalidId
@@ -10,10 +10,10 @@ from starlette.concurrency import run_in_threadpool
 from ..clientip import client_ip
 from ..config import get_settings
 from ..db import get_db
+from ..ratelimit import WindowCounter, enforce
 from ..schemas import Exercise, RepBatch, SessionCreate, SessionFinish
 from ..security import current_user
 from ..services.form_model import get_model
-from ..ratelimit import WindowCounter, enforce
 from ..services.plausibility import verify
 from ..services.sessions import build_finished
 
@@ -52,7 +52,7 @@ def _encode_cursor(doc: dict) -> str:
 def _decode_cursor(cursor: str) -> tuple[datetime, ObjectId]:
     try:
         ms, oid = cursor.split(".", 1)
-        return datetime.fromtimestamp(int(ms) / 1000, tz=timezone.utc), ObjectId(oid)
+        return datetime.fromtimestamp(int(ms) / 1000, tz=UTC), ObjectId(oid)
     except Exception:
         raise HTTPException(400, "Invalid cursor")
 
@@ -68,7 +68,7 @@ async def create_session(body: SessionCreate, request: Request, response: Respon
     limit_writes(request, user)
     if user.get("is_demo"):  # everyone shares this account: cap what one visitor can add
         enforce(demo_limiter, "demo", "new sessions on the shared demo account")
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     db = get_db()
     # sessions left open (tab closed mid-workout) are closed off instead of piling up
     await db.sessions.update_many(
@@ -102,7 +102,7 @@ async def add_reps(session_id: str, body: RepBatch, user: dict = Depends(current
     enforce(rep_limiter, f"user:{user['_id']}", "rep uploads")
     own = {"_id": _oid(session_id), "user_id": user["_id"]}
     sets = {f"pending.{r.index}": r.model_dump(exclude={"index"}) for r in body.reps}
-    sets["updated_at"] = datetime.now(timezone.utc)
+    sets["updated_at"] = datetime.now(UTC)
     doc = await get_db().sessions.find_one_and_update(
         {**own, "status": {"$in": ["active", "abandoned"]}},
         {"$set": sets}, projection={"pending": 1}, return_document=ReturnDocument.AFTER,
@@ -131,7 +131,7 @@ async def finish_session(session_id: str, body: SessionFinish, request: Request,
     model_out = await run_in_threadpool(
         get_model().predict, sess["exercise"], [r["features"] for r in reps], [r["scored"] for r in reps])
     built = build_finished(reps, model_out)
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     update = {**built, "plausibility": plausibility, "status": "done", "finished_at": now, "updated_at": now,
               "duration_s": round(body.duration_s, 1)}
     doc = await db.sessions.find_one_and_update(

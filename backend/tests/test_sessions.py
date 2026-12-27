@@ -1,7 +1,6 @@
 import uuid
 
 import numpy as np
-
 from ml import rules
 from ml.simulate import simulate_rep
 

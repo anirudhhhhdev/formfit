@@ -15,7 +15,6 @@ from pathlib import Path
 import joblib
 import numpy as np
 import sklearn
-
 from ml.features import vector
 
 log = logging.getLogger("formfit.model")

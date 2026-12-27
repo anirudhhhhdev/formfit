@@ -1,8 +1,7 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-
 from ml.features import FAULT_LABEL
 
 from ..db import get_db
@@ -32,7 +31,7 @@ async def overview(
     tz: str = Query("UTC", max_length=64),
 ):
     tz = _tz(tz)
-    since = datetime.now(timezone.utc) - timedelta(weeks=weeks)
+    since = datetime.now(UTC) - timedelta(weeks=weeks)
     match = {"$match": {"user_id": user["_id"], "status": "done", "started_at": {"$gte": since}}}
     pipeline = [
         match,

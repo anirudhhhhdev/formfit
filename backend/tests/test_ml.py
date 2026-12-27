@@ -2,7 +2,6 @@ import re
 from pathlib import Path
 
 import numpy as np
-
 from app.services.analytics import change_point, detect_fatigue, fatigue_index, trend_per_week
 from app.services.form_model import get_model
 from ml import rules

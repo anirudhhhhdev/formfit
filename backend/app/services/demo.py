@@ -17,13 +17,12 @@ from __future__ import annotations
 import asyncio
 import logging
 import random
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import numpy as np
-from starlette.concurrency import run_in_threadpool
-
 from ml import rules
 from ml.simulate import simulate_rep
+from starlette.concurrency import run_in_threadpool
 
 from ..security import hash_password
 from .form_model import get_model
@@ -102,7 +101,7 @@ async def ensure_demo_user(db) -> dict:
             await db.users.update_one({"_id": user["_id"]}, {"$set": {"is_demo": True}})
             user["is_demo"] = True
         return user
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     doc = {"name": NAME, "email": EMAIL, "password_hash": hash_password(PASSWORD), "is_demo": True,
            "token_version": 0, "created_at": now, "updated_at": now}
     doc["_id"] = (await db.users.insert_one(doc)).inserted_id
@@ -112,7 +111,7 @@ async def ensure_demo_user(db) -> dict:
 async def seed_demo(db, now: datetime | None = None) -> dict:
     """Replace the demo history. Returns {"sessions", "reps"}."""
     async with _lock:
-        now = now or datetime.now(timezone.utc)
+        now = now or datetime.now(UTC)
         user = await ensure_demo_user(db)
         docs = await run_in_threadpool(build_history, now)
         batch = now.isoformat()
@@ -130,7 +129,7 @@ async def seed_demo(db, now: datetime | None = None) -> dict:
 
 def is_stale(user: dict, now: datetime | None = None) -> bool:
     seeded = user.get("demo_seeded_at")
-    now = now or datetime.now(timezone.utc)
+    now = now or datetime.now(UTC)
     return seeded is None or now - seeded > DEMO_MAX_AGE
 
 

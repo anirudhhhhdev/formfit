@@ -2,9 +2,8 @@ import math
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, Field, field_validator, model_validator
-
 from ml.features import FAULT_PENALTY, FEATURES
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 Exercise = Literal["squat", "pushup", "curl", "press", "lunge"]
 

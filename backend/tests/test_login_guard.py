@@ -1,10 +1,7 @@
 """A6/A7: failed-login throttling that cannot lock the owner out and has bounded memory."""
 import uuid
 
-import pytest
-
-from app import auth, ratelimit
-from app.config import get_settings
+from app import ratelimit
 
 
 def _email(prefix="s"):

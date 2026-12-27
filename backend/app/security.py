@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import bcrypt
 import jwt
@@ -36,7 +36,7 @@ def create_token(user_id: str, token_version: int = 0) -> str:
     """`tv` is the user's token_version at signing time. Raising the stored version (password change,
     "log out everywhere", deletion) makes every older token invalid at once."""
     s = get_settings()
-    exp = datetime.now(timezone.utc) + timedelta(minutes=s.jwt_expire_minutes)
+    exp = datetime.now(UTC) + timedelta(minutes=s.jwt_expire_minutes)
     return jwt.encode({"sub": user_id, "tv": token_version, "exp": exp}, s.jwt_secret, algorithm="HS256")
 
 

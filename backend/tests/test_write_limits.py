@@ -1,10 +1,7 @@
 """A8: limits on sign-up and on session writes."""
 import uuid
 
-import pytest
-
 from app import auth, ratelimit
-from app.config import get_settings
 
 
 def _email(prefix="s"):

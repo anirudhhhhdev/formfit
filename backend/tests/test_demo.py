@@ -1,10 +1,9 @@
 """A1/A2: the demo account has recent data, re-seeds itself, and limits what visitors can do."""
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pymongo
 import pytest
-
 from app import ratelimit
 from app.config import get_settings
 from app.services import demo
@@ -32,7 +31,7 @@ def _wait_seeded_after(db, t0, timeout=60):
 
 
 def test_history_is_relative_to_now_and_covers_every_screen():
-    now = datetime(2027, 3, 3, 12, 0, tzinfo=timezone.utc)
+    now = datetime(2027, 3, 3, 12, 0, tzinfo=UTC)
     docs = demo.build_history(now)
     starts = sorted(d["started_at"] for d in docs)
     assert starts[-1] <= now and now - starts[-1] < timedelta(hours=6)          # trained today
@@ -46,26 +45,25 @@ def test_history_is_relative_to_now_and_covers_every_screen():
 
 def test_first_demo_login_seeds_in_the_background(client, db):
     db.users.delete_many({"email": demo.EMAIL})
-    t0 = datetime.now(timezone.utc) - timedelta(seconds=1)
+    t0 = datetime.now(UTC) - timedelta(seconds=1)
     # first login: the user doesn't exist yet, so create it the way the seed script would
-    import asyncio
     from app.db import get_db
     client.portal.call(demo.ensure_demo_user, get_db())
     r = _login_demo(client)
     assert r.json()["user"]["is_demo"] is True
     u = _wait_seeded_after(db, t0)
     newest = db.sessions.find_one({"user_id": u["_id"]}, sort=[("started_at", -1)])
-    assert datetime.now(timezone.utc) - newest["started_at"] < timedelta(hours=6)
+    assert datetime.now(UTC) - newest["started_at"] < timedelta(hours=6)
 
 
 def test_stale_demo_is_reseeded_on_login(client, db):
     _login_demo(client)
-    _wait_seeded_after(db, datetime(2000, 1, 1, tzinfo=timezone.utc))
-    old = datetime.now(timezone.utc) - timedelta(days=3)
+    _wait_seeded_after(db, datetime(2000, 1, 1, tzinfo=UTC))
+    old = datetime.now(UTC) - timedelta(days=3)
     uid = db.users.find_one({"email": demo.EMAIL})["_id"]
     db.users.update_one({"_id": uid}, {"$set": {"demo_seeded_at": old, "name": "vandal"}})
     db.sessions.insert_one({"user_id": uid, "status": "done", "exercise": "squat", "started_at": old, "vandal": True})
-    t0 = datetime.now(timezone.utc) - timedelta(seconds=1)
+    t0 = datetime.now(UTC) - timedelta(seconds=1)
     _login_demo(client)
     u = _wait_seeded_after(db, t0)
     assert u["name"] == demo.NAME
@@ -75,7 +73,7 @@ def test_stale_demo_is_reseeded_on_login(client, db):
 
 def test_fresh_demo_is_not_reseeded(client, db):
     _login_demo(client)
-    seeded = _wait_seeded_after(db, datetime(2000, 1, 1, tzinfo=timezone.utc))["demo_seeded_at"]
+    seeded = _wait_seeded_after(db, datetime(2000, 1, 1, tzinfo=UTC))["demo_seeded_at"]
     _login_demo(client)
     time.sleep(0.5)
     assert db.users.find_one({"email": demo.EMAIL})["demo_seeded_at"] == seeded

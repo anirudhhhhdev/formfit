@@ -1,7 +1,7 @@
 import csv
 import io
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from bson import ObjectId
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
@@ -71,8 +71,8 @@ async def register(body: RegisterIn, request: Request):
         "email": body.email.lower(),
         "password_hash": hash_password(body.password),
         "token_version": 0,
-        "created_at": datetime.now(timezone.utc),
-        "updated_at": datetime.now(timezone.utc),
+        "created_at": datetime.now(UTC),
+        "updated_at": datetime.now(UTC),
     }
     try:
         res = await get_db().users.insert_one(doc)
@@ -131,7 +131,7 @@ async def _bump_token_version(user: dict, extra: dict | None = None) -> int:
     """Invalidate every token issued so far. Returns the new version."""
     doc = await get_db().users.find_one_and_update(
         {"_id": user["_id"]},
-        {"$inc": {"token_version": 1}, "$set": {"updated_at": datetime.now(timezone.utc), **(extra or {})}},
+        {"$inc": {"token_version": 1}, "$set": {"updated_at": datetime.now(UTC), **(extra or {})}},
         return_document=ReturnDocument.AFTER)
     return doc["token_version"]
 
@@ -173,7 +173,7 @@ EXPORT_REP_FIELDS = ["session_id", "exercise", "started_at", "set", "rep", "t", 
 async def export_data(user: dict = Depends(current_user), format: str = Query("json", pattern="^(json|csv)$")):
     """Everything stored about the user: the profile (no password hash) and all sessions with their reps."""
     sessions = await get_db().sessions.find({"user_id": user["_id"]}).sort("started_at", 1).to_list(None)
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%d")
+    stamp = datetime.now(UTC).strftime("%Y%m%d")
     if format == "csv":
         buf = io.StringIO()
         w = csv.DictWriter(buf, fieldnames=EXPORT_REP_FIELDS, extrasaction="ignore")
@@ -186,7 +186,7 @@ async def export_data(user: dict = Depends(current_user), format: str = Query("j
         return Response(buf.getvalue(), media_type="text/csv",
                         headers={"Content-Disposition": f'attachment; filename="formfit-reps-{stamp}.csv"'})
     out = {
-        "exported_at": datetime.now(timezone.utc),
+        "exported_at": datetime.now(UTC),
         "user": {k: user.get(k) for k in ("name", "email", "created_at")},
         "sessions": [{k: v for k, v in s.items() if k not in ("user_id",)} | {"_id": str(s["_id"])} for s in sessions],
         "note": "FormFit stores per-rep numbers only; no video or images are ever uploaded.",

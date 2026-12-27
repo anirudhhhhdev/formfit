@@ -3,7 +3,6 @@ import uuid
 
 import numpy as np
 import pytest
-
 from app.services.plausibility import verify
 from ml import rules
 from ml.simulate import simulate_rep

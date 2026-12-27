@@ -1,9 +1,9 @@
 """Robustness: malformed / empty / huge / low-confidence input, missing or broken model, secrets."""
 import uuid
+from datetime import UTC
 
 import numpy as np
 import pytest
-
 from app.config import Settings, _check_secret
 from app.services import form_model as fm
 from app.services.analytics import detect_fatigue
@@ -178,14 +178,15 @@ def test_placeholder_jwt_secret_policy():
 
 
 def test_stale_active_sessions_are_abandoned(client):
+    from datetime import datetime, timedelta
+
     import pymongo
-    from datetime import datetime, timedelta, timezone
     from app.config import get_settings
     h = _user(client)
     sid = _session(client, h)
     db = pymongo.MongoClient(get_settings().mongo_uri)[get_settings().mongo_db]
     from bson import ObjectId
-    db.sessions.update_one({"_id": ObjectId(sid)}, {"$set": {"started_at": datetime.now(timezone.utc) - timedelta(hours=7)}})
+    db.sessions.update_one({"_id": ObjectId(sid)}, {"$set": {"started_at": datetime.now(UTC) - timedelta(hours=7)}})
     _session(client, h)
     assert db.sessions.find_one({"_id": ObjectId(sid)})["status"] == "abandoned"
 

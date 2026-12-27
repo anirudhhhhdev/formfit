@@ -2,8 +2,6 @@
 import uuid
 
 import pytest
-
-from app import auth, ratelimit
 from app.config import get_settings
 
 
@@ -35,8 +33,8 @@ def test_spoofed_forwarded_for_cannot_reset_the_login_counter(client, monkeypatc
 
 
 def test_client_ip_takes_the_trusted_hop_not_the_leftmost(monkeypatch):
-    from starlette.requests import Request
     from app.clientip import client_ip
+    from starlette.requests import Request
 
     def req(xff):
         return Request({"type": "http", "headers": [(b"x-forwarded-for", xff.encode())], "client": ("10.9.9.9", 1)})

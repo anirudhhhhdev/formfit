@@ -1,9 +1,6 @@
 """A11: health details, tolerant startup, 503 for database outages vs 401 for bad tokens."""
 import uuid
 
-import pytest
-
-from app import auth, ratelimit
 from app.config import get_settings
 
 
@@ -54,8 +51,8 @@ def test_bad_token_is_still_401(client):
 
 
 def test_app_starts_when_the_database_is_down(monkeypatch):
-    from fastapi.testclient import TestClient
     import app.main as main
+    from fastapi.testclient import TestClient
 
     async def boom():
         raise ConnectionError("db down at boot")

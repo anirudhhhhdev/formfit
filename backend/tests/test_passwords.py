@@ -3,9 +3,6 @@ import uuid
 
 import pytest
 
-from app import auth, ratelimit
-from app.config import get_settings
-
 
 def _email(prefix="s"):
     return f"{prefix}{uuid.uuid4().hex[:8]}@example.com"
