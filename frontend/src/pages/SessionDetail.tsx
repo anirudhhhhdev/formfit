@@ -154,7 +154,7 @@ export default function SessionDetail() {
         </section>
         <section className="panel">
           <h2>Reps</h2>
-          <div className="scroll-y">
+          <div className="scroll-y" tabIndex={0} role="region" aria-label="All reps">
             <table className="table compact" data-testid="rep-table">
               <thead>
                 <tr>

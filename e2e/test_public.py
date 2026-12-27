@@ -96,3 +96,38 @@ def test_every_page_fits_and_has_names(page: Page, size):
     page.wait_for_load_state("networkidle")
     no_sideways_scroll(page, "session page")
     assert not problems, "\n".join(problems)
+
+
+def test_accessibility_rules_and_keyboard(page: Page):
+    """axe-core: colour contrast, names, roles, headings (WCAG 2 A and AA). Then: can the keyboard reach the main button?"""
+    axe = (HERE.parent / "frontend/node_modules/axe-core/axe.min.js").read_text()
+    problems = []
+
+    def check(path: str):
+        page.goto(BASE + path)
+        page.wait_for_load_state("networkidle")
+        page.evaluate(axe)
+        for v in page.evaluate("async () => (await axe.run({runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']})).violations"):
+            problems.extend(f"{path} {v['id']}: {n['html'][:110]} {n['any'][0]['message'][:150] if n['any'] else ''}" for n in v["nodes"])
+
+    for path in ("/", "/try", "/login", "/login?new", "/privacy"):
+        check(path)
+    page.goto(BASE)
+    for _ in range(12):
+        page.keyboard.press("Tab")
+        if page.evaluate("() => document.activeElement.dataset.testid") == "try-demo":
+            break
+    else:
+        problems.append("the demo button can't be reached with the Tab key")
+    outline = page.evaluate("() => { const s = getComputedStyle(document.activeElement); return s.outlineStyle + s.boxShadow; }")
+    if outline == "nonenone":
+        problems.append("the focused button has no visible focus ring")
+    page.keyboard.press("Enter")
+    page.wait_for_url("**/progress")
+    for path in ("/progress", "/history", "/train", "/upload", "/about", "/account"):
+        check(path)
+    page.goto(f"{BASE}/history")
+    page.locator("table.sessions tbody tr a").first.click()
+    page.wait_for_url("**/history/*")
+    check(page.url.removeprefix(BASE))
+    assert not problems, "\n" + "\n".join(problems)
