@@ -56,6 +56,17 @@ def test_first_demo_login_seeds_in_the_background(client, db):
     assert datetime.now(UTC) - newest["started_at"] < timedelta(hours=6)
 
 
+def test_demo_works_on_a_brand_new_database(client, db):
+    """A new Atlas cluster has no demo account yet: the first "Try the demo" creates and fills it."""
+    old = db.users.find_one_and_delete({"email": demo.EMAIL})
+    if old:
+        db.sessions.delete_many({"user_id": old["_id"]})
+    r = client.post("/api/auth/login", json={"email": demo.EMAIL, "password": "not-the-demo-password"})
+    assert r.status_code == 401 and not db.users.find_one({"email": demo.EMAIL})
+    headers = {"Authorization": f"Bearer {_login_demo(client).json()['token']}"}
+    assert client.get("/api/stats/overview?weeks=8", headers=headers).json()["totals"]["sessions"] > 10   # filled, not empty
+
+
 def test_stale_demo_is_reseeded_on_login(client, db):
     _login_demo(client)
     _wait_seeded_after(db, datetime(2000, 1, 1, tzinfo=UTC))

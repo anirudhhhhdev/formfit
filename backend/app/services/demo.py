@@ -22,6 +22,7 @@ from datetime import UTC, datetime, timedelta
 import numpy as np
 from ml import rules
 from ml.simulate import simulate_rep
+from pymongo.errors import DuplicateKeyError
 from starlette.concurrency import run_in_threadpool
 
 from ..security import hash_password
@@ -104,8 +105,17 @@ async def ensure_demo_user(db) -> dict:
     now = datetime.now(UTC)
     doc = {"name": NAME, "email": EMAIL, "password_hash": hash_password(PASSWORD), "is_demo": True,
            "token_version": 0, "created_at": now, "updated_at": now}
-    doc["_id"] = (await db.users.insert_one(doc)).inserted_id
+    try:
+        doc["_id"] = (await db.users.insert_one(doc)).inserted_id
+    except DuplicateKeyError:   # two first visitors at once
+        return await db.users.find_one({"email": EMAIL})
     return doc
+
+
+async def create_demo(db) -> dict:
+    """The very first demo visit on a new database: wait for the data instead of showing empty pages."""
+    await seed_demo(db)
+    return await db.users.find_one({"email": EMAIL})
 
 
 async def seed_demo(db, now: datetime | None = None) -> dict:
