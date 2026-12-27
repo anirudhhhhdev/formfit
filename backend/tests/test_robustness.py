@@ -9,6 +9,7 @@ from app.services import form_model as fm
 from app.services.analytics import detect_fatigue
 from ml import rules
 from ml.simulate import simulate_rep
+from pymongo.errors import OperationFailure, ServerSelectionTimeoutError
 
 
 def _user(client):
@@ -237,3 +238,18 @@ def test_health_reports_unreachable_database(client, monkeypatch):
     r = client.get("/api/health")
     assert r.status_code == 503
     assert r.json()["status"] == "degraded" and r.json()["db"] == "unreachable"
+
+
+@pytest.mark.parametrize("error", [
+    ServerSelectionTimeoutError("no server"),
+    OperationFailure("bad auth : authentication failed", 8000),   # Atlas: wrong user or password in MONGO_URI
+])
+def test_database_outage_answers_503_with_a_clear_message(client, monkeypatch, error):
+    class Broken:
+        def __getattr__(self, _name):
+            raise error
+
+    monkeypatch.setattr("app.auth.get_db", lambda: Broken())
+    r = client.post("/api/auth/login", json={"email": "outage@formfit.app", "password": "whatever-1234"})
+    assert r.status_code == 503 and "database" in r.json()["detail"]
+    assert "auth" not in r.text   # no internal details

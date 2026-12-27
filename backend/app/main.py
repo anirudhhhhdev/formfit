@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from pymongo.errors import ConnectionFailure, PyMongoError
 from starlette.concurrency import run_in_threadpool
 
 from . import auth
@@ -109,6 +110,17 @@ async def access_log(request: Request, call_next):
 async def unhandled(request: Request, exc: Exception):
     log.exception("unhandled error on %s", request.url.path)
     return JSONResponse({"detail": "Something went wrong on our side"}, status_code=500)
+
+
+@app.exception_handler(PyMongoError)
+async def database_error(request: Request, exc: PyMongoError):
+    """503 = "try again later": the app keeps workouts on the device and sends them again."""
+    login_rejected = getattr(exc, "code", None) in (18, 8000)   # wrong user or password in MONGO_URI
+    if not isinstance(exc, ConnectionFailure) and not login_rejected:
+        return await unhandled(request, exc)
+    log.error("database %s on %s", "rejected our login" if login_rejected else "unreachable", request.url.path)
+    return JSONResponse({"detail": "The database is not reachable right now. Please try again in a minute."},
+                        status_code=503, headers={"Retry-After": "30"})
 
 
 app.include_router(auth.router)
