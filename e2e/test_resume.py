@@ -4,7 +4,7 @@ from playwright.sync_api import Page, expect
 
 
 def start_squats(page: Page, reps: int) -> int:
-    page.goto(f"{BASE}/?delegate=cpu")
+    page.goto(f"{BASE}/train?delegate=cpu")
     page.get_by_test_id("ex-squat").click()
     page.get_by_test_id("start-camera").click()
     wait_for(page, lambda s: s["poseFrames"] >= 5, 90, "landmarks from the fake camera")
@@ -34,7 +34,7 @@ def test_reload_mid_session_keeps_the_reps(page: Page):
 
 def test_workout_ends_offline_and_uploads_later(page: Page):
     register(page)
-    page.goto(f"{BASE}/?delegate=cpu")
+    page.goto(f"{BASE}/train?delegate=cpu")
     page.wait_for_load_state("networkidle")
     # the API is unreachable for the whole workout, as with a server that never wakes up
     page.route("**/api/sessions**", lambda r: r.abort())

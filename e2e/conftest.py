@@ -47,6 +47,12 @@ def stats(page: Page) -> dict:
     return page.evaluate("() => window.__formfit || {frames: 0, poseFrames: 0, reps: 0}")
 
 
+def shot(page: Page, name: str):
+    """Screenshot with a normal-looking address instead of the random test account's."""
+    page.evaluate("() => { const m = document.querySelector('.who-mail'); if (m && m.textContent.startsWith('e2e_')) m.textContent = 'maya@example.com' }")
+    page.screenshot(path=str(SHOTS / name))
+
+
 def wait_for(page: Page, cond, timeout_s: float, what: str):
     end = time.time() + timeout_s
     while time.time() < end:
@@ -62,7 +68,7 @@ def register(page: Page) -> str:
     page.goto(f"{BASE}/login")
     expect(page.get_by_role("heading", name="Sign in")).to_be_visible()
     page.get_by_role("button", name="New here? Create an account").click()
-    page.get_by_label("Name").fill("E2E Lifter")
+    page.get_by_label("Name").fill("Maya Iyer")
     page.get_by_label("Email").fill(email)
     page.get_by_label("Password").fill("secret123")
     page.get_by_role("button", name="Create account").click()

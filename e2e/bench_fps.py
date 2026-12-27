@@ -18,7 +18,7 @@ THROTTLE = [1, 4, 8]
 
 
 def measure(page: Page, rate: int, quality: str) -> dict:
-    page.goto(f"{BASE}/?delegate=cpu&quality={quality}")
+    page.goto(f"{BASE}/train?delegate=cpu&quality={quality}")
     page.get_by_test_id("start-camera").click()
     wait_for(page, lambda s: s["poseFrames"] >= 5, 90, "landmarks")
     cdp = page.context.new_cdp_session(page)
