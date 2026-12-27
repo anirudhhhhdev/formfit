@@ -128,3 +128,8 @@ code { font-size: 12px; }
 .prose h2 { font-size: 18px; margin: var(--s5) 0 var(--s2); }
 .prose p, .prose li { line-height: 1.6; color: var(--ink-2); }
 .prose b { color: var(--ink); }
+.label-reps summary { cursor: pointer; font-weight: 600; }
+.label-reps[open] summary { margin-bottom: var(--s3); }
+.label-grid, .label-meta { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: var(--s3); margin: var(--s4) 0; }
+.label-reps select { height: 40px; width: 100%; padding: 0 var(--s2); border: 1px solid var(--line-2); border-radius: var(--r); background: var(--panel-2); }
+.label-reps .row-actions { margin-top: var(--s4); }

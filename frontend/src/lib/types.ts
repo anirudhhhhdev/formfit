@@ -36,7 +36,11 @@ export type Session = {
   plausibility?: { ok: boolean; reasons: string[]; odd_reps: number };
   sets?: { set: number; reps: number; avg_score: number | null; scored_reps?: number }[];
   reps?: Rep[];
+  labels?: RepLabels;
 };
+
+/** The user's own verdict per rep number; no faults = clean (components/LabelReps.tsx). */
+export type RepLabels = { reps: Record<string, FaultCode[]>; view: "side" | "diagonal" | "front"; person: number };
 
 export type Page<T> = { items: T[]; next_cursor: string | null };
 

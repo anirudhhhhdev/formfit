@@ -217,6 +217,15 @@ export const EXERCISE_LIST: ExerciseDef[] = Object.values(EXERCISES);
 // Neutral values for features that cannot be measured (mirrors backend/ml/features.py NEUTRAL)
 export const NEUTRAL = { valgusMin: 1.0, depth: 0.0, heelRise: 0.0 };
 
+/** Every fault the rules know per exercise (same as LABEL_FAULTS in backend/app/schemas.py). */
+export const EXERCISE_FAULTS: Record<ExerciseId, FaultCode[]> = {
+  squat: ["shallow_depth", "forward_lean", "knee_valgus", "heel_lift", "rushed_descent", "no_lockout"],
+  pushup: ["hip_sag", "hip_pike", "shallow_pushup", "no_lockout"],
+  curl: ["elbow_drift", "torso_swing", "partial_extension", "partial_curl"],
+  press: ["short_press", "back_arch"],
+  lunge: ["shallow_lunge", "torso_lean_lunge", "knee_valgus"],
+};
+
 export function scoreFaults(faults: FaultCode[]): number {
   return Math.max(0, 100 - faults.reduce((s, f) => s + PENALTY[f], 0));
 }

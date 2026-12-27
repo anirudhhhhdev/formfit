@@ -28,6 +28,10 @@ export default function Privacy() {
             <b>Temporarily, in memory only:</b> your IP address together with the email for failed sign-ins and sign-up
             limits, to slow down password guessing. These entries expire after at most an hour and are not written to the database.
           </li>
+          <li>
+            If you choose to label your reps: your answers, the camera position and which person was filmed (a number, not
+            a name). They are used, without your name or email, to test and improve the scoring. You can remove them on the session's page.
+          </li>
         </ul>
         <p>There are no ads, no analytics or tracking scripts, and nothing is sold or shared.</p>
 

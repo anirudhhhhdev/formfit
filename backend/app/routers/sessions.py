@@ -11,7 +11,7 @@ from ..clientip import client_ip
 from ..config import get_settings
 from ..db import get_db
 from ..ratelimit import WindowCounter, enforce
-from ..schemas import Exercise, RepBatch, SessionCreate, SessionFinish
+from ..schemas import LABEL_FAULTS, Exercise, LabelsIn, RepBatch, SessionCreate, SessionFinish
 from ..security import current_user
 from ..services.form_model import get_model
 from ..services.plausibility import verify
@@ -143,6 +143,37 @@ async def finish_session(session_id: str, body: SessionFinish, request: Request,
     return serialize(doc)
 
 
+@router.put("/{session_id}/labels")
+async def label_reps(session_id: str, body: LabelsIn, request: Request, user: dict = Depends(current_user)):
+    """The user's own verdict on their reps, used to test the rules and the model on real people
+    (scripts/export_labels.py). Only with consent; an empty list removes the labels again."""
+    if user.get("is_demo"):
+        raise HTTPException(403, "The demo account is shared, so its reps can't be labelled")
+    limit_writes(request, user)
+    db = get_db()
+    own = {"_id": _oid(session_id), "user_id": user["_id"]}
+    sess = await db.sessions.find_one({**own, "status": "done"}, {"exercise": 1, "reps.i": 1})
+    if not sess:
+        raise HTTPException(404, "Session not found")
+    if not body.labels:
+        await db.sessions.update_one(own, {"$unset": {"labels": ""}})
+        return {"labels": None}
+    if not body.consent:
+        raise HTTPException(422, "Labels can only be saved with your consent")
+    known = {r["i"] for r in sess.get("reps", [])}
+    for x in body.labels:
+        if x.i not in known:
+            raise HTTPException(422, f"This session has no rep {x.i}")
+        if not set(x.faults) <= LABEL_FAULTS[sess["exercise"]]:
+            raise HTTPException(422, "That fault doesn't belong to this exercise")
+    labels = {
+        "reps": {str(x.i): sorted(set(x.faults)) for x in body.labels},
+        "view": body.view, "person": body.person, "consent_at": datetime.now(UTC),
+    }
+    await db.sessions.update_one(own, {"$set": {"labels": labels}})
+    return {"labels": labels}
+
+
 @router.get("")
 async def list_sessions(
     user: dict = Depends(current_user),
@@ -156,7 +187,7 @@ async def list_sessions(
     if cursor:
         ts, oid = _decode_cursor(cursor)
         q["$or"] = [{"started_at": {"$lt": ts}}, {"started_at": ts, "_id": {"$lt": oid}}]
-    projection = {"reps": 0, "fatigue.index": 0}
+    projection = {"reps": 0, "fatigue.index": 0, "labels": 0}
     docs = await get_db().sessions.find(q, projection).sort([("started_at", -1), ("_id", -1)]).limit(limit + 1).to_list(limit + 1)
     more = len(docs) > limit
     docs = docs[:limit]

@@ -3,6 +3,7 @@ from datetime import datetime
 from typing import Literal
 
 from ml.features import FAULT_PENALTY, FEATURES
+from ml.rules import RULES
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 Exercise = Literal["squat", "pushup", "curl", "press", "lunge"]
@@ -62,6 +63,24 @@ class RepAt(RepIn):
 
 class RepBatch(BaseModel):
     reps: list[RepAt] = Field(min_length=1, max_length=50)
+
+
+# Faults a user may report per exercise. The Python rules can't see piking hips (see ml/rules.py), people can.
+LABEL_FAULTS = {ex: {code for code, _ in rules} for ex, rules in RULES.items()}
+LABEL_FAULTS["pushup"].add("hip_pike")
+
+
+class RepLabel(BaseModel):
+    i: int = Field(ge=1, le=MAX_REPS, description="rep number as shown to the user, from 1")
+    faults: list[str] = Field(default_factory=list, max_length=6, description="empty = a clean rep")
+
+
+class LabelsIn(BaseModel):
+    """What the user says about their own reps (B3). An empty list withdraws the labels and the consent."""
+    labels: list[RepLabel] = Field(max_length=MAX_REPS)
+    consent: bool = Field(description="the user agreed that these reps may be used to test and improve FormFit")
+    view: Literal["side", "diagonal", "front"] = "side"
+    person: int = Field(default=1, ge=1, le=50, description="who was filmed: 1 = the account owner, 2 = a friend, ...")
 
 
 class SessionFinish(BaseModel):

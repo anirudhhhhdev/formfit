@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { RepChart } from "../components/charts";
 import { ConfidenceMeter, ConfirmDialog, Skeleton, useToast } from "../components/Feedback";
+import LabelReps from "../components/LabelReps";
 import { api, ApiError } from "../lib/api";
 import { duration, exLabel, fmtDate, fmtTime, scoreClass } from "../lib/format";
 import type { ModelStatus, Rep, Session } from "../lib/types";
@@ -185,6 +186,7 @@ export default function SessionDetail() {
           </div>
         </section>
       </div>
+      {!s.demo && s.status === "done" && reps.length > 0 && <LabelReps sessionId={s.id} exercise={s.exercise} reps={reps} saved={s.labels} />}
     </div>
   );
 }
