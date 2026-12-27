@@ -2,9 +2,9 @@
 
 | Suite | Baseline 2026-12-19 | Now (2026-12-27) |
 |---|---|---|
-| Backend pytest | 55 | 110 pass |
-| Frontend vitest | 65 | 105 pass |
-| Playwright e2e | 2 | 5 pass |
+| Backend pytest | 55 | 120 pass |
+| Frontend vitest | 65 | 106 pass |
+| Playwright e2e | 2 | 11 pass, including axe-core accessibility rules |
 | oxlint warnings | 6 | 0 |
 | npm audit | 7 issues, 1 critical | 0 |
 

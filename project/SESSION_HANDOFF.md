@@ -5,13 +5,13 @@ Updated: 2026-12-27
 | Field | Value |
 |---|---|
 | Project | FormFit |
-| Phase | 6 of 7: landing page, PWA, labelling, documentation |
-| Last completed | A14 (CI), A13, A12, then B2, B4, B5, B6, B8, B11 |
-| Current task | A4: public landing page at `/`, Train moves to `/train` |
-| Branch | `cleanup-2026-12` (from `main` 3c2f1b7), pushed after every fix |
+| Phase | 7 of 7: release |
+| Last completed | A4, A15-A18, B3 (tool and guide), B10, accessibility test, 503 for database outages |
+| Current task | waiting for the owner, see BLOCKERS.md |
+| Branch | `cleanup-2026-12` (from `main` 3c2f1b7), draft pull request 2 |
 | Last build | `npm run build` passes; Docker image built and run (117 MB of 512 MB used) |
-| Last tests | backend 110, frontend 105, e2e 5: all passing; ruff, oxlint and npm audit clean |
-| Current errors | none in the code; the live API is down, see BLOCKERS.md |
+| Last tests | backend 120, frontend 106, e2e 11: all passing; ruff, oxlint and npm audit clean |
+| Current errors | none in the code; the live API can't sign in to its database, see BLOCKERS.md |
 
 ## Set up a fresh container
 ```bash

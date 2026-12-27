@@ -8,6 +8,11 @@
 - Server recomputes scores and flags impossible sessions
 - Fatigue detection labelled experimental
 - Counting adapts to each user's range and counts shallow reps; automatic sets, pause, keyboard and voice; camera setup check
+- Public landing page, guest upload on a sample clip, installable app that works offline
+- Users can label their own reps; export and evaluation by person
+- Demo works on an empty database; database outages answer 503 with a clear message
+- Accessibility rules checked automatically
+- Documentation rewritten: short README, HOW_IT_WORKS, DETAILS, RECORDING_PROTOCOL
 - Locked dependencies, clean audits, wider CI
 
 ## 2026-11-26 (`main`, 3c2f1b7)

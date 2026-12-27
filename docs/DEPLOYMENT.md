@@ -70,6 +70,13 @@ The demo account fills itself with simulated data the first time somebody opens 
 3. Deploy and open the URL. Sign up, then run the main workflow once to confirm the rewrite
    reaches the API.
 
+## The API says "bad auth"
+
+The Render logs show `bad auth : authentication failed` when the user name or password inside `MONGO_URI` is wrong. Create a new user (steps 2
+and 3 of the Atlas section), copy a fresh connection string (step 5), then Render → `formfit-api` → **Environment** → `MONGO_URI` → **Edit** →
+paste → **Save, rebuild, and deploy**. Wait until `/api/health` answers `{"status":"ok"}`. Usual mistakes: `<db_password>` was not replaced
+together with its angle brackets, or the Atlas *website* password was used instead of the *database user's*.
+
 ## Which repository is deployed
 
 The repository moved from `anirudhleetcode-max/formfit` to `anirudhhhhdev/formfit`. GitHub forwards the old address, but both hosts should
@@ -77,8 +84,9 @@ point to the same, current one:
 
 - **Vercel:** open the project → **Settings** → **Git** → *Connected Git Repository*. If it shows something else: **Disconnect**, then
   **Connect Git Repository** → `anirudhhhhdev/formfit`. Root Directory (Settings → Build and Deployment) must stay `frontend`.
+  Checked on 2026-12-27: the last deployment is from 2026-09-16, so later merges never arrived. Reconnect it.
 - **Render:** open `formfit-api` → **Settings** → **Build & Deploy** → *Repository*. If it shows something else: **Edit** →
-  `anirudhhhhdev/formfit`, branch `main`.
+  `anirudhhhhdev/formfit`, branch `main`. (Checked on 2026-12-27: correct.)
 
 Both deploy by themselves whenever `main` changes.
 
