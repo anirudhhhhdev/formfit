@@ -23,6 +23,13 @@ async def close_client() -> None:
         _client = None
 
 
+def db_problem(e: Exception) -> str:
+    """Short reason for the logs. Never the error text itself: it can contain the connection string."""
+    if getattr(e, "code", None) in (18, 8000) or "authentication failed" in str(e).lower():
+        return "bad auth: wrong user name or password in MONGO_URI"
+    return type(e).__name__
+
+
 async def ensure_indexes() -> None:
     db = get_db()
     await db.users.create_index("email", unique=True)

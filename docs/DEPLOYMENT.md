@@ -72,7 +72,7 @@ The demo account fills itself with simulated data the first time somebody opens 
 
 ## The API says "bad auth"
 
-The Render logs show `bad auth : authentication failed` when the user name or password inside `MONGO_URI` is wrong. Create a new user (steps 2
+The Render logs show `could not create indexes (bad auth: ...)` when the user name or password inside `MONGO_URI` is wrong. Create a new user (steps 2
 and 3 of the Atlas section), copy a fresh connection string (step 5), then Render → `formfit-api` → **Environment** → `MONGO_URI` → **Edit** →
 paste → **Save, rebuild, and deploy**. Wait until `/api/health` answers `{"status":"ok"}`. Usual mistakes: `<db_password>` was not replaced
 together with its angle brackets, or the Atlas *website* password was used instead of the *database user's*.

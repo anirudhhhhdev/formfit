@@ -11,7 +11,7 @@ from starlette.concurrency import run_in_threadpool
 
 from . import auth
 from .config import get_settings
-from .db import close_client, ensure_indexes, get_db
+from .db import close_client, db_problem, ensure_indexes, get_db
 from .routers import sessions, stats
 from .services.form_model import get_model
 
@@ -31,7 +31,7 @@ async def _indexes_with_retry() -> None:
             log.info("database indexes ready")
             return
         except Exception as e:  # noqa: BLE001 - retry any failure
-            log.warning("could not create indexes (%s); retrying in %.0fs", type(e).__name__, delay)
+            log.warning("could not create indexes (%s); retrying in %.0fs", db_problem(e), delay)
             await asyncio.sleep(delay)
             delay = min(delay * 2, 60.0)
 
@@ -118,7 +118,7 @@ async def database_error(request: Request, exc: PyMongoError):
     login_rejected = getattr(exc, "code", None) in (18, 8000)   # wrong user or password in MONGO_URI
     if not isinstance(exc, ConnectionFailure) and not login_rejected:
         return await unhandled(request, exc)
-    log.error("database %s on %s", "rejected our login" if login_rejected else "unreachable", request.url.path)
+    log.error("database error on %s (%s)", request.url.path, db_problem(exc))
     return JSONResponse({"detail": "The database is not reachable right now. Please try again in a minute."},
                         status_code=503, headers={"Retry-After": "30"})
 
@@ -135,7 +135,7 @@ async def health():
         await asyncio.wait_for(get_db().command("ping"), timeout=3)
         db_state = "connected"
     except Exception as e:  # noqa: BLE001 - report, don't crash
-        log.warning("health: database unreachable (%s)", type(e).__name__)
+        log.warning("health: database unreachable (%s)", db_problem(e))
         db_state = "unreachable"
     body: dict = {"status": "ok" if m.ready and db_state == "connected" else "degraded"}
     if settings.env.lower() == "development":

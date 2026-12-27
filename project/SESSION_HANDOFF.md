@@ -8,9 +8,9 @@ Updated: 2026-12-27
 | Phase | 7 of 7: release |
 | Last completed | A4, A15-A18, B3 (tool and guide), B10, accessibility test, 503 for database outages |
 | Current task | waiting for the owner, see BLOCKERS.md |
-| Branch | `cleanup-2026-12` (from `main` 3c2f1b7), draft pull request 2 |
+| Branch | `main` holds everything (018deaa, pull request 2 merged). Small fixes continue on `cleanup-2026-12`; ask before merging |
 | Last build | `npm run build` passes; Docker image built and run (117 MB of 512 MB used) |
-| Last tests | backend 120, frontend 106, e2e 11: all passing; ruff, oxlint and npm audit clean |
+| Last tests | backend 121, frontend 106, e2e 11: all passing, also on GitHub; ruff, oxlint and npm audit clean |
 | Current errors | none in the code; the live API can't sign in to its database, see BLOCKERS.md |
 
 ## Set up a fresh container
