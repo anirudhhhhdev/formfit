@@ -1,6 +1,6 @@
 # Only needed for the real-video evaluation (experiments/real_clips) and scripts/dump_landmarks.py
 -r requirements.txt
-mediapipe>=0.10.14
+mediapipe>=1.5.0
 opencv-python>=4.9
 # Training the exercise TCN (experiments/cv/classification.py); inference needs only NumPy
 jax[cpu]>=0.4.30
