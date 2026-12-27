@@ -39,6 +39,12 @@ Only runs that were actually executed are committed. Write-ups comparing runs go
 | `20261126-165409-real_clips_repcount` | **real** video, 11 clips / 217 reps (re-run, MediaPipe 1.2.3) | Count MAE 4.27, exact 45%, within ±1 73% | [real_clips_repcount.md](reports/real_clips_repcount.md) |
 | `20261126-165737-cv_real_clips` | **real** video, BEFORE the arm-posture fix | TCN called front-view squats "lunge" in 100% of windows; window accuracy 0.57; the gate blocked real reps. Kept as evidence of the shortcut | §7 |
 | `20261126-171149-cv_real_clips` | **real** video, 11 clips | False reps with the wrong exercise selected 9.42 → 0.15/min with the gate; gate vetoed 26 real reps (24 kneeling-curl variant); exercise window accuracy frame 0.83 / TCN 0.78 | §5, §8 |
+| `20261226-204806-real_clips_repcount` | **real** video, 24 clips / 231 reps, BEFORE the adaptive counter | Count MAE 2.08 (original 11: 4.27; test clips: 0.33) | [COMPUTER_VISION.md](../docs/COMPUTER_VISION.md) §8 |
+| `20261226-205341-real_clips_repcount` | same clips, AFTER | Count MAE 0.83 (original 11: 1.55; test clips: 0.39, slightly worse) | §8 |
+| `20261226-205405-cv_real_clips_counting_before_b4` | **real**, guard and gate on, BEFORE | original 11: MAE 6.45; false reps with the wrong exercise 0.30/min | §8 |
+| `20261226-205341-cv_real_clips_counting` | **real**, guard and gate on, AFTER | original 11: MAE 3.91; false reps 0.81/min (worse) | §8 |
+| `20261226-205207-cv_repcount` | **synthetic**, AFTER | Rep MAE 1.74 → 1.08, recall 0.785 → 0.869, precision 1.000 → 0.998 | §8, §9 |
+| `20261226-210055-browser_fps` | live page, slow CPU **emulated** | At 4× slowdown 8.8 pictures/s, 9.3 with automatic downscaling: helps little | `e2e/bench_fps.py` |
 | posture precision/recall on real video | — | Dataset required before evaluation (no coach-labelled real reps). | — |
 | real-video form accuracy | — | Dataset required before evaluation. (No coach-labelled real reps.) | — |
 | fatigue on real sets | — | Dataset required before evaluation. | — |

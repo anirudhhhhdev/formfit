@@ -1,8 +1,8 @@
 # Deploying FormFit
 
 Target setup: **frontend on Vercel**, **API on Render (Docker)**, **database on MongoDB Atlas**.
-Each piece is free-tier compatible. Nothing here is deployed automatically from this repo; the
-owner creates the accounts and connects the GitHub repository.
+Each piece is free-tier compatible. The owner creates the accounts and connects the
+GitHub repository; after that, every change on `main` is deployed.
 
 ```text
 browser ──HTTPS──> Vercel (static React build)
@@ -15,11 +15,23 @@ to one origin and no CORS preflight is needed. No `localhost` URL is used in pro
 
 ## 1. MongoDB Atlas
 
-1. Create a free M0 cluster.
-2. Database Access → add a user with a generated password.
-3. Network Access → allow `0.0.0.0/0` (Render free instances have no fixed outbound IP).
-4. Copy the `mongodb+srv://...` connection string. The app creates its collections and indexes
-   in the `formfit` database on first start.
+1. Sign in at https://cloud.mongodb.com → **Create** → choose **M0 (Free)** → **Create Deployment**.
+2. **Database Access** → **Add New Database User** → **Password** → **Autogenerate Secure Password** (use at least 24 characters) and copy it.
+3. In the same form, under **Database User Privileges**, open **Specific Privileges** → role **readWrite**, database **formfit**, collection
+   empty → **Add User**. Don't use "Atlas admin" or "Read and write to any database".
+4. **Network Access** → **Add IP Address** → **Allow access from anywhere** (`0.0.0.0/0`).
+5. **Clusters** → **Connect** → **Drivers** → copy the `mongodb+srv://...` text and replace `<db_password>` with the password.
+   This text is a secret: put it only into Render, never into a file, a commit or a chat.
+
+The app creates its collections and indexes in the `formfit` database on first start; `readWrite` is enough for that.
+
+**Why the database is open to every address.** Render's free plan has no fixed outgoing address, so Atlas can't be limited to it. That is a
+real weakness that can't be fixed on free plans: anyone can *reach* the database's login. What protects it is the
+long random password, the encrypted connection, and a user that can only touch this one database, so a leaked password would not expose other projects.
+With a paid plan, the fix is a fixed address on Render plus an Atlas access list with only that address.
+
+**Replacing an old, broader user:** create the new user as above, put the new connection string into Render, check `/api/health`, and only
+then delete the old user in Database Access.
 
 ## 2. Backend on Render
 
@@ -44,9 +56,9 @@ Pose estimation runs in the visitor's browser, so the backend stays small. The M
 
 Free Render instances sleep after ~15 minutes idle; the first request after that takes roughly a
 minute while the container starts. Memory measured locally with `docker run --memory 512m`
-(the free-tier limit) on 2026-09-16: ~120 MB after startup and a real request.
+(the free-tier limit) on 2026-09-16: ~120 MB after startup and a real request; 117 MB on 2026-12-26 with the locked dependencies.
 
-Seeding demo data is optional: from a machine that can reach Atlas, run
+The demo account fills itself with simulated data the first time somebody opens it. To do it by hand, from a machine that can reach Atlas, run
 `MONGO_URI=... MONGO_DB=formfit python -m scripts.seed` in `backend/` (PowerShell:
 `$env:MONGO_URI="..."; $env:MONGO_DB="formfit"; python -m scripts.seed`).
 
@@ -58,11 +70,23 @@ Seeding demo data is optional: from a machine that can reach Atlas, run
 3. Deploy and open the URL. Sign up, then run the main workflow once to confirm the rewrite
    reaches the API.
 
+## Which repository is deployed
+
+The repository moved from `anirudhleetcode-max/formfit` to `anirudhhhhdev/formfit`. GitHub forwards the old address, but both hosts should
+point to the same, current one:
+
+- **Vercel:** open the project → **Settings** → **Git** → *Connected Git Repository*. If it shows something else: **Disconnect**, then
+  **Connect Git Repository** → `anirudhhhhdev/formfit`. Root Directory (Settings → Build and Deployment) must stay `frontend`.
+- **Render:** open `formfit-api` → **Settings** → **Build & Deploy** → *Repository*. If it shows something else: **Edit** →
+  `anirudhhhhdev/formfit`, branch `main`.
+
+Both deploy by themselves whenever `main` changes.
+
 ## Checking a deployment
 
 ```bash
 curl https://<vercel-app>/api/health      # goes through the rewrite
-curl https://formfit-api.onrender.com/api/health
+curl https://formfit-api-te4h.onrender.com/api/health
 ```
 
 ## Building the API image yourself
