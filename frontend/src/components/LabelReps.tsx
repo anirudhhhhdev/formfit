@@ -47,7 +47,7 @@ export default function LabelReps({ sessionId, exercise, reps, saved }: {
         {reps.map((r) => (
           <label key={r.i} className="field">
             <span>Rep {r.i}</span>
-            <select value={answers[r.i] ?? ""} onChange={(e) => setAnswers({ ...answers, [r.i]: e.target.value as Answer })}>
+            <select aria-label={`Rep ${r.i}`} value={answers[r.i] ?? ""} onChange={(e) => setAnswers({ ...answers, [r.i]: e.target.value as Answer })}>
               <option value="">Not sure</option>
               <option value="clean">Clean</option>
               {EXERCISE_FAULTS[exercise].map((f) => <option key={f} value={f}>{FAULT_INFO[f].label}</option>)}

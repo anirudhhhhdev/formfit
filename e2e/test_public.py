@@ -1,6 +1,6 @@
 """Pages without an account, the installable app and narrow screens (A4, A17, B10)."""
 import pytest
-from conftest import BASE, shot, stats
+from conftest import BASE, HERE, shot, stats
 from playwright.sync_api import Page, expect
 
 
@@ -82,7 +82,7 @@ def test_every_page_fits_and_has_names(page: Page, size):
             return bad;
         }""", path))
         if size[0] < 400:
-            shot(page, f"phone{path.replace('/', '-') or '-home'}.png")
+            page.screenshot(path=str(HERE / ".cache" / f"phone{path.replace('/', '-') if path != '/' else '-home'}.png"))
     for path in ("/", "/try", "/login", "/privacy"):
         check(path)
     page.goto(BASE)
