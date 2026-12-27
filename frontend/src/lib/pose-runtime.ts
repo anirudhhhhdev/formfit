@@ -1,6 +1,7 @@
 // MediaPipe PoseLandmarker loader + skeleton drawing. Video frames stay in the browser.
 import { FilesetResolver, PoseLandmarker } from "@mediapipe/tasks-vision";
 import { EDGES, type Point } from "../pose/angles";
+import { downloadAll, versioned } from "./download";
 
 export type Delegate = "GPU" | "CPU";
 type Loaded = { landmarker: PoseLandmarker; delegate: Delegate };
@@ -17,10 +18,25 @@ function preferredDelegate(): Delegate {
   return "GPU";
 }
 
+type Files = { fileset: Awaited<ReturnType<typeof FilesetResolver.forVisionTasks>>; model: Uint8Array };
+let files: Promise<Files> | null = null;
+
+/** Downloads the runtime and the model once (with progress, see download.ts); both landmarkers use them. */
+function loadFiles(): Promise<Files> {
+  files ??= (async () => {
+    const paths = await FilesetResolver.forVisionTasks(WASM_BASE);   // picks the variant this browser supports
+    const [wasm, model] = await downloadAll([String(paths.wasmBinaryPath), MODEL_URL]);
+    const wasmBinaryPath = URL.createObjectURL(new Blob([wasm], { type: "application/wasm" }));
+    return { fileset: { ...paths, wasmBinaryPath, wasmLoaderPath: versioned(String(paths.wasmLoaderPath)) }, model };
+  })();
+  files.catch(() => { files = null; });
+  return files;
+}
+
 async function create(delegate: Delegate): Promise<PoseLandmarker> {
-  const fileset = await FilesetResolver.forVisionTasks(WASM_BASE);
+  const { fileset, model } = await loadFiles();
   return PoseLandmarker.createFromOptions(fileset, {
-    baseOptions: { modelAssetPath: MODEL_URL, delegate },
+    baseOptions: { modelAssetBuffer: model, delegate },
     runningMode: "VIDEO",
     numPoses: 1,
     minPoseDetectionConfidence: 0.5,

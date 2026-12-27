@@ -1,6 +1,7 @@
 import type { ReactNode, RefObject } from "react";
 import { EXERCISES, FAULT_INFO, type ExerciseId } from "../pose/rules";
 import type { HudState } from "./hud";
+import { useLoadProgress } from "../lib/download";
 import { clock, scoreClass } from "../lib/format";
 import { ConfidenceMeter } from "./Feedback";
 
@@ -8,7 +9,6 @@ const movementLabel = (c: string) => (c in EXERCISES ? EXERCISES[c as ExerciseId
 
 export function Stage({ videoRef, canvasRef, mirrored, hud, placeholder, children, exercise, onAcceptVetoed, paused = false }: {
   paused?: boolean;
-
   exercise?: ExerciseId;
   /** "Count them anyway": the user says the reps the gate rejected were real (an exercise variant) */
   onAcceptVetoed?: () => void;
@@ -25,6 +25,7 @@ export function Stage({ videoRef, canvasRef, mirrored, hud, placeholder, childre
     lost: hud.message ?? "Looking for you",
   }[hud.tracking];
   const last = hud.last;
+  const download = useLoadProgress();
   return (
     <div className="stage-wrap">
       <div className={"stage" + (mirrored ? " mirrored" : "")}>
@@ -34,6 +35,12 @@ export function Stage({ videoRef, canvasRef, mirrored, hud, placeholder, childre
         <div className={"track-pill t-" + (hud.tracking === "tracking" && hud.lowConfidence ? "weak" : hud.tracking)} data-testid="tracking">
           <i aria-hidden="true" />{statusText}
         </div>
+        {hud.tracking === "loading" && download && download.total > 0 && (
+          <div className="load-bar" data-testid="load-progress">
+            <progress max={download.total} value={download.loaded} aria-label="Downloading the pose model" />
+            <span>Downloading the pose model: {(download.loaded / 1e6).toFixed(0)} of {(download.total / 1e6).toFixed(0)} MB. Only needed the first time.</span>
+          </div>
+        )}
         {(paused || hud.restS != null) && (
           <div className="rest-badge" role="status" data-testid="rest-badge">
             {paused ? "Paused" : <>Resting <b>{clock(hud.restS ?? 0)}</b> · set {hud.set} starts when you do</>}
