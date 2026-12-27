@@ -7,5 +7,7 @@
 - **Suspicious sessions are flagged, not rejected**, because tracking glitches happen to honest users.
 - **The demo account can't be changed or deleted**, and re-seeds itself when its data is over 12 hours old.
 - **No image enhancement in the dark**: measured to make landmarks worse; the app asks for more light instead.
+- **Counting by movement size** (B4) finds shallow reps but also lets more wrong movements through (0.30 to 0.81 false reps a
+  minute on real clips with the exercise gate on), accepted because missed reps were the bigger problem.
 - **Password reset is left out** until there is an email provider.
 - **Status files are in `project/`**, not the repository root, to keep the root tidy for visitors.
