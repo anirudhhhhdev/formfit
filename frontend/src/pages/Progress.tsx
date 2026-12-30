@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ScoreTrend, WeeklyBars } from "../components/charts";
+import { MonthlyBars, ScoreTrend, WeeklyBars } from "../components/charts";
 import { api } from "../lib/api";
-import { exLabel, localTz, shortDay } from "../lib/format";
-import type { Overview } from "../lib/types";
+import { clock, exLabel, localTz, shortDay } from "../lib/format";
+import type { Month, Overview, Suggestion } from "../lib/types";
 import { Skeleton } from "../components/Feedback";
-import { EXERCISE_LIST, type ExerciseId } from "../pose/rules";
+import { EXERCISES, EXERCISE_LIST, type ExerciseId } from "../pose/rules";
 
 const RANGES = [4, 8, 12];
 
@@ -14,6 +14,17 @@ export default function Progress() {
   const [ex, setEx] = useState<ExerciseId | "">("");
   const [data, setData] = useState<Overview | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [months, setMonths] = useState<Month[]>([]);
+  const [tips, setTips] = useState<Suggestion[]>([]);
+
+  // these two don't depend on the chosen period; the page works without them if they fail
+  useEffect(() => {
+    let current = true;
+    api<{ months: Month[] }>(`/api/stats/monthly?months=6&tz=${encodeURIComponent(localTz())}`)
+      .then((r) => { if (current) setMonths(r.months); }).catch(() => undefined);
+    api<{ items: Suggestion[] }>("/api/stats/suggestions").then((r) => { if (current) setTips(r.items); }).catch(() => undefined);
+    return () => { current = false; };
+  }, []);
 
   useEffect(() => {
     let current = true;   // ignore an answer that arrives after the user picked another period
@@ -23,6 +34,10 @@ export default function Progress() {
     return () => { current = false; };
   }, [weeks]);
 
+  const monthly = months.map((m) => ({
+    label: new Intl.DateTimeFormat(undefined, { month: "short" }).format(new Date(`${m.month}-15T12:00:00`)),
+    days: m.active_days, minutes: m.minutes, reps: m.reps,
+  }));
   const weekly = useMemo(() => (data?.weekly ?? []).map((w) => ({ label: shortDay(w.week), reps: w.reps })), [data]);
   const trend = useMemo(() => {
     const days = new Map<string, { s: number; m: number; n: number; mn: number }>();
@@ -84,10 +99,20 @@ export default function Progress() {
           <section className="kpis" aria-label="Totals">
             <div className="kpi"><span>Sessions</span><b data-testid="kpi-sessions">{t.sessions}</b></div>
             <div className="kpi"><span>Reps</span><b>{t.reps}</b></div>
+            <div className="kpi"><span>Training time</span><b data-testid="kpi-minutes">{Math.round(t.minutes)}<small> min</small></b></div>
             <div className="kpi"><span>Clean reps</span><b>{t.reps ? Math.round((t.clean_reps / t.reps) * 100) : 0}<small>%</small></b></div>
             <div className="kpi"><span>Avg form</span><b>{t.avg_score ? t.avg_score.toFixed(0) : "—"}</b></div>
             <div className="kpi"><span>Possible fatigue (experimental)</span><b>{t.fatigue_sessions}</b></div>
           </section>
+
+          {tips.length > 0 && (
+            <section className="panel tips" data-testid="suggestions">
+              <h2>Suggestions for you <span className="h-note">from your saved workouts, by fixed rules</span></h2>
+              <ul>
+                {tips.map((s) => <li key={s.title}><b>{s.title}</b><span className="muted">{s.why}</span></li>)}
+              </ul>
+            </section>
+          )}
 
           <div className="two-col">
             <section className="panel">
@@ -107,6 +132,10 @@ export default function Progress() {
           </div>
 
           <div className="two-col">
+            <section className="panel" data-testid="monthly">
+              <h2>Monthly activity <span className="h-note">days with a workout, last 6 months</span></h2>
+              <MonthlyBars data={monthly} />
+            </section>
             <section className="panel">
               <h2>Recurring faults {ex && <span className="h-note">{exLabel(ex)}</span>}</h2>
               {faults.length === 0 ? <p className="empty">No faults recorded. Nice.</p> : (
@@ -121,6 +150,8 @@ export default function Progress() {
                 </ul>
               )}
             </section>
+          </div>
+
             <section className="panel">
               <h2>Personal bests</h2>
               <table className="table compact">
@@ -128,9 +159,9 @@ export default function Progress() {
                 <tbody>
                   {data.bests.map((b) => (
                     <tr key={b.exercise}>
-                      <td>{exLabel(b.exercise)}<span className="muted tiny block">{b.total_reps} reps · {b.sessions} sessions</span></td>
-                      <td className="r num">{b.max_set_reps ?? "–"}</td>
-                      <td className="r num">{b.max_session_reps ?? "–"}</td>
+                      <td>{exLabel(b.exercise)}<span className="muted tiny block">{EXERCISES[b.exercise]?.kind === "hold" ? "longest hold" : `${b.total_reps} reps`} · {b.sessions} {b.sessions === 1 ? "session" : "sessions"}</span></td>
+                      <td className="r num">{EXERCISES[b.exercise]?.kind === "hold" ? (b.max_hold_s ? clock(b.max_hold_s) : "–") : b.max_set_reps ?? "–"}</td>
+                      <td className="r num">{EXERCISES[b.exercise]?.kind === "hold" ? "–" : b.max_session_reps ?? "–"}</td>
                       <td className="r num">{b.best_avg_score ?? "—"}</td>
                       <td className={"r num " + (b.trend_per_week === null ? "muted" : b.trend_per_week >= 0 ? "s-good" : "s-bad")}>
                         {b.trend_per_week === null ? "—" : `${b.trend_per_week > 0 ? "+" : ""}${b.trend_per_week}/wk`}
@@ -141,7 +172,6 @@ export default function Progress() {
               </table>
               <p className="tiny muted">Trend = least-squares slope of the daily form score, in points per week.</p>
             </section>
-          </div>
 
           <p className="tiny muted note-line">
             Rule score = the browser's form rules (100 minus penalties). Model score = probability of a clean rep from a
