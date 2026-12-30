@@ -2,8 +2,9 @@
 import { FilesetResolver, PoseLandmarker } from "@mediapipe/tasks-vision";
 import { EDGES, type Point } from "../pose/angles";
 import { downloadAll, versioned } from "./download";
+import { LANDMARKER_OPTIONS, type Delegate, type PoseFiles } from "./pose-options";
 
-export type Delegate = "GPU" | "CPU";
+export type { Delegate } from "./pose-options";
 type Loaded = { landmarker: PoseLandmarker; delegate: Delegate };
 
 let loading: Promise<Loaded> | null = null;
@@ -12,36 +13,35 @@ let lastTs = 0;
 const WASM_BASE = `${import.meta.env.BASE_URL}mediapipe/wasm`;
 const MODEL_URL = `${import.meta.env.BASE_URL}models/pose_landmarker_lite.task`;
 
-function preferredDelegate(): Delegate {
+export function preferredDelegate(): Delegate {
   const q = new URLSearchParams(window.location.search).get("delegate");
   if (q?.toUpperCase() === "CPU") return "CPU";
   return "GPU";
 }
 
-type Files = { fileset: Awaited<ReturnType<typeof FilesetResolver.forVisionTasks>>; model: Uint8Array };
-let files: Promise<Files> | null = null;
+const files = new Map<boolean, Promise<PoseFiles>>();
 
-/** Downloads the runtime and the model once (with progress, see download.ts); both landmarkers use them. */
-function loadFiles(): Promise<Files> {
-  files ??= (async () => {
-    const paths = await FilesetResolver.forVisionTasks(WASM_BASE);   // picks the variant this browser supports
+/** Downloads the runtime and the model once (with progress, see download.ts); every landmarker uses them.
+ *  asModule: the variant for module workers, only needed by the development server. */
+export function loadFiles(asModule = false): Promise<PoseFiles> {
+  const known = files.get(asModule);
+  if (known) return known;
+  const loading = (async () => {
+    const paths = await FilesetResolver.forVisionTasks(WASM_BASE, asModule);   // picks the variant this browser supports
     const [wasm, model] = await downloadAll([String(paths.wasmBinaryPath), MODEL_URL]);
     const wasmBinaryPath = URL.createObjectURL(new Blob([wasm], { type: "application/wasm" }));
-    return { fileset: { ...paths, wasmBinaryPath, wasmLoaderPath: versioned(String(paths.wasmLoaderPath)) }, model };
+    const wasmLoaderPath = new URL(versioned(String(paths.wasmLoaderPath)), window.location.href).href;   // a worker needs the full address
+    return { fileset: { wasmBinaryPath, wasmLoaderPath }, model };
   })();
-  files.catch(() => { files = null; });
-  return files;
+  files.set(asModule, loading);
+  loading.catch(() => files.delete(asModule));
+  return loading;
 }
 
 async function create(delegate: Delegate): Promise<PoseLandmarker> {
   const { fileset, model } = await loadFiles();
   return PoseLandmarker.createFromOptions(fileset, {
-    baseOptions: { modelAssetBuffer: model, delegate },
-    runningMode: "VIDEO",
-    numPoses: 1,
-    minPoseDetectionConfidence: 0.5,
-    minPosePresenceConfidence: 0.5,
-    minTrackingConfidence: 0.5,
+    ...LANDMARKER_OPTIONS, baseOptions: { modelAssetBuffer: model, delegate },
   });
 }
 

@@ -1,0 +1,41 @@
+{
+ "what": "live page with pose detection on the page's thread (before) and in a web worker (after)",
+ "camera": "640x360 file, 30 fps",
+ "delegate": "CPU (WASM)",
+ "machine": "4 cores, x86_64, headless Chromium",
+ "blocked_ms_per_s": "time per second in which the page could not react: long tasks beyond 50 ms",
+ "rows": [
+  {
+   "where": "page",
+   "analysed_fps": 24.2,
+   "blocked_ms_per_s": 15,
+   "page_redraws_per_s": 24,
+   "slowest_5pct_wait_ms": 55,
+   "picture_to_result_ms": 36
+  },
+  {
+   "where": "worker",
+   "analysed_fps": 26.7,
+   "blocked_ms_per_s": 0,
+   "page_redraws_per_s": 60,
+   "slowest_5pct_wait_ms": 19,
+   "picture_to_result_ms": 34
+  },
+  {
+   "where": "page",
+   "analysed_fps": 25.9,
+   "blocked_ms_per_s": 9,
+   "page_redraws_per_s": 26,
+   "slowest_5pct_wait_ms": 50,
+   "picture_to_result_ms": 34
+  },
+  {
+   "where": "worker",
+   "analysed_fps": 25.8,
+   "blocked_ms_per_s": 0,
+   "page_redraws_per_s": 60,
+   "slowest_5pct_wait_ms": 18,
+   "picture_to_result_ms": 35
+  }
+ ]
+}
