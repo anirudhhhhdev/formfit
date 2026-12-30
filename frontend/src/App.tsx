@@ -13,6 +13,7 @@ const Train = lazy(() => import("./pages/Train"));
 const Upload = lazy(() => import("./pages/Upload"));
 const TryIt = lazy(() => import("./pages/TryIt"));
 const Routines = lazy(() => import("./pages/Routines"));
+const Assistant = lazy(() => import("./pages/Assistant"));
 const Progress = lazy(() => import("./pages/Progress"));
 const SessionDetail = lazy(() => import("./pages/SessionDetail"));
 const About = lazy(() => import("./pages/About"));
@@ -45,6 +46,7 @@ export default function App() {
             <Route path="history" element={<History />} />
             <Route path="history/:id" element={wrap(<SessionDetail />)} />
             <Route path="progress" element={wrap(<Progress />)} />
+            <Route path="ask" element={wrap(<Assistant />)} />
             <Route path="about" element={wrap(<About />)} />
             <Route path="account" element={wrap(<Account />)} />
           </Route>

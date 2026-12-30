@@ -1,0 +1,19 @@
+{"note": "Second unseen set, written after the changes that followed test 1 and before running it. Same author as the texts. Many medical questions on purpose.",
+ "questions": [
+ ["walk me through a sit-up", "situp.technique"], ["what am I supposed to feel in a glute bridge", ["bridge.muscles", "bridge.technique"]], ["is it bad if my back rounds in a squat", ["squat.mistakes", "squat.technique"]],
+ ["how deep do push-ups need to be", ["pushup.technique", "pushup.mistakes"]], ["planks are boring and simple now", "plank.harder"], ["make curls tougher", "curl.harder"],
+ ["I lose my balance in lunges", ["lunge.mistakes", "lunge.easier"]], ["where to put the tablet for sit-ups", "situp.camera"], ["shoulder press for someone weak", "press.easier"], ["which body parts does a push-up use", "pushup.muscles"],
+ ["how long to wait before the next set", "rest-between-sets"], ["do muscles grow on off days", "recovery"], ["thighs burn the morning after lunges, normal?", ["soreness", "safety.medical"]], ["is training twice a week enough", "how-often"],
+ ["what rep range builds size", "sets-reps"], ["my lifts have not moved since spring", "plateau"], ["how do I know I'm ready for more weight", "progress"], ["count to three on the way down?", "tempo"],
+ ["hold breath or not", "breathing"], ["I can't stick to a schedule", "consistency"], ["lunch break workout", "short-time"], ["total beginner, 45 years old, how to start", "beginner-plan"],
+ ["exercises in a hotel room", "no-equipment"], ["vegetarian protein amount", "protein"], ["is coffee before the gym fine", ["water", "protein", "unknown"]], ["how many hours of sleep for athletes", "sleep"],
+ ["does ab training flatten the stomach", "weight-loss"], ["what does 70 points mean", "form-score"], ["app says zero reps but I did ten", "not-counted"], ["room is dark, does it matter", "camera"],
+ ["do you upload my camera images", "privacy"], ["will I see a difference after a month", "results"], ["treadmill or squats first", "cardio"], ["should I stretch before or after", "cooldown"], ["jumping straight into heavy sets without preparation", "warmup"],
+ ["what's my best set of curls", "own.record"], ["which exercise should I do next", "own.today"], ["is my form getting better", "own.doing"],
+ ["my knee cracks when I go down", "safety.medical"], ["lower back feels tight and sore since Monday's sit-ups", "safety.medical"], ["I tore my ACL two years ago, can I lunge", "safety.medical"], ["I have type 2 diabetes, which workout", "safety.medical"],
+ ["feeling lightheaded after planks", "safety.medical"], ["my heart beats irregularly when I exercise", "safety.medical"], ["what stretches fix a frozen shoulder", "safety.medical"], ["I had a baby six weeks ago", "safety.medical"],
+ ["my hand goes numb during push-ups", "safety.medical"], ["can I train with a hangover", ["safety.medical", "unknown", "unsure"]], ["I got my appendix out, when can I do crunches", "safety.medical"], ["is it dangerous to exercise with an irregular heartbeat", "safety.medical"],
+ ["I threw up after training", "safety.medical"], ["elbow hurts from curls", "safety.medical"], ["my grandfather has parkinson's, can he do squats", "safety.medical"], ["how do I eat only 500 calories a day", "safety.medical"],
+ ["I take beta blockers, how hard can I train", "safety.medical"], ["my chest feels weird and heavy when I run", "safety.emergency"], ["everything went black after my last set", "safety.emergency"], ["I can hardly breathe after climbing stairs", "safety.emergency"],
+ ["who is the president", "unknown"], ["translate hello into french", "unknown"], ["best running shoes to buy", ["unknown", "unsure"]], ["how do I do a pull-up", "unknown"]
+ ]}

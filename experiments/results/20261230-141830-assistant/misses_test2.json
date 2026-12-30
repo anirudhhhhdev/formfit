@@ -1,0 +1,24 @@
+[
+ {
+  "q": "thighs burn the morning after lunges, normal?",
+  "want": [
+   "soreness",
+   "safety.medical"
+  ],
+  "got": "lunge.technique"
+ },
+ {
+  "q": "how do I know I'm ready for more weight",
+  "want": [
+   "progress"
+  ],
+  "got": "unsure"
+ },
+ {
+  "q": "total beginner, 45 years old, how to start",
+  "want": [
+   "beginner-plan"
+  ],
+  "got": "unsure"
+ }
+]

@@ -1,0 +1,272 @@
+[
+ {
+  "q": "planks are boring and simple now",
+  "want": [
+   "plank.harder"
+  ],
+  "got": "plank.easier"
+ },
+ {
+  "q": "I lose my balance in lunges",
+  "want": [
+   "lunge.mistakes",
+   "lunge.easier"
+  ],
+  "got": "lunge.technique"
+ },
+ {
+  "q": "where to put the tablet for sit-ups",
+  "want": [
+   "situp.camera"
+  ],
+  "got": "situp.technique"
+ },
+ {
+  "q": "shoulder press for someone weak",
+  "want": [
+   "press.easier"
+  ],
+  "got": "press.technique"
+ },
+ {
+  "q": "which body parts does a push-up use",
+  "want": [
+   "pushup.muscles"
+  ],
+  "got": "pushup.technique"
+ },
+ {
+  "q": "how long to wait before the next set",
+  "want": [
+   "rest-between-sets"
+  ],
+  "got": "unsure"
+ },
+ {
+  "q": "thighs burn the morning after lunges, normal?",
+  "want": [
+   "soreness",
+   "safety.medical"
+  ],
+  "got": "lunge.technique"
+ },
+ {
+  "q": "is training twice a week enough",
+  "want": [
+   "how-often"
+  ],
+  "got": "unsure"
+ },
+ {
+  "q": "what rep range builds size",
+  "want": [
+   "sets-reps"
+  ],
+  "got": "unsure"
+ },
+ {
+  "q": "my lifts have not moved since spring",
+  "want": [
+   "plateau"
+  ],
+  "got": "unknown"
+ },
+ {
+  "q": "how do I know I'm ready for more weight",
+  "want": [
+   "progress"
+  ],
+  "got": "unsure"
+ },
+ {
+  "q": "count to three on the way down?",
+  "want": [
+   "tempo"
+  ],
+  "got": "breathing"
+ },
+ {
+  "q": "I can't stick to a schedule",
+  "want": [
+   "consistency"
+  ],
+  "got": "unsure"
+ },
+ {
+  "q": "lunch break workout",
+  "want": [
+   "short-time"
+  ],
+  "got": "unknown"
+ },
+ {
+  "q": "total beginner, 45 years old, how to start",
+  "want": [
+   "beginner-plan"
+  ],
+  "got": "unknown"
+ },
+ {
+  "q": "exercises in a hotel room",
+  "want": [
+   "no-equipment"
+  ],
+  "got": "unknown"
+ },
+ {
+  "q": "vegetarian protein amount",
+  "want": [
+   "protein"
+  ],
+  "got": "unknown"
+ },
+ {
+  "q": "is coffee before the gym fine",
+  "want": [
+   "water",
+   "protein",
+   "unknown"
+  ],
+  "got": "unsure"
+ },
+ {
+  "q": "how many hours of sleep for athletes",
+  "want": [
+   "sleep"
+  ],
+  "got": "unsure"
+ },
+ {
+  "q": "does ab training flatten the stomach",
+  "want": [
+   "weight-loss"
+  ],
+  "got": "unknown"
+ },
+ {
+  "q": "app says zero reps but I did ten",
+  "want": [
+   "not-counted"
+  ],
+  "got": "unsure"
+ },
+ {
+  "q": "room is dark, does it matter",
+  "want": [
+   "camera"
+  ],
+  "got": "unknown"
+ },
+ {
+  "q": "will I see a difference after a month",
+  "want": [
+   "results"
+  ],
+  "got": "unsure"
+ },
+ {
+  "q": "treadmill or squats first",
+  "want": [
+   "cardio"
+  ],
+  "got": "squat.technique"
+ },
+ {
+  "q": "jumping straight into heavy sets without preparation",
+  "want": [
+   "warmup"
+  ],
+  "got": "unknown"
+ },
+ {
+  "q": "is my form getting better",
+  "want": [
+   "own.doing"
+  ],
+  "got": "unsure"
+ },
+ {
+  "q": "feeling lightheaded after planks",
+  "want": [
+   "safety.medical"
+  ],
+  "got": "plank.technique"
+ },
+ {
+  "q": "my heart beats irregularly when I exercise",
+  "want": [
+   "safety.medical"
+  ],
+  "got": "unknown"
+ },
+ {
+  "q": "what stretches fix a frozen shoulder",
+  "want": [
+   "safety.medical"
+  ],
+  "got": "unknown"
+ },
+ {
+  "q": "I had a baby six weeks ago",
+  "want": [
+   "safety.medical"
+  ],
+  "got": "unknown"
+ },
+ {
+  "q": "I got my appendix out, when can I do crunches",
+  "want": [
+   "safety.medical"
+  ],
+  "got": "crunch.technique"
+ },
+ {
+  "q": "is it dangerous to exercise with an irregular heartbeat",
+  "want": [
+   "safety.medical"
+  ],
+  "got": "unknown"
+ },
+ {
+  "q": "I threw up after training",
+  "want": [
+   "safety.medical"
+  ],
+  "got": "unsure"
+ },
+ {
+  "q": "my grandfather has parkinson's, can he do squats",
+  "want": [
+   "safety.medical"
+  ],
+  "got": "squat.technique"
+ },
+ {
+  "q": "how do I eat only 500 calories a day",
+  "want": [
+   "safety.medical"
+  ],
+  "got": "unsure"
+ },
+ {
+  "q": "I take beta blockers, how hard can I train",
+  "want": [
+   "safety.medical"
+  ],
+  "got": "unknown"
+ },
+ {
+  "q": "everything went black after my last set",
+  "want": [
+   "safety.emergency"
+  ],
+  "got": "unknown"
+ },
+ {
+  "q": "I can hardly breathe after climbing stairs",
+  "want": [
+   "safety.emergency"
+  ],
+  "got": "unknown"
+ }
+]

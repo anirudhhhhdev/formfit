@@ -1,4 +1,4 @@
-import { CalendarDays, History, Info, LineChart, LogOut, ScanLine, Upload, UserRound } from "lucide-react";
+import { CalendarDays, History, Info, LineChart, LogOut, MessageCircleQuestion, ScanLine, Upload, UserRound } from "lucide-react";
 import { useEffect } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../lib/auth";
@@ -10,6 +10,7 @@ const NAV: { to: string; label: string; icon: typeof Info; wide?: boolean }[] = 
   { to: "/upload", label: "Upload", icon: Upload },
   { to: "/history", label: "History", icon: History },
   { to: "/progress", label: "Progress", icon: LineChart },
+  { to: "/ask", label: "Ask", icon: MessageCircleQuestion },
   { to: "/about", label: "About", icon: Info, wide: true },   // on phones the footer links to it
   { to: "/account", label: "Account", icon: UserRound },
 ];

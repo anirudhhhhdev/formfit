@@ -1,0 +1,6 @@
+{
+  "name": "assistant",
+  "task": "assistant",
+  "note": "Questions, expected topics and answer texts were all written by the same author. A set is only a fair test for the first version of the code that sees it.",
+  "question_sets": ["dev", "test1", "test2", "test3"]
+}

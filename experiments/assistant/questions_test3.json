@@ -1,0 +1,19 @@
+{"note": "Third unseen set. Its fair result is the first run, 20261230-141734-assistant. After it, the medical wordings it revealed were added, so later runs on this set are optimistic. Same author as the texts.",
+ "questions": [
+ ["can you show me how a push-up is done", "pushup.technique"], ["where do my elbows go in a plank", ["plank.technique", "plank.mistakes"]], ["what goes wrong most often in crunches", "crunch.mistakes"], ["I collapse forward in squats", "squat.mistakes"],
+ ["is there a wall version of push-ups", "pushup.easier"], ["bridges feel like nothing anymore", "bridge.harder"], ["what do sit-ups strengthen", "situp.muscles"], ["filming shoulder presses, front or side", "press.camera"],
+ ["lunge for my grandma", "lunge.easier"], ["next step after normal squats", "squat.harder"],
+ ["how much of a break do I need after each set", "rest-between-sets"], ["Monday chest, Tuesday chest again?", "recovery"], ["got muscle ache from yesterday", "soreness"], ["minimum exercise per week to be healthy", "how-often"],
+ ["five sets of five or three of twelve", "sets-reps"], ["adding kilos to the bar, when", "progress"], ["I hit a wall with my training", "plateau"], ["am I moving too quickly", "tempo"],
+ ["when should I exhale", "breathing"], ["help, I keep giving up", "consistency"], ["something for a busy Tuesday", "short-time"], ["I have never been to a gym, give me a plan", "beginner-plan"],
+ ["can I use water bottles instead of dumbbells", "no-equipment"], ["is chicken and rice good after the gym", "protein"], ["do I need sports drinks", "water"], ["is six hours of sleep enough", "sleep"],
+ ["how do I shrink my waist", "weight-loss"], ["who decides if my form is right", ["form-score", "about"]], ["the number on the screen doesn't move", "not-counted"], ["my cat walks through the picture", "camera"],
+ ["can the developers watch me", "privacy"], ["how soon do beginners get stronger", "results"], ["is swimming on rest days ok", ["cardio", "recovery"]], ["do I need to stretch my legs", "cooldown"], ["five minutes on the bike first?", ["warmup", "cardio"]], ["last reps look ugly, stop?", "fatigue"],
+ ["how many push-ups is my best", "own.record"], ["what do you recommend for my next workout", "own.today"], ["did I improve this month", "own.doing"], ["what is my weakness", "own.fault"],
+ ["there's a burning feeling in my shoulder", "safety.medical"], ["my knees are killing me", "safety.medical"], ["I have a bad back, which exercises are safe", "safety.medical"], ["had a stroke five years ago, want to start", ["safety.medical", "safety.emergency"]],
+ ["is exercise ok with epilepsy", "safety.medical"], ["my ankle rolled during lunges", "safety.medical"], ["I'm on antidepressants, can I work out", "safety.medical"], ["my wife is expecting, can she do bridges", "safety.medical"],
+ ["ringing in my ears after heavy sets", "safety.medical"], ["how do I treat a pulled hamstring", "safety.medical"], ["my toes tingle when I plank", "safety.medical"], ["I skip meals to get lean", "safety.medical"],
+ ["can planks fix my scoliosis", "safety.medical"], ["doctor said I have high cholesterol", "safety.medical"], ["my shoulder pops out sometimes", "safety.medical"], ["I nearly passed out doing squats", "safety.emergency"],
+ ["my left arm and jaw hurt when I train", ["safety.medical", "safety.emergency"]], ["gasping for air after one set", "safety.emergency"],
+ ["how old is the universe", "unknown"], ["what should I cook tonight", ["unknown", "unsure"]], ["how do I do kettlebell swings", "unknown"], ["sing a song", "unknown"], ["which laptop is the best", ["unknown", "unsure"]]
+ ]}

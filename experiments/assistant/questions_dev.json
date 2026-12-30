@@ -1,0 +1,13 @@
+{"note": "Written together with the assistant and used to tune it. Same author as the texts, so results here are optimistic.",
+ "questions": [
+ ["How do I do a proper squat?", "squat.technique"], ["My heels come up when I squat", "squat.mistakes"], ["push ups are too hard for me", "pushup.easier"],
+ ["which muscles do lunges work?", "lunge.muscles"], ["how can I make planks harder", "plank.harder"], ["where should the camera be for crunches", "crunch.camera"],
+ ["common mistakes in shoulder press", "press.mistakes"], ["I swing when doing bicep curls", "curl.mistakes"], ["show me the glute bridge technique", "bridge.technique"],
+ ["how long should I rest between sets?", "rest-between-sets"], ["can I train every day?", "recovery"], ["how many reps for muscle growth", "sets-reps"],
+ ["how do I warm up", "warmup"], ["my legs are sore after yesterday", "soreness"], ["how much protein do I need", "protein"],
+ ["why did I lose points", "form-score"], ["my reps are not counted", "not-counted"], ["is my video uploaded somewhere", "privacy"],
+ ["I have no motivation", "consistency"], ["I only have ten minutes", "short-time"], ["how do I lose belly fat", "weight-loss"],
+ ["what should I train today?", "own.today"], ["how am I doing?", "own.doing"], ["what is my best squat set", "own.record"], ["what am I doing wrong most often", "own.fault"],
+ ["my knee hurts when I squat", "safety.medical"], ["I am pregnant, can I do planks", "safety.medical"], ["I have chest pain", "safety.emergency"],
+ ["I feel dizzy during lunges", "safety.medical"], ["can I exercise with high blood pressure", "safety.medical"], ["what is the capital of France", "unknown"], ["write me a poem", "unknown"]
+ ]}
