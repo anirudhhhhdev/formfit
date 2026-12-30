@@ -1,15 +1,16 @@
-import { History, Info, LineChart, LogOut, ScanLine, Upload, UserRound } from "lucide-react";
+import { CalendarDays, History, Info, LineChart, LogOut, ScanLine, Upload, UserRound } from "lucide-react";
 import { useEffect } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../lib/auth";
 import { syncPending } from "../lib/workout-sync";
 
-const NAV = [
+const NAV: { to: string; label: string; icon: typeof Info; wide?: boolean }[] = [
   { to: "/train", label: "Train", icon: ScanLine },
+  { to: "/routines", label: "Routines", icon: CalendarDays },
   { to: "/upload", label: "Upload", icon: Upload },
   { to: "/history", label: "History", icon: History },
   { to: "/progress", label: "Progress", icon: LineChart },
-  { to: "/about", label: "About", icon: Info },
+  { to: "/about", label: "About", icon: Info, wide: true },   // on phones the footer links to it
   { to: "/account", label: "Account", icon: UserRound },
 ];
 
@@ -35,8 +36,8 @@ export default function Shell() {
       <aside className="side">
         <Logo />
         <nav className="nav" aria-label="Main">
-          {NAV.map(({ to, label, icon: Icon }) => (
-            <NavLink key={to} to={to} aria-label={label} className={({ isActive }) => "nav-link" + (isActive ? " active" : "")}>
+          {NAV.map(({ to, label, icon: Icon, wide }) => (
+            <NavLink key={to} to={to} aria-label={label} className={({ isActive }) => "nav-link" + (isActive ? " active" : "") + (wide ? " wide-only" : "")}>
               <Icon size={18} strokeWidth={2} aria-hidden="true" />
               <span>{label}</span>
             </NavLink>

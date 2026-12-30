@@ -43,12 +43,12 @@ export function Stage({ videoRef, canvasRef, mirrored, hud, placeholder, childre
             <span>Downloading the pose model: {(download.loaded / 1e6).toFixed(0)} of {(download.total / 1e6).toFixed(0)} MB. Only needed the first time.</span>
           </div>
         )}
-        {(paused || hud.restS != null) && (
+        {(paused || hud.restS != null || hud.restLeft != null) && (
           <div className="rest-badge" role="status" data-testid="rest-badge">
-            {paused ? "Paused" : <>Resting <b>{clock(hud.restS ?? 0)}</b> · set {hud.set} starts when you do</>}
+            {paused ? "Paused" : hud.restLeft != null ? <>Rest <b>{clock(Math.ceil(hud.restLeft))}</b> · then set {hud.set} of {hud.goal?.sets}</> : <>Resting <b>{clock(hud.restS ?? 0)}</b> · set {hud.set} starts when you do</>}
           </div>
         )}
-        {hud.verdict && !paused && hud.restS == null && (
+        {hud.verdict && !paused && hud.restS == null && hud.restLeft == null && (
           <div className={"verdict v-" + hud.verdict.kind} data-testid="verdict">{hud.verdict.text}</div>
         )}
         {hud.dark && <div className="dark-hint" role="status">Room is dark: add light in front of you</div>}
@@ -56,10 +56,11 @@ export function Stage({ videoRef, canvasRef, mirrored, hud, placeholder, childre
       </div>
       <aside className="hud" aria-label="Session stats">
         <div className="hud-reps">
-          <span className="hud-label">{exercise && <>{EXERCISES[exercise].label} · </>}{hold ? "seconds" : "reps"} · set {hud.set}</span>
+          <span className="hud-label">{exercise && <>{EXERCISES[exercise].label} · </>}{hold ? "seconds" : "reps"} · set {hud.set}{hud.goal && hud.set <= hud.goal.sets && ` of ${hud.goal.sets}`}</span>
           {hold
             ? <span className="hud-big" data-testid="hold-seconds">{Math.floor(hud.holdS || last?.holdS || 0)}</span>
             : <span className="hud-big" data-testid="rep-count">{hud.setReps}</span>}
+          {hud.goal && <span className="hud-goal" data-testid="goal">goal {hud.goal.target}{hold ? " s" : ""}</span>}
         </div>
         <dl className="hud-grid">
           <div><dt>{hold ? "Holds" : "Total"}</dt><dd data-testid="total-reps">{hud.totalReps}</dd></div>

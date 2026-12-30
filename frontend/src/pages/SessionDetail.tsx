@@ -110,6 +110,12 @@ export default function SessionDetail() {
         onConfirm={remove} onCancel={() => setConfirm(false)}
       />
 
+      {s.plan && (
+        <p className="notice" data-testid="plan-result">
+          Routine target: {s.plan.sets} × {s.plan.target}{hold ? " s" : " reps"}. Done:{" "}
+          {(s.sets ?? []).map((x) => (hold ? `${Math.round(reps.filter((r) => r.set === x.set).reduce((a, r) => a + (r.hold_s ?? 0), 0))} s` : x.reps)).join(", ") || "nothing"}.
+        </p>
+      )}
       <section className="kpis" aria-label="Summary">
         {hold ? (
           <>

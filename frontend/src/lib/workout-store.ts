@@ -8,6 +8,7 @@
 
 import type { PoseSession, RepResult } from "../pose/engine";
 import type { ExerciseId } from "../pose/rules";
+import type { SessionPlan } from "./plan";
 
 export type ApiRep = ReturnType<PoseSession["toApiReps"]>[number];
 
@@ -25,6 +26,7 @@ export type StoredWorkout = {
   acked: number;            // reps[0..acked) are confirmed stored on the server
   finishedAt: number | null;
   durationS: number | null;
+  plan?: SessionPlan;       // set when the workout is part of a routine
 };
 
 const DB = "formfit";
@@ -99,11 +101,11 @@ async function withStore<T>(fn: (b: Backend) => Promise<T>): Promise<T> {
 }
 
 export const workouts = {
-  create(userId: string, exercise: ExerciseId, source: "live" | "upload" = "live"): StoredWorkout {
+  create(userId: string, exercise: ExerciseId, source: "live" | "upload" = "live", plan?: SessionPlan): StoredWorkout {
     const now = Date.now();
     return {
       localId: newLocalId(), userId, exercise, source, startedAt: now, updatedAt: now, serverId: null, set: 1,
-      reps: [], results: [], acked: 0, finishedAt: null, durationS: null,
+      reps: [], results: [], acked: 0, finishedAt: null, durationS: null, plan,
     };
   },
   save(w: StoredWorkout): Promise<void> {

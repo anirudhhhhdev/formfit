@@ -18,6 +18,8 @@ export type HudState = {
   lowConfidence: boolean;      // form feedback currently suppressed
   seen?: { label: string; p: number } | null;  // temporal exercise classifier, last 2 s
   vetoed?: number;             // reps not counted because they looked like another movement
+  goal?: { sets: number; target: number } | null;   // from the routine
+  restLeft?: number | null;    // planned rest, counting down
   verdict?: Verdict | null;
   holdS?: number;              // seconds of the running hold (plank)
   restS?: number | null;       // seconds of rest since the last set, null while working

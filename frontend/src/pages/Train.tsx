@@ -1,4 +1,4 @@
-import { Camera, Flag, Mic, MicOff, Pause, Play, Plus, Square, Volume2, VolumeX } from "lucide-react";
+import { Camera, CameraOff, Flag, Mic, MicOff, Pause, Play, Plus, Square, Volume2, VolumeX } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import ExercisePicker from "../components/ExercisePicker";
@@ -10,9 +10,12 @@ import { useSpeech } from "../hooks/useSpeech";
 import { useVoiceCommands, type VoiceCommand } from "../hooks/useVoiceCommands";
 import { useAuth } from "../lib/auth";
 import { clock } from "../lib/format";
-import { FpsGovernor, shrink } from "../lib/fps";
+import { FpsGovernor } from "../lib/fps";
 import { DARK_LUMA, meanLuminance } from "../lib/lighting";
-import { detect, drawSkeleton, getLandmarker, isSelfie, type Delegate } from "../lib/pose-runtime";
+import { getLiveDetector } from "../lib/live-detector";
+import { drawSkeleton, isSelfie, type Delegate } from "../lib/pose-runtime";
+import type { Point } from "../pose/angles";
+import { SetGuide, advance, itemText, loadRun, saveRun, sessionPlan, type PlanRun } from "../lib/plan";
 import { loadPrefs, loadRange, savePrefs, saveRange } from "../lib/prefs";
 import { discardWorkout, onSync, syncWorkout } from "../lib/workout-sync";
 import { workouts, type StoredWorkout } from "../lib/workout-store";
@@ -28,7 +31,7 @@ declare global {
   interface Window {
     __formfitTrace?: boolean;
     __formfit?: {
-      frames: number; poseFrames: number; reps: number; delegate?: string; fps?: number | null; level?: number;
+      frames: number; poseFrames: number; reps: number; delegate?: string; fps?: number | null; level?: number; where?: string; latencyMs?: number;
       repDetail?: { t: number; score: number | null; confidence: number; min: number; max: number }[];
       trace?: { t: number; lm: number[][] | null }[];
     };
@@ -55,9 +58,11 @@ export default function Train() {
   const pausedAt = useRef<number | null>(null);   // performance.now() when the user paused
   const setupAt = useRef(0);
   const verdictRef = useRef<HudState["verdict"]>(null);
-  const exerciseRef = useRef<ExerciseId>("squat");
+  const guideRef = useRef<SetGuide | null>(null);
 
-  const [exercise, setExercise] = useState<ExerciseId>("squat");
+  const [run, setRun] = useState<PlanRun | null>(() => loadRun(userId));   // the routine being followed
+  const [exercise, setExercise] = useState<ExerciseId>(() => run?.items[run.index].exercise ?? "squat");
+  const exerciseRef = useRef<ExerciseId>(exercise);
   const [phase, setPhase] = useState<Phase>("off");
   const [hud, setHud] = useState<HudState>(EMPTY_HUD);
   const [error, setError] = useState<string | null>(null);
@@ -107,82 +112,107 @@ export default function Train() {
   }, []);
 
   const loop = useCallback(async () => {
-    const { landmarker } = await getLandmarker();
-    const tick = () => {
+    const detector = await getLiveDetector();
+    let busy = false;   // one picture at a time: pictures that arrive while the model is working are skipped
+    /** Everything that happens with one analysed picture. `now` is when the picture was taken. */
+    const onPose = (lms: Point[] | null, now: number) => {
       const video = videoRef.current, canvas = canvasRef.current;
-      if (!video || !canvas || !streamRef.current) return;
-      if (video.readyState >= 2 && video.currentTime !== lastVideoTime.current) {
-        lastVideoTime.current = video.currentTime;
-        if (canvas.width !== video.videoWidth) { canvas.width = video.videoWidth; canvas.height = video.videoHeight; }
-        const now = performance.now();
-        let lms = null;
-        const speed = fpsRef.current;
-        try { lms = detect(landmarker, shrink(video, speed.width), now); } catch (e) { console.error(e); }
-        const stats = (window.__formfit ??= { frames: 0, poseFrames: 0, reps: 0 });
-        stats.frames += 1;
-        if (lms) stats.poseFrames += 1;
-        speed.frame(now / 1000);
-        stats.fps = speed.fps;
-        stats.level = speed.level;
+      if (!video || !canvas || !streamRef.current) return;   // the camera was stopped meanwhile
+      const speed = fpsRef.current;
+      const stats = (window.__formfit ??= { frames: 0, poseFrames: 0, reps: 0 });
+      stats.frames += 1;
+      if (lms) stats.poseFrames += 1;
+      speed.frame(now / 1000);
+      stats.fps = speed.fps;
+      stats.level = speed.level;
+      stats.where = detector.where;
+      stats.latencyMs = performance.now() - now;
 
-        if (now - lumaAt.current > 1000) {  // brightness check once a second
-          lumaAt.current = now;
-          const l = meanLuminance(video);
-          if (l !== null) dark.current = l < DARK_LUMA;
-          setTooSlow(speed.tooSlow ? Math.round(speed.fps!) : null);
-        }
-        const eng = engineRef.current;
-        const aspect = video.videoWidth / Math.max(1, video.videoHeight);
-        if (!eng && now - setupAt.current > 300) {  // before the set: is the camera set up well?
-          setupAt.current = now;
-          setSetup(checkSetup(exerciseRef.current, lms, aspect));
-        }
-        const out = eng && pausedAt.current === null ? eng.process(lms, now / 1000, aspect) : null;
-        drawSkeleton(canvas.getContext("2d")!, lms, new Set(out?.badJoints ?? []));
-        let cue = out?.cue ?? null;
-        verdictRef.current = out ? nextVerdict(verdictRef.current, out) : null;
-        if (eng && out) {
-          const doneSet = eng.set, doneReps = eng.setReps;
-          const change = setsRef.current.update(now / 1000, {
-            rep: !!out.rep, visible: out.visible, primary: out.primary, setReps: eng.setReps,
-            inRep: out.state === "down" || out.state === "bottom",
-          });
-          if (change === "set_done" && autoSets.current) {
-            eng.nextSet();
-            persist();
-            cue = `Set ${doneSet} done, ${eng.reps.at(-1)?.holdS ? `${Math.round(eng.reps.at(-1)!.holdS!)} seconds` : `${doneReps} ${doneReps === 1 ? "rep" : "reps"}`}. Rest.`;
-          } else if (autoSets.current && setsRef.current.restingSince !== null && !out.rep) {
-            cue = null;   // no "step back" or form cues while resting
-          }
-        }
-        if (cue) { sayRef.current(cue); cueAt.current = now; }
-        if (eng) stats.reps = eng.reps.length;
-        if (out?.rep) persist();
-
-        // re-render the HUD at most ~8x per second, or immediately on a new rep / cue
-        if (out?.rep || cue || now - hudTick.current > 120) {
-          hudTick.current = now;
-          setHud((h) => ({
-            ...h,
-            setReps: eng?.setReps ?? 0,
-            set: eng?.set ?? h.set,
-            totalReps: eng?.reps.length ?? 0,
-            last: out?.rep ?? h.last,
-            elapsed: eng ? (pausedAt.current === null ? eng.elapsed(now / 1000) : h.elapsed) : 0,
-            cue: cue ?? (now - cueAt.current < 2500 ? h.cue : null),
-            tracking: lms && (out ? out.visible : true) ? "tracking" : "lost",
-            message: out?.message ?? (lms ? null : "Looking for you"),
-            confidence: out ? out.confidence : lms ? h.confidence : 0,
-            lowConfidence: out ? out.lowConfidence : false,
-            seen: out?.recognized ?? h.seen,
-            restS: autoSets.current && setsRef.current.restingSince !== null ? now / 1000 - setsRef.current.restingSince : null,
-            dark: dark.current,
-            holdS: out?.holdS ?? 0,
-            verdict: verdictRef.current,
-            vetoed: eng?.vetoedReps ?? 0,
-          }));
+      if (now - lumaAt.current > 1000) {  // brightness check once a second
+        lumaAt.current = now;
+        const l = meanLuminance(video);
+        if (l !== null) dark.current = l < DARK_LUMA;
+        setTooSlow(speed.tooSlow ? Math.round(speed.fps!) : null);
+      }
+      const eng = engineRef.current;
+      const aspect = video.videoWidth / Math.max(1, video.videoHeight);
+      if (!eng && now - setupAt.current > 300) {  // before the set: is the camera set up well?
+        setupAt.current = now;
+        setSetup(checkSetup(exerciseRef.current, lms, aspect));
+      }
+      const out = eng && pausedAt.current === null ? eng.process(lms, now / 1000, aspect) : null;
+      drawSkeleton(canvas.getContext("2d")!, lms, new Set(out?.badJoints ?? []));
+      let cue = out?.cue ?? null;
+      verdictRef.current = out ? nextVerdict(verdictRef.current, out) : null;
+      if (eng && out) {
+        const doneSet = eng.set, doneReps = eng.setReps;
+        const change = setsRef.current.update(now / 1000, {
+          rep: !!out.rep, visible: out.visible, primary: out.primary, setReps: eng.setReps,
+          inRep: out.state === "down" || out.state === "bottom",
+        });
+        if (change === "set_done" && autoSets.current) {
+          eng.nextSet();
+          persist();
+          cue = `Set ${doneSet} done, ${eng.reps.at(-1)?.holdS ? `${Math.round(eng.reps.at(-1)!.holdS!)} seconds` : `${doneReps} ${doneReps === 1 ? "rep" : "reps"}`}. Rest.`;
+        } else if (autoSets.current && setsRef.current.restingSince !== null && !out.rep) {
+          cue = null;   // no "step back" or form cues while resting
         }
       }
+      const guide = guideRef.current;
+      if (eng && out && guide) {
+        const inSet = eng.reps.filter((r) => r.set === eng.set);
+        const said = guide.update(now / 1000, {
+          set: eng.set, amount: EXERCISES[eng.exercise].kind === "hold" ? inSet.reduce((a, r) => a + (r.holdS ?? 0), out.holdS) : inSet.length,
+        });
+        cue = said ?? cue;
+      }
+      if (cue) { sayRef.current(cue); cueAt.current = now; }
+      if (eng) stats.reps = eng.reps.length;
+      if (out?.rep) persist();
+
+      // re-render the HUD at most ~8x per second, or immediately on a new rep / cue
+      if (out?.rep || cue || now - hudTick.current > 120) {
+        hudTick.current = now;
+        setHud((h) => ({
+          ...h,
+          setReps: eng?.setReps ?? 0,
+          set: eng?.set ?? h.set,
+          totalReps: eng?.reps.length ?? 0,
+          last: out?.rep ?? h.last,
+          elapsed: eng ? (pausedAt.current === null ? eng.elapsed(now / 1000) : h.elapsed) : 0,
+          cue: cue ?? (now - cueAt.current < 2500 ? h.cue : null),
+          tracking: lms && (out ? out.visible : true) ? "tracking" : "lost",
+          message: out?.message ?? (lms ? null : "Looking for you"),
+          confidence: out ? out.confidence : lms ? h.confidence : 0,
+          lowConfidence: out ? out.lowConfidence : false,
+          seen: out?.recognized ?? h.seen,
+          goal: guide ? guide.item : null,
+          restLeft: guide?.restLeft(now / 1000) ?? null,
+          restS: autoSets.current && setsRef.current.restingSince !== null ? now / 1000 - setsRef.current.restingSince : null,
+          dark: dark.current,
+          holdS: out?.holdS ?? 0,
+          verdict: verdictRef.current,
+          vetoed: eng?.vetoedReps ?? 0,
+        }));
+      }
+    };
+    /** Hands the newest picture to the model, unless it is still busy or has seen this one. */
+    const analyse = () => {
+      const video = videoRef.current, canvas = canvasRef.current;
+      if (!video || !canvas || !streamRef.current || busy) return;
+      if (video.readyState < 2 || video.currentTime === lastVideoTime.current) return;
+      lastVideoTime.current = video.currentTime;
+      if (canvas.width !== video.videoWidth) { canvas.width = video.videoWidth; canvas.height = video.videoHeight; }
+      const now = performance.now();
+      busy = true;
+      detector.detect(video, fpsRef.current.width, now)
+        .catch((e) => { console.error(e); return null; })
+        .then((lms) => onPose(lms, now))
+        .finally(() => { busy = false; if (detector.where === "worker") analyse(); });   // don't wait for the next redraw
+    };
+    const tick = () => {
+      if (!videoRef.current || !streamRef.current) return;
+      analyse();
       rafRef.current = requestAnimationFrame(tick);
     };
     rafRef.current = requestAnimationFrame(tick);
@@ -195,7 +225,7 @@ export default function Train() {
     try {
       const [stream, loaded] = await Promise.all([
         navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" }, audio: false }),
-        getLandmarker(),
+        getLiveDetector(),
       ]);
       streamRef.current = stream;
       setMirrored(isSelfie(stream.getVideoTracks()[0]));
@@ -234,11 +264,14 @@ export default function Train() {
       guard: true, recognizer: tcn ? new ExerciseRecognizer(tcn) : null, gateTau: DEFAULT_GATE_TAU,
       countShallow: prefs.countShallow, range: loadRange(userId, ex),
     });
-    const w = resume ?? workouts.create(userId, ex);
+    const plan = !resume && run?.items[run.index].exercise === ex ? sessionPlan(run) : undefined;
+    const w = resume ?? workouts.create(userId, ex, "live", plan);
     if (resume) eng.restore(resume.results, resume.set, resume.durationS ?? 0);
     else await workouts.save(w);
     workoutRef.current = w;
     engineRef.current = eng;
+    guideRef.current = run && w.plan?.run_id === run.runId && w.plan.item === run.index
+      ? new SetGuide(run.items[run.index], eng.set) : null;
     setsRef.current.reset();
     pausedAt.current = null;
     setPaused(false);
@@ -292,6 +325,23 @@ export default function Train() {
   async function finishWorkout(localId: string) {
     setPhase("saving");
     await workouts.patch(localId, { finishedAt: Date.now() });
+    const step = guideRef.current ? run : null;
+    guideRef.current = null;
+    if (step) {
+      const next = advance(step);
+      changeRun(next);
+      if (next) {   // on to the next exercise: the camera stays on and the upload runs in the background
+        void syncWorkout(localId);
+        engineRef.current = null;
+        workoutRef.current = null;
+        pausedAt.current = null;
+        setPaused(false);
+        setHud({ ...EMPTY_HUD, tracking: "lost" });
+        setPhase("ready");
+        sayRef.current(`Next: ${EXERCISES[next.items[next.index].exercise].label}`);
+        return;
+      }
+    }
     const r = await syncWorkout(localId);
     // a pass that was already running may have started before the workout was marked finished
     const last = r.finished || r.state !== "synced" ? r : await syncWorkout(localId);
@@ -305,6 +355,12 @@ export default function Train() {
     setHud(EMPTY_HUD);
     setSavedLater({ localId, serverId: null });
     setPhase("queued");
+  }
+
+  function changeRun(next: PlanRun | null) {
+    saveRun(userId, next);
+    setRun(next);
+    if (next) setExercise(next.items[next.index].exercise);
   }
 
   async function finish() {
@@ -395,6 +451,11 @@ export default function Train() {
               <Flag size={16} /> Start session
             </button>
           )}
+          {phase === "ready" && (
+            <button className="btn" onClick={() => { stopCamera(); setPhase("off"); setHud(EMPTY_HUD); setSetup(null); }} data-testid="stop-camera">
+              <CameraOff size={16} /> Stop camera
+            </button>
+          )}
           {(phase === "active" || phase === "saving") && (
             <>
               <button className="btn" onClick={() => setPause(!paused)} disabled={phase === "saving"} aria-keyshortcuts="P" data-testid="pause">
@@ -404,7 +465,7 @@ export default function Train() {
                 <Plus size={16} /> Next set
               </button>
               <button className="btn primary" onClick={finish} disabled={phase === "saving"} aria-keyshortcuts="Escape" data-testid="finish">
-                <Square size={14} /> {phase === "saving" ? "Saving…" : "End session"}
+                <Square size={14} /> {phase === "saving" ? "Saving…" : hud.goal && run && run.index + 1 < run.items.length ? "Next exercise" : "End session"}
               </button>
             </>
           )}
@@ -429,6 +490,24 @@ export default function Train() {
             <button className="btn" onClick={() => void finishWorkout(unfinished.localId)} data-testid="resume-finish">Save and finish</button>
             <button className="btn danger" onClick={() => { void discardWorkout(unfinished.localId); setUnfinished(null); }}>Discard</button>
           </div>
+        </section>
+      )}
+      {run && phase !== "queued" && (
+        <section className="plan-strip" aria-label={`Routine: ${run.name}`} data-testid="plan-strip">
+          <ol>
+            {run.items.map((i, k) => (
+              <li key={k} className={k < run.index ? "done" : k === run.index ? "now" : ""} aria-current={k === run.index ? "step" : undefined}>
+                {EXERCISES[i.exercise].label} <b className="num">{itemText(i)}</b>
+              </li>
+            ))}
+          </ol>
+          {!active && phase !== "saving" && (
+            <span className="row-actions">
+              {exercise !== run.items[run.index].exercise && <button className="btn" onClick={() => changeRun(run)}>Back to the plan</button>}
+              <button className="btn" onClick={() => changeRun(advance(run))} data-testid="skip-exercise">Skip exercise</button>
+              <button className="btn ghost" onClick={() => changeRun(null)}>Stop routine</button>
+            </span>
+          )}
         </section>
       )}
       {savedLater && (

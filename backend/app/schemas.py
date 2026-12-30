@@ -10,11 +10,55 @@ Exercise = Literal["squat", "pushup", "curl", "press", "lunge", "bridge", "crunc
 HOLDS = frozenset(HOLD_FAULTS)   # exercises that are timed instead of counted
 
 
+class RoutineItem(BaseModel):
+    exercise: Exercise
+    sets: int = Field(ge=1, le=10)
+    target: int = Field(ge=1, le=300, description="reps per set; seconds per set for held exercises")
+    rest_s: int = Field(default=60, ge=0, le=600)
+
+    @model_validator(mode="after")
+    def _sane_target(self):
+        if self.exercise not in HOLDS and self.target > 100:
+            raise ValueError("at most 100 reps per set")
+        return self
+
+
+class RoutineIn(BaseModel):
+    name: str = Field(min_length=1, max_length=60)
+    days: list[int] = Field(default_factory=list, max_length=7, description="planned weekdays, 0 = Monday")
+    items: list[RoutineItem] = Field(min_length=1, max_length=12)
+
+    @field_validator("name")
+    @classmethod
+    def _name(cls, v: str) -> str:
+        v = " ".join(v.split())
+        if not v:
+            raise ValueError("give the routine a name")
+        return v
+
+    @field_validator("days")
+    @classmethod
+    def _days(cls, v: list[int]) -> list[int]:
+        if any(d < 0 or d > 6 for d in v):
+            raise ValueError("weekdays go from 0 (Monday) to 6 (Sunday)")
+        return sorted(set(v))
+
+
+class SessionPlan(BaseModel):
+    """What a workout was meant to be, when it was started from a routine."""
+    routine_id: str = Field(pattern=r"^[0-9a-f]{24}$")
+    run_id: str = Field(pattern=r"^[A-Za-z0-9_-]{8,64}$", description="one time through the routine")
+    item: int = Field(ge=0, lt=12)
+    sets: int = Field(ge=1, le=10)
+    target: int = Field(ge=1, le=300)
+
+
 class SessionCreate(BaseModel):
     exercise: Exercise
     source: Literal["live", "upload"] = "live"
     # random id made by the browser: creating the same session twice (a retry) returns the first one
     client_id: str | None = Field(default=None, min_length=8, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
+    plan: SessionPlan | None = None
 
 
 class RepIn(BaseModel):

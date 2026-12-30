@@ -12,7 +12,7 @@ from starlette.concurrency import run_in_threadpool
 from . import auth
 from .config import get_settings
 from .db import close_client, db_problem, ensure_indexes, get_db
-from .routers import sessions, stats
+from .routers import routines, sessions, stats
 from .services.form_model import get_model
 
 settings = get_settings()
@@ -125,6 +125,7 @@ async def database_error(request: Request, exc: PyMongoError):
 
 app.include_router(auth.router)
 app.include_router(sessions.router)
+app.include_router(routines.router)
 app.include_router(stats.router)
 
 
