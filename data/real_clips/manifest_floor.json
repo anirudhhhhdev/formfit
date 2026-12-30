@@ -1,0 +1,311 @@
+{
+  "version": 1,
+  "description": "Real videos of the floor exercises (glute bridge, crunch, sit-up, plank). Same format as manifest.json. dev = looked at while the thresholds were chosen; test = run once after the thresholds were fixed.",
+  "clips": [
+    {
+      "id": "bridge_pointed",
+      "exercise": "bridge",
+      "url": "https://huggingface.co/datasets/anonymousatom/pushupbench/resolve/main/0a9a588e_1239_pointed%20glute%20bridge_%5B11%5D.mp4",
+      "local_path": null,
+      "page": "https://huggingface.co/datasets/anonymousatom/pushupbench",
+      "source_file": "0a9a588e_1239_pointed glute bridge_[11].mp4",
+      "license": "CC BY 4.0 (dataset card)",
+      "author": "PushUpBench (huggingface.co/datasets/anonymousatom/pushupbench), licence CC BY 4.0 as declared on the dataset card; the clips appear to come from third-party fitness channels, so they are downloaded on demand and never redistributed here.",
+      "sha256": "d2ae2dbd43292bb3c14c8bcdee213c106b22a9632887b0605e74be8e8e5d094b",
+      "segment": null,
+      "view": "side",
+      "source_type": "filmed",
+      "conditions": [
+        "on the toes"
+      ],
+      "gt_reps": 11,
+      "gt_method": "Dataset label (PushUpBench `count`), not re-counted by hand. The clip starts with the hips already up, so only 10 full repetitions can be seen.",
+      "split": "dev"
+    },
+    {
+      "id": "bridge_v",
+      "exercise": "bridge",
+      "url": "https://huggingface.co/datasets/anonymousatom/pushupbench/resolve/main/0e88251c_0739_V%20bridge%20lift%20%28feet%20connected%29_%5B8%5D.mp4",
+      "local_path": null,
+      "page": "https://huggingface.co/datasets/anonymousatom/pushupbench",
+      "source_file": "0e88251c_0739_V bridge lift (feet connected)_[8].mp4",
+      "license": "CC BY 4.0 (dataset card)",
+      "author": "PushUpBench (huggingface.co/datasets/anonymousatom/pushupbench), licence CC BY 4.0 as declared on the dataset card; the clips appear to come from third-party fitness channels, so they are downloaded on demand and never redistributed here.",
+      "sha256": "60c3271d882a43b4b9e5ee74b2e94a901a3e4c5ecee204be86be128c5f446ead",
+      "segment": null,
+      "view": "side",
+      "source_type": "filmed",
+      "conditions": [
+        "feet together"
+      ],
+      "gt_reps": 8,
+      "gt_method": "Dataset label (PushUpBench `count`), not re-counted by hand.  The clip is cut out of a longer workout, so it can start or end in the middle of a repetition.",
+      "split": "dev"
+    },
+    {
+      "id": "crunch_reach",
+      "exercise": "crunch",
+      "url": "https://huggingface.co/datasets/anonymousatom/pushupbench/resolve/main/199aec58_0603_crunch_%5B12%5D.mp4",
+      "local_path": null,
+      "page": "https://huggingface.co/datasets/anonymousatom/pushupbench",
+      "source_file": "199aec58_0603_crunch_[12].mp4",
+      "license": "CC BY 4.0 (dataset card)",
+      "author": "PushUpBench (huggingface.co/datasets/anonymousatom/pushupbench), licence CC BY 4.0 as declared on the dataset card; the clips appear to come from third-party fitness channels, so they are downloaded on demand and never redistributed here.",
+      "sha256": "d36685ae177183650c4c2a79550f4003a28de5ddd21dd839ae458e79c93430f0",
+      "segment": null,
+      "view": "side",
+      "source_type": "filmed",
+      "conditions": [
+        "starts sitting up",
+        "camera angle changes once",
+        "arms reach overhead"
+      ],
+      "gt_reps": 12,
+      "gt_method": "Dataset label (PushUpBench `count`), not re-counted by hand.  The clip is cut out of a longer workout, so it can start or end in the middle of a repetition.",
+      "split": "dev"
+    },
+    {
+      "id": "crunch_simple",
+      "exercise": "crunch",
+      "url": "https://huggingface.co/datasets/anonymousatom/pushupbench/resolve/main/ce0fbe3f_0020_simple%20crunch_%5B12%5D.mp4",
+      "local_path": null,
+      "page": "https://huggingface.co/datasets/anonymousatom/pushupbench",
+      "source_file": "ce0fbe3f_0020_simple crunch_[12].mp4",
+      "license": "CC BY 4.0 (dataset card)",
+      "author": "PushUpBench (huggingface.co/datasets/anonymousatom/pushupbench), licence CC BY 4.0 as declared on the dataset card; the clips appear to come from third-party fitness channels, so they are downloaded on demand and never redistributed here.",
+      "sha256": "fc5441f0840c3677644e084566e18e26517a86c8c0717d96ccd3b478904c1dbf",
+      "segment": null,
+      "view": "side",
+      "source_type": "filmed",
+      "conditions": [],
+      "gt_reps": 12,
+      "gt_method": "Dataset label (PushUpBench `count`), not re-counted by hand.  The clip is cut out of a longer workout, so it can start or end in the middle of a repetition.",
+      "split": "dev"
+    },
+    {
+      "id": "situp_ball",
+      "exercise": "situp",
+      "url": "https://huggingface.co/datasets/anonymousatom/pushupbench/resolve/main/acc1df64_0050_sit%20up%20%2B%20weight_%5B8%5D.mp4",
+      "local_path": null,
+      "page": "https://huggingface.co/datasets/anonymousatom/pushupbench",
+      "source_file": "acc1df64_0050_sit up + weight_[8].mp4",
+      "license": "CC BY 4.0 (dataset card)",
+      "author": "PushUpBench (huggingface.co/datasets/anonymousatom/pushupbench), licence CC BY 4.0 as declared on the dataset card; the clips appear to come from third-party fitness channels, so they are downloaded on demand and never redistributed here.",
+      "sha256": "8e6808dbdd6a92881e09375c0a25ce891a40618a5a4a6b2f40866fd8ff294e6f",
+      "segment": null,
+      "view": "side",
+      "source_type": "filmed",
+      "conditions": [
+        "holds a ball",
+        "ends sitting up: the last repetition is only half visible"
+      ],
+      "gt_reps": 8,
+      "gt_method": "Dataset label (PushUpBench `count`), not re-counted by hand.  The clip is cut out of a longer workout, so it can start or end in the middle of a repetition.",
+      "split": "dev"
+    },
+    {
+      "id": "plank_high",
+      "exercise": "plank",
+      "url": "https://huggingface.co/datasets/anonymousatom/pushupbench/resolve/main/5e3a8d78_0915_HIGH%20PLANK_%5B1%5D.mp4",
+      "local_path": null,
+      "page": "https://huggingface.co/datasets/anonymousatom/pushupbench",
+      "source_file": "5e3a8d78_0915_HIGH PLANK_[1].mp4",
+      "license": "CC BY 4.0 (dataset card)",
+      "author": "PushUpBench (huggingface.co/datasets/anonymousatom/pushupbench), licence CC BY 4.0 as declared on the dataset card; the clips appear to come from third-party fitness channels, so they are downloaded on demand and never redistributed here.",
+      "sha256": "3ad71f7ff418b8f7211db06953b0e68a302657c714f345c89b6a0e2bb4ee5e12",
+      "segment": null,
+      "view": "side",
+      "source_type": "filmed",
+      "conditions": [
+        "starts in a mountain climber"
+      ],
+      "gt_reps": 1,
+      "gt_method": "One hold. In position from 0.6 s (both feet back) to the end at 32.0 s, read from a contact sheet.",
+      "split": "dev",
+      "gt_hold_s": 31.4
+    },
+    {
+      "id": "bridge_lift",
+      "exercise": "bridge",
+      "url": "https://huggingface.co/datasets/anonymousatom/pushupbench/resolve/main/fcd2886c_0015_bridge%20lift_%5B11%5D.mp4",
+      "local_path": null,
+      "page": "https://huggingface.co/datasets/anonymousatom/pushupbench",
+      "source_file": "fcd2886c_0015_bridge lift_[11].mp4",
+      "license": "CC BY 4.0 (dataset card)",
+      "author": "PushUpBench (huggingface.co/datasets/anonymousatom/pushupbench), licence CC BY 4.0 as declared on the dataset card; the clips appear to come from third-party fitness channels, so they are downloaded on demand and never redistributed here.",
+      "sha256": "7c1cc27ffaf8cfa78a019b1f09a83dbce12510ffc1061e30225c38dcecb68b8f",
+      "segment": null,
+      "view": "side",
+      "source_type": "filmed",
+      "conditions": [
+        "outdoors"
+      ],
+      "gt_reps": 11,
+      "gt_method": "Dataset label (PushUpBench `count`), not re-counted by hand.  The clip is cut out of a longer workout, so it can start or end in the middle of a repetition.",
+      "split": "test"
+    },
+    {
+      "id": "bridge_wall",
+      "exercise": "bridge",
+      "url": "https://huggingface.co/datasets/anonymousatom/pushupbench/resolve/main/1e6a72cd_0044_wall%20bridge_%5B10%5D.mp4",
+      "local_path": null,
+      "page": "https://huggingface.co/datasets/anonymousatom/pushupbench",
+      "source_file": "1e6a72cd_0044_wall bridge_[10].mp4",
+      "license": "CC BY 4.0 (dataset card)",
+      "author": "PushUpBench (huggingface.co/datasets/anonymousatom/pushupbench), licence CC BY 4.0 as declared on the dataset card; the clips appear to come from third-party fitness channels, so they are downloaded on demand and never redistributed here.",
+      "sha256": "fdf4a0bd5a350f39dfffa135c80fafbc29a791eb62dae9a429d4dc56d32aa49b",
+      "segment": null,
+      "view": "side",
+      "source_type": "filmed",
+      "conditions": [
+        "feet on a wall"
+      ],
+      "gt_reps": 10,
+      "gt_method": "Dataset label (PushUpBench `count`), not re-counted by hand.  The clip is cut out of a longer workout, so it can start or end in the middle of a repetition.",
+      "split": "test"
+    },
+    {
+      "id": "bridge_50",
+      "exercise": "bridge",
+      "url": "https://huggingface.co/datasets/anonymousatom/pushupbench/resolve/main/9d5ebd38_0016_bridge_%5B50%5D.mp4",
+      "local_path": null,
+      "page": "https://huggingface.co/datasets/anonymousatom/pushupbench",
+      "source_file": "9d5ebd38_0016_bridge_[50].mp4",
+      "license": "CC BY 4.0 (dataset card)",
+      "author": "PushUpBench (huggingface.co/datasets/anonymousatom/pushupbench), licence CC BY 4.0 as declared on the dataset card; the clips appear to come from third-party fitness channels, so they are downloaded on demand and never redistributed here.",
+      "sha256": "c93aed6db7ce1a819b1d5dc149961f998ff9f434be83d4b5760e66b16eac360f",
+      "segment": null,
+      "view": "oblique",
+      "source_type": "rendered",
+      "conditions": [
+        "short fast lifts"
+      ],
+      "gt_reps": 50,
+      "gt_method": "Dataset label (PushUpBench `count`), not re-counted by hand. ",
+      "split": "test"
+    },
+    {
+      "id": "crunch_wall",
+      "exercise": "crunch",
+      "url": "https://huggingface.co/datasets/anonymousatom/pushupbench/resolve/main/1e6a72cd_0545_crunch_%5B16%5D.mp4",
+      "local_path": null,
+      "page": "https://huggingface.co/datasets/anonymousatom/pushupbench",
+      "source_file": "1e6a72cd_0545_crunch_[16].mp4",
+      "license": "CC BY 4.0 (dataset card)",
+      "author": "PushUpBench (huggingface.co/datasets/anonymousatom/pushupbench), licence CC BY 4.0 as declared on the dataset card; the clips appear to come from third-party fitness channels, so they are downloaded on demand and never redistributed here.",
+      "sha256": "19d0dcc1933daaa1a177767f3fdfc1138b5456896de37141ac2867fd38f1a26a",
+      "segment": null,
+      "view": "side",
+      "source_type": "filmed",
+      "conditions": [
+        "feet on a wall"
+      ],
+      "gt_reps": 16,
+      "gt_method": "Dataset label (PushUpBench `count`), not re-counted by hand.  The clip is cut out of a longer workout, so it can start or end in the middle of a repetition.",
+      "split": "test"
+    },
+    {
+      "id": "crunch_weight",
+      "exercise": "crunch",
+      "url": "https://huggingface.co/datasets/anonymousatom/pushupbench/resolve/main/acc1df64_0020_crunch%20%2Bweight_%5B12%5D.mp4",
+      "local_path": null,
+      "page": "https://huggingface.co/datasets/anonymousatom/pushupbench",
+      "source_file": "acc1df64_0020_crunch +weight_[12].mp4",
+      "license": "CC BY 4.0 (dataset card)",
+      "author": "PushUpBench (huggingface.co/datasets/anonymousatom/pushupbench), licence CC BY 4.0 as declared on the dataset card; the clips appear to come from third-party fitness channels, so they are downloaded on demand and never redistributed here.",
+      "sha256": "47229fee63d1e6649cf51ec109efa6f32f0e2a1b832974a9aca854df46101203",
+      "segment": null,
+      "view": "side",
+      "source_type": "filmed",
+      "conditions": [
+        "holds a ball"
+      ],
+      "gt_reps": 12,
+      "gt_method": "Dataset label (PushUpBench `count`), not re-counted by hand.  The clip is cut out of a longer workout, so it can start or end in the middle of a repetition.",
+      "split": "test"
+    },
+    {
+      "id": "crunch_lifted",
+      "exercise": "crunch",
+      "url": "https://huggingface.co/datasets/anonymousatom/pushupbench/resolve/main/89e84598_0811_lifted%20crunch_%5B12%5D.mp4",
+      "local_path": null,
+      "page": "https://huggingface.co/datasets/anonymousatom/pushupbench",
+      "source_file": "89e84598_0811_lifted crunch_[12].mp4",
+      "license": "CC BY 4.0 (dataset card)",
+      "author": "PushUpBench (huggingface.co/datasets/anonymousatom/pushupbench), licence CC BY 4.0 as declared on the dataset card; the clips appear to come from third-party fitness channels, so they are downloaded on demand and never redistributed here.",
+      "sha256": "560d48c92c23529597591fee2c96e1468a8881a8c954818e05023f11be96ab75",
+      "segment": null,
+      "view": "side",
+      "source_type": "filmed",
+      "conditions": [
+        "legs in the air",
+        "head never goes back to the floor"
+      ],
+      "gt_reps": 12,
+      "gt_method": "Dataset label (PushUpBench `count`), not re-counted by hand.  The clip is cut out of a longer workout, so it can start or end in the middle of a repetition.",
+      "split": "test"
+    },
+    {
+      "id": "crunch_straight_leg",
+      "exercise": "crunch",
+      "url": "https://huggingface.co/datasets/anonymousatom/pushupbench/resolve/main/199aec58_0933_straight%20leg%20crunch_%5B8%5D.mp4",
+      "local_path": null,
+      "page": "https://huggingface.co/datasets/anonymousatom/pushupbench",
+      "source_file": "199aec58_0933_straight leg crunch_[8].mp4",
+      "license": "CC BY 4.0 (dataset card)",
+      "author": "PushUpBench (huggingface.co/datasets/anonymousatom/pushupbench), licence CC BY 4.0 as declared on the dataset card; the clips appear to come from third-party fitness channels, so they are downloaded on demand and never redistributed here.",
+      "sha256": "af8dfa5ec03ffc2bfc132aa935d6a9dc646e295b566f555946329b8459684829",
+      "segment": null,
+      "view": "side",
+      "source_type": "filmed",
+      "conditions": [
+        "legs straight up"
+      ],
+      "gt_reps": 8,
+      "gt_method": "Dataset label (PushUpBench `count`), not re-counted by hand.  The clip is cut out of a longer workout, so it can start or end in the middle of a repetition.",
+      "split": "test"
+    },
+    {
+      "id": "situp_straight_leg",
+      "exercise": "situp",
+      "url": "https://huggingface.co/datasets/anonymousatom/pushupbench/resolve/main/bdfe7f1d_0337_straight%20leg%20sit%20ups_%5B6%5D.mp4",
+      "local_path": null,
+      "page": "https://huggingface.co/datasets/anonymousatom/pushupbench",
+      "source_file": "bdfe7f1d_0337_straight leg sit ups_[6].mp4",
+      "license": "CC BY 4.0 (dataset card)",
+      "author": "PushUpBench (huggingface.co/datasets/anonymousatom/pushupbench), licence CC BY 4.0 as declared on the dataset card; the clips appear to come from third-party fitness channels, so they are downloaded on demand and never redistributed here.",
+      "sha256": "1c974cb0cc999260e54e4c91f7c27eef165a19e05416b4535f037b329e4d9638",
+      "segment": null,
+      "view": "side",
+      "source_type": "filmed",
+      "conditions": [
+        "legs straight"
+      ],
+      "gt_reps": 6,
+      "gt_method": "Dataset label (PushUpBench `count`), not re-counted by hand.  The clip is cut out of a longer workout, so it can start or end in the middle of a repetition.",
+      "split": "test"
+    },
+    {
+      "id": "plank_elbow",
+      "exercise": "plank",
+      "url": "https://huggingface.co/datasets/anonymousatom/pushupbench/resolve/main/5e3a8d78_0944_ELBOW%20PLANK_%5B1%5D.mp4",
+      "local_path": null,
+      "page": "https://huggingface.co/datasets/anonymousatom/pushupbench",
+      "source_file": "5e3a8d78_0944_ELBOW PLANK_[1].mp4",
+      "license": "CC BY 4.0 (dataset card)",
+      "author": "PushUpBench (huggingface.co/datasets/anonymousatom/pushupbench), licence CC BY 4.0 as declared on the dataset card; the clips appear to come from third-party fitness channels, so they are downloaded on demand and never redistributed here.",
+      "sha256": "1f712a3b7ccf6179c3f3b0ad1dc5c79d0faaac64e463b308f8dcd923f862cbd7",
+      "segment": null,
+      "view": "side",
+      "source_type": "filmed",
+      "conditions": [
+        "same person as plank_high",
+        "from a high plank to the forearms"
+      ],
+      "gt_reps": 1,
+      "gt_method": "One hold. In position from the first frame to 32.9 s, read from a contact sheet.",
+      "split": "test",
+      "gt_hold_s": 32.9
+    }
+  ]
+}

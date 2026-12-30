@@ -1,0 +1,6 @@
+{
+  "name": "floor_exercises",
+  "task": "floor_exercises",
+  "description": "Glute bridge, crunch, sit-up and plank on REAL public videos (data/real_clips/manifest_floor.json) through the app's TypeScript pipeline, and false reps when these counters watch other exercises.",
+  "analysis_fps": 15.0
+}

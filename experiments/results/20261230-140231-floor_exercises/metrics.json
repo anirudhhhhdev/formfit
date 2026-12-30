@@ -1,0 +1,394 @@
+{
+  "dataset": {
+    "name": "formfit-real-clips-floor",
+    "synthetic": false,
+    "manifest_sha256": "8c2211878d7db96fda8940d7ac1a0ef614a7d6c91a6519f7a5bcd00ccad95627",
+    "n_clips": 15
+  },
+  "counting": {
+    "dev": {
+      "n_clips": 5,
+      "gt_reps_total": 51,
+      "pred_reps_total": 49,
+      "mae": 0.4,
+      "mean_signed_error": -0.4,
+      "exact_match_rate": 0.6,
+      "within_1_rate": 1.0,
+      "relative_count_error": 0.039,
+      "scored_share_of_predicted": 1.0
+    },
+    "test": {
+      "n_clips": 8,
+      "gt_reps_total": 125,
+      "pred_reps_total": 109,
+      "mae": 2.0,
+      "mean_signed_error": -2.0,
+      "exact_match_rate": 0.5,
+      "within_1_rate": 0.75,
+      "relative_count_error": 0.128,
+      "scored_share_of_predicted": 1.0
+    }
+  },
+  "counting_per_exercise": {
+    "bridge": {
+      "n_clips": 5,
+      "gt_reps_total": 90,
+      "pred_reps_total": 88,
+      "mae": 0.4,
+      "mean_signed_error": -0.4,
+      "exact_match_rate": 0.6,
+      "within_1_rate": 1.0,
+      "relative_count_error": 0.022,
+      "scored_share_of_predicted": 1.0
+    },
+    "crunch": {
+      "n_clips": 6,
+      "gt_reps_total": 72,
+      "pred_reps_total": 57,
+      "mae": 2.5,
+      "mean_signed_error": -2.5,
+      "exact_match_rate": 0.5,
+      "within_1_rate": 0.667,
+      "relative_count_error": 0.208,
+      "scored_share_of_predicted": 1.0
+    },
+    "situp": {
+      "n_clips": 2,
+      "gt_reps_total": 14,
+      "pred_reps_total": 13,
+      "mae": 0.5,
+      "mean_signed_error": -0.5,
+      "exact_match_rate": 0.5,
+      "within_1_rate": 1.0,
+      "relative_count_error": 0.071,
+      "scored_share_of_predicted": 1.0
+    }
+  },
+  "plank_seconds": [
+    {
+      "id": "plank_high",
+      "split": "dev",
+      "gt_hold_s": 31.4,
+      "pred_hold_s": 31.5,
+      "good_s": 0
+    },
+    {
+      "id": "plank_elbow",
+      "split": "test",
+      "gt_hold_s": 32.9,
+      "pred_hold_s": 32.9,
+      "good_s": 2.1
+    }
+  ],
+  "clips": [
+    {
+      "id": "bridge_pointed",
+      "split": "dev",
+      "exercise": "bridge",
+      "gt_reps": 11,
+      "pred_reps": 10,
+      "scored_reps": 10,
+      "conditions": [
+        "on the toes"
+      ]
+    },
+    {
+      "id": "bridge_v",
+      "split": "dev",
+      "exercise": "bridge",
+      "gt_reps": 8,
+      "pred_reps": 8,
+      "scored_reps": 8,
+      "conditions": [
+        "feet together"
+      ]
+    },
+    {
+      "id": "crunch_reach",
+      "split": "dev",
+      "exercise": "crunch",
+      "gt_reps": 12,
+      "pred_reps": 12,
+      "scored_reps": 12,
+      "conditions": [
+        "starts sitting up",
+        "camera angle changes once",
+        "arms reach overhead"
+      ]
+    },
+    {
+      "id": "crunch_simple",
+      "split": "dev",
+      "exercise": "crunch",
+      "gt_reps": 12,
+      "pred_reps": 12,
+      "scored_reps": 12,
+      "conditions": []
+    },
+    {
+      "id": "situp_ball",
+      "split": "dev",
+      "exercise": "situp",
+      "gt_reps": 8,
+      "pred_reps": 7,
+      "scored_reps": 7,
+      "conditions": [
+        "holds a ball",
+        "ends sitting up: the last repetition is only half visible"
+      ]
+    },
+    {
+      "id": "plank_high",
+      "split": "dev",
+      "exercise": "plank",
+      "gt_reps": 1,
+      "pred_reps": 1,
+      "scored_reps": 1,
+      "conditions": [
+        "starts in a mountain climber"
+      ]
+    },
+    {
+      "id": "bridge_lift",
+      "split": "test",
+      "exercise": "bridge",
+      "gt_reps": 11,
+      "pred_reps": 10,
+      "scored_reps": 10,
+      "conditions": [
+        "outdoors"
+      ]
+    },
+    {
+      "id": "bridge_wall",
+      "split": "test",
+      "exercise": "bridge",
+      "gt_reps": 10,
+      "pred_reps": 10,
+      "scored_reps": 10,
+      "conditions": [
+        "feet on a wall"
+      ]
+    },
+    {
+      "id": "bridge_50",
+      "split": "test",
+      "exercise": "bridge",
+      "gt_reps": 50,
+      "pred_reps": 50,
+      "scored_reps": 50,
+      "conditions": [
+        "short fast lifts"
+      ]
+    },
+    {
+      "id": "crunch_wall",
+      "split": "test",
+      "exercise": "crunch",
+      "gt_reps": 16,
+      "pred_reps": 15,
+      "scored_reps": 15,
+      "conditions": [
+        "feet on a wall"
+      ]
+    },
+    {
+      "id": "crunch_weight",
+      "split": "test",
+      "exercise": "crunch",
+      "gt_reps": 12,
+      "pred_reps": 10,
+      "scored_reps": 10,
+      "conditions": [
+        "holds a ball"
+      ]
+    },
+    {
+      "id": "crunch_lifted",
+      "split": "test",
+      "exercise": "crunch",
+      "gt_reps": 12,
+      "pred_reps": 0,
+      "scored_reps": 0,
+      "conditions": [
+        "legs in the air",
+        "head never goes back to the floor"
+      ]
+    },
+    {
+      "id": "crunch_straight_leg",
+      "split": "test",
+      "exercise": "crunch",
+      "gt_reps": 8,
+      "pred_reps": 8,
+      "scored_reps": 8,
+      "conditions": [
+        "legs straight up"
+      ]
+    },
+    {
+      "id": "situp_straight_leg",
+      "split": "test",
+      "exercise": "situp",
+      "gt_reps": 6,
+      "pred_reps": 6,
+      "scored_reps": 6,
+      "conditions": [
+        "legs straight"
+      ]
+    },
+    {
+      "id": "plank_elbow",
+      "split": "test",
+      "exercise": "plank",
+      "gt_reps": 1,
+      "pred_reps": 1,
+      "scored_reps": 1,
+      "conditions": [
+        "same person as plank_high",
+        "from a high plank to the forearms"
+      ]
+    }
+  ],
+  "false_reps_floor_counters": {
+    "bridge": {
+      "clips": 34,
+      "minutes": 14.6,
+      "false_reps": 11,
+      "per_minute": 0.75,
+      "worst": [
+        [
+          "crunch_simple",
+          5
+        ],
+        [
+          "situp_straight_leg",
+          5
+        ],
+        [
+          "situp_ball",
+          1
+        ]
+      ]
+    },
+    "crunch": {
+      "clips": 33,
+      "minutes": 15.6,
+      "false_reps": 9,
+      "per_minute": 0.58,
+      "worst": [
+        [
+          "situp_ball",
+          5
+        ],
+        [
+          "situp_straight_leg",
+          4
+        ]
+      ]
+    },
+    "situp": {
+      "clips": 37,
+      "minutes": 17.7,
+      "false_reps": 0,
+      "per_minute": 0.0,
+      "worst": []
+    },
+    "plank": {
+      "clips": 37,
+      "minutes": 17.7,
+      "false_reps": 3,
+      "per_minute": 0.17,
+      "worst": [
+        [
+          "pub_pushup_046",
+          2
+        ],
+        [
+          "pub_pushup_098",
+          1
+        ]
+      ]
+    }
+  },
+  "false_reps_old_counters_on_floor_clips": {
+    "squat": {
+      "clips": 15,
+      "minutes": 9.5,
+      "false_reps": 0,
+      "per_minute": 0.0,
+      "worst": []
+    },
+    "pushup": {
+      "clips": 15,
+      "minutes": 9.5,
+      "false_reps": 41,
+      "per_minute": 4.31,
+      "worst": [
+        [
+          "crunch_reach",
+          12
+        ],
+        [
+          "crunch_lifted",
+          9
+        ],
+        [
+          "crunch_simple",
+          6
+        ],
+        [
+          "crunch_wall",
+          4
+        ],
+        [
+          "crunch_straight_leg",
+          4
+        ]
+      ]
+    },
+    "curl": {
+      "clips": 15,
+      "minutes": 9.5,
+      "false_reps": 32,
+      "per_minute": 3.36,
+      "worst": [
+        [
+          "crunch_lifted",
+          11
+        ],
+        [
+          "crunch_reach",
+          5
+        ],
+        [
+          "crunch_simple",
+          5
+        ],
+        [
+          "plank_high",
+          3
+        ],
+        [
+          "crunch_wall",
+          3
+        ]
+      ]
+    },
+    "press": {
+      "clips": 15,
+      "minutes": 9.5,
+      "false_reps": 0,
+      "per_minute": 0.0,
+      "worst": []
+    },
+    "lunge": {
+      "clips": 15,
+      "minutes": 9.5,
+      "false_reps": 0,
+      "per_minute": 0.0,
+      "worst": []
+    }
+  },
+  "note": "Small sample from a few fitness channels. The labels are the dataset's; clips cut out of a workout often start or end in the middle of a repetition, which the app does not count."
+}
