@@ -80,14 +80,46 @@ def test_trend_per_week():
     assert trend_per_week([0, 1], [1, 2]) is None
 
 
-def test_python_rules_match_frontend_thresholds():
+# rules.ts measures some values under another name or in percent
+TS_FEATURE = {"minAngle": "min_angle", "maxAngle": "max_angle", "rom": "rom", "eccS": "ecc_s", "torsoLeanMax": "torso_lean_max",
+              "torsoSway": "torso_sway", "hipLineMin": "hip_line_min", "valgusMin": "valgus_min", "elbowDriftMax": "elbow_drift_max",
+              "depth": "depth", "heelRise": "heel_rise", "shinMax": "shin_max", "trunkWobble": "trunk_wobble"}
+
+
+def _ts_checks() -> list[tuple[str, str, str, str, float]]:
+    """(exercise, fault, expression, "min" or "max", limit) for every check listed in rules.ts."""
     ts = (Path(__file__).resolve().parents[2] / "frontend/src/pose/rules.ts").read_text()
-    for needle in ["depth < -0.15", "torsoLeanMax > 45", "valgusMin < 0.8", "heelRise > 0.2",
-                   "eccS < 0.5", "hipLineMin < 160", "elbowDriftMax > 28", "torsoSway > 11",
-                   "maxAngle < 158", "torsoLeanMax > 13", "minAngle > 108", "torsoLeanMax > 22"]:
-        assert needle in ts, needle
+    out, ex = [], None
+    for line in ts.split("export const EXERCISES:")[1].splitlines():
+        if m := re.match(r'\s+id: "(\w+)"', line):
+            ex = m[1]
+        if m := re.search(r'code: "(\w+)", part.*of: \(f\) => (.+?), (min|max): (-?[\d.]+)', line):
+            out.append((ex, m[1], m[2], m[3], float(m[4])))
+    return out
+
+
+def test_python_rules_match_frontend_thresholds():
+    checks = _ts_checks()
+    assert {(ex, code) for ex, code, *_ in checks} == {(ex, c) for ex, f in rules.EXERCISE_FAULTS.items() if ex != "plank" for c in f}
+    base = {**NEUTRAL, "min_angle": 0.0, "max_angle": 175.0, "ecc_s": 2.0, "torso_lean_max": 0.0, "torso_sway": 0.0, "hip_line_min": 180.0}
+    for ex, code, expr, kind, limit in checks:
+        python_code = "hip_sag" if code == "hip_pike" else code   # Python can't tell the direction
+        if expr.startswith("90 - (f.torsoLeanMax"):                # crunch: height = 90 - (lean - sway)
+            key, at = "torso_lean_max", lambda v: 90 - v
+        else:
+            key = TS_FEATURE[re.search(r"f\.(\w+)", expr)[1]]
+            at = (lambda v: v / 100) if expr.startswith("100 *") else (lambda v: v)
+        step = 0.01 * (1 if kind == "max" else -1)
+        ok, bad = ({**base, key: at(limit - step)}, {**base, key: at(limit + step)})
+        assert python_code not in rules.evaluate(ex, ok)[1], (ex, code)
+        assert python_code in rules.evaluate(ex, bad)[1], (ex, code)
+
+
+def test_penalties_match_frontend():
+    from ml.features import FAULT_LABEL, FAULT_PENALTY
+    ts = (Path(__file__).resolve().parents[2] / "frontend/src/pose/rules.ts").read_text()
+    pairs = re.findall(r"(\w+): (\d+),", ts.split("PENALTY: Record")[1].split("};")[0])
+    assert {k: int(v) for k, v in pairs} == FAULT_PENALTY
+    assert set(FAULT_LABEL) == set(FAULT_PENALTY)
     score, faults = rules.evaluate("squat", {**NEUTRAL, "depth": -0.5, "torso_lean_max": 60})
     assert faults == ["shallow_depth", "forward_lean"] and score == 50
-    for code, pen in re.findall(r'(\w+): (\d+),', ts.split("PENALTY")[1].split("}")[0]):
-        from ml.features import FAULT_PENALTY
-        assert FAULT_PENALTY[code] == int(pen), code

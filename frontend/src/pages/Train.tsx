@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import ExercisePicker from "../components/ExercisePicker";
 import SafetyNotes from "../components/SafetyNotes";
 import SetupCheck from "../components/SetupCheck";
-import { EMPTY_HUD, type HudState } from "../components/hud";
+import { EMPTY_HUD, nextVerdict, type HudState } from "../components/hud";
 import { Stage } from "../components/Stage";
 import { useSpeech } from "../hooks/useSpeech";
 import { useVoiceCommands, type VoiceCommand } from "../hooks/useVoiceCommands";
@@ -54,6 +54,7 @@ export default function Train() {
   const setsRef = useRef(new SetWatcher());
   const pausedAt = useRef<number | null>(null);   // performance.now() when the user paused
   const setupAt = useRef(0);
+  const verdictRef = useRef<HudState["verdict"]>(null);
   const exerciseRef = useRef<ExerciseId>("squat");
 
   const [exercise, setExercise] = useState<ExerciseId>("squat");
@@ -139,6 +140,7 @@ export default function Train() {
         const out = eng && pausedAt.current === null ? eng.process(lms, now / 1000, aspect) : null;
         drawSkeleton(canvas.getContext("2d")!, lms, new Set(out?.badJoints ?? []));
         let cue = out?.cue ?? null;
+        verdictRef.current = out ? nextVerdict(verdictRef.current, out) : null;
         if (eng && out) {
           const doneSet = eng.set, doneReps = eng.setReps;
           const change = setsRef.current.update(now / 1000, {
@@ -148,7 +150,7 @@ export default function Train() {
           if (change === "set_done" && autoSets.current) {
             eng.nextSet();
             persist();
-            cue = `Set ${doneSet} done, ${doneReps} ${doneReps === 1 ? "rep" : "reps"}. Rest.`;
+            cue = `Set ${doneSet} done, ${eng.reps.at(-1)?.holdS ? `${Math.round(eng.reps.at(-1)!.holdS!)} seconds` : `${doneReps} ${doneReps === 1 ? "rep" : "reps"}`}. Rest.`;
           } else if (autoSets.current && setsRef.current.restingSince !== null && !out.rep) {
             cue = null;   // no "step back" or form cues while resting
           }
@@ -175,6 +177,8 @@ export default function Train() {
             seen: out?.recognized ?? h.seen,
             restS: autoSets.current && setsRef.current.restingSince !== null ? now / 1000 - setsRef.current.restingSince : null,
             dark: dark.current,
+            holdS: out?.holdS ?? 0,
+            verdict: verdictRef.current,
             vetoed: eng?.vetoedReps ?? 0,
           }));
         }
@@ -257,6 +261,7 @@ export default function Train() {
   function nextSet() {
     const eng = engineRef.current;
     if (!eng) return;
+    eng.endHold();
     if (eng.setReps === 0) return;   // already on a fresh set (it was detected automatically)
     eng.nextSet();
     setsRef.current.reset();
@@ -270,7 +275,10 @@ export default function Train() {
     const eng = engineRef.current;
     if (!eng || on === (pausedAt.current !== null)) return;
     const now = performance.now();
-    if (on) pausedAt.current = now;
+    if (on) {
+      pausedAt.current = now;
+      if (eng.endHold()) persist();   // a pause ends a running plank
+    }
     else {
       eng.resumeAfterPause((now - pausedAt.current!) / 1000);
       pausedAt.current = null;
@@ -278,7 +286,7 @@ export default function Train() {
     }
     setPaused(on);
     sayRef.current(on ? "Paused" : "Go");
-  }, []);
+  }, [persist]);
 
   /** Ends the workout on this device first, then uploads it. Works offline. */
   async function finishWorkout(localId: string) {
@@ -302,6 +310,7 @@ export default function Train() {
   async function finish() {
     const w = workoutRef.current, eng = engineRef.current;
     if (!w || !eng || phase !== "active") return;
+    eng.endHold();   // a plank that is still running counts up to now
     saveRange(userId, eng.exercise, eng.userRange);
     await workouts.patch(w.localId, {
       set: eng.set, reps: eng.toApiReps(), results: eng.reps, durationS: eng.elapsed((pausedAt.current ?? performance.now()) / 1000),
@@ -391,7 +400,7 @@ export default function Train() {
               <button className="btn" onClick={() => setPause(!paused)} disabled={phase === "saving"} aria-keyshortcuts="P" data-testid="pause">
                 {paused ? <><Play size={16} /> Resume</> : <><Pause size={16} /> Pause</>}
               </button>
-              <button className="btn" onClick={nextSet} disabled={phase === "saving" || hud.setReps === 0} aria-keyshortcuts="Space" data-testid="next-set">
+              <button className="btn" onClick={nextSet} disabled={phase === "saving" || (hud.setReps === 0 && !hud.holdS)} aria-keyshortcuts="Space" data-testid="next-set">
                 <Plus size={16} /> Next set
               </button>
               <button className="btn primary" onClick={finish} disabled={phase === "saving"} aria-keyshortcuts="Escape" data-testid="finish">
@@ -460,7 +469,7 @@ export default function Train() {
             </p>
           )}
           {phase === "ready" && <p className="muted">Press <b>Start session</b>, walk to your place and begin. There is no rush.</p>}
-          {active && hud.totalReps === 0 && <p className="muted">Stand tall to start. Reps count when you return to the top.</p>}
+          {active && hud.totalReps === 0 && <p className="muted">{def.kind === "hold" ? "Get into position. The clock starts by itself." : def.posture ? "Lie down to start. Reps count when you are back on the floor." : "Stand tall to start. Reps count when you return to the top."}</p>}
           {active && (
             <p className="tiny muted">
               {prefs.autoSets ? "A new set starts by itself after you rest. " : ""}

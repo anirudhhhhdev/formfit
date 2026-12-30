@@ -5,6 +5,7 @@ export type Point = { x: number; y: number; z?: number; visibility?: number };
 /** MediaPipe Pose landmark indices (33-point BlazePose topology). */
 export const LM = {
   nose: 0,
+  lEar: 7, rEar: 8,
   lShoulder: 11, rShoulder: 12,
   lElbow: 13, rElbow: 14,
   lWrist: 15, rWrist: 16,
@@ -34,7 +35,7 @@ export function angleDeg(a: Point, b: Point, c: Point): number {
   const v1x = a.x - b.x, v1y = a.y - b.y;
   const v2x = c.x - b.x, v2y = c.y - b.y;
   const n = Math.hypot(v1x, v1y) * Math.hypot(v2x, v2y);
-  if (n === 0) return NaN;
+  if (!(n > 0) || !Number.isFinite(n)) return NaN;   // zero-length bone or invalid coordinates
   const cos = Math.min(1, Math.max(-1, (v1x * v2x + v1y * v2y) / n));
   return Math.acos(cos) * DEG;
 }
@@ -44,6 +45,13 @@ export function angleFromVertical(from: Point, to: Point): number {
   const dx = to.x - from.x, dy = from.y - to.y; // image y grows downwards
   if (dx === 0 && dy === 0) return NaN;
   return Math.abs(Math.atan2(dx, dy)) * DEG;
+}
+
+/** Signed angle of the segment from->to above the horizontal: 0 = level, 90 = straight up, below 0 = pointing down. */
+export function elevationDeg(from: Point, to: Point): number {
+  const dx = Math.abs(to.x - from.x), dy = from.y - to.y; // image y grows downwards
+  if (dx === 0 && dy === 0) return NaN;
+  return Math.atan2(dy, dx) * DEG;
 }
 
 /** Signed perpendicular offset of p from the line a->c, normalised by |ac|.

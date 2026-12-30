@@ -12,9 +12,10 @@ export type SetupResult = { ok: boolean; items: SetupItem[]; view: View | null }
 const GOOD_VIEWS: Record<ExerciseId, View[]> = {
   squat: ["side", "oblique"], pushup: ["side", "oblique"], curl: ["side", "oblique"],
   lunge: ["side", "oblique"], press: ["front", "oblique"],
+  bridge: ["side"], crunch: ["side"], situp: ["side"], plank: ["side", "oblique"],
 };
 const PARTS: [string, number[]][] = [
-  ["head and shoulders", [LM.nose, LM.lShoulder, LM.rShoulder]], ["elbows", [LM.lElbow, LM.rElbow]],
+  ["head and shoulders", [LM.nose, LM.lEar, LM.rEar, LM.lShoulder, LM.rShoulder]], ["elbows", [LM.lElbow, LM.rElbow]],
   ["hands", [LM.lWrist, LM.rWrist]], ["hips", [LM.lHip, LM.rHip]], ["knees", [LM.lKnee, LM.rKnee]],
   ["feet", [LM.lAnkle, LM.rAnkle]],
 ];

@@ -11,7 +11,9 @@ import type { Point } from "../src/pose/angles";
 import { PoseSession } from "../src/pose/engine";
 import { toApiFeatures, type ExerciseId } from "../src/pose/rules";
 
-type Clip = { id: string; exercise: ExerciseId; gt_reps: number | null };
+type Clip = { id: string; exercise: ExerciseId; gt_reps: number | null; gt_hold_s?: number;
+  /** run another clip's landmarks (used to look for false reps with the wrong exercise) */
+  landmarks?: string };
 type Frames = { width: number; height: number; fps: number; frames: { t: number; lm: number[][] | null }[] };
 
 const [manifestPath, lmDir, outPath] = process.argv.slice(2);
@@ -22,7 +24,7 @@ if (!manifestPath || !lmDir) {
 const manifest: { clips: Clip[] } = JSON.parse(readFileSync(manifestPath, "utf8"));
 const results = [];
 for (const clip of manifest.clips) {
-  const f = join(lmDir, `${clip.id}.json`);
+  const f = join(lmDir, `${clip.landmarks ?? clip.id}.json`);
   if (!existsSync(f)) {
     results.push({ id: clip.id, exercise: clip.exercise, error: "landmarks missing" });
     continue;
@@ -37,6 +39,7 @@ for (const clip of manifest.clips) {
     if (out.visible) visible += 1;
     confSum += out.confidence;
   }
+  s.endHold();
   const scored = s.reps.filter((r) => r.scored);
   results.push({
     id: clip.id,
@@ -47,6 +50,8 @@ for (const clip of manifest.clips) {
     mean_frame_confidence: Math.round((confSum / Math.max(1, data.frames.length)) * 100) / 100,
     gt_reps: clip.gt_reps,
     pred_reps: s.reps.length,
+    ...(clip.gt_hold_s === undefined ? {} : { gt_hold_s: clip.gt_hold_s, pred_hold_s: Math.round(s.reps.reduce((a, r) => a + (r.holdS ?? 0), 0) * 10) / 10,
+      good_s: Math.round(s.reps.reduce((a, r) => a + (r.goodS ?? 0), 0) * 10) / 10 }),
     scored_reps: scored.length,
     reps: s.reps.map((r) => ({
       n: r.n, t: r.t, score: r.score, faults: r.faults, confidence: r.confidence,

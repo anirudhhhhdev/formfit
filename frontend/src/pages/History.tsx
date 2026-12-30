@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Skeleton } from "../components/Feedback";
 import { api } from "../lib/api";
-import { duration, exLabel, fmtDate, fmtTime, scoreClass } from "../lib/format";
+import { clock, duration, exLabel, fmtDate, fmtTime, scoreClass } from "../lib/format";
 import type { Page, Session } from "../lib/types";
 import { EXERCISE_LIST, type ExerciseId } from "../pose/rules";
 
@@ -73,7 +73,7 @@ export default function History() {
         <table className="table sessions">
           <thead>
             <tr>
-              <th>Date</th><th>Exercise</th><th className="r">Reps</th><th className="r">Sets</th>
+              <th>Date</th><th>Exercise</th><th className="r" title="For planks: time held">Reps</th><th className="r">Sets</th>
               <th className="r">Form</th><th className="r hide-sm" title="Average probability of a clean rep from a classifier trained on synthetic reps">Model %</th><th className="hide-sm" title="Experimental: tested only on simulated sets">Fatigue <small>(exp.)</small></th><th className="hide-sm">Length</th><th aria-label="Open" />
             </tr>
           </thead>
@@ -86,7 +86,7 @@ export default function History() {
                     {s.demo && <span className="tag demo">demo</span>}</span>
                 </td>
                 <td>{exLabel(s.exercise)}</td>
-                <td className="r num">{s.summary?.total_reps ?? 0}</td>
+                <td className="r num">{s.summary?.hold_s ? clock(s.summary.hold_s) : s.summary?.total_reps ?? 0}</td>
                 <td className="r num">{s.summary?.sets ?? 0}</td>
                 <td className={"r num " + scoreClass(s.summary?.avg_score)}>{s.summary?.avg_score ?? "—"}</td>
                 <td className="r num hide-sm">{s.summary?.avg_model_score ?? "—"}</td>

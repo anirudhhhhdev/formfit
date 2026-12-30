@@ -14,6 +14,7 @@ export type Rep = {
   model_status?: ModelStatus;
   model_confidence?: number | null;
   model_ood?: string[];
+  hold_s?: number | null; good_s?: number | null;   // held exercises: seconds in position / with the hips in line
 };
 
 export type Fatigue = {
@@ -27,6 +28,7 @@ export type Summary = {
   top_faults: { code: FaultCode; count: number }[];
   scored_reps?: number; unscored_reps?: number; avg_confidence?: number | null;
   model_status_counts?: Partial<Record<ModelStatus, number>>;
+  holds?: number; hold_s?: number; good_hold_s?: number; best_hold_s?: number;
 };
 
 export type Session = {

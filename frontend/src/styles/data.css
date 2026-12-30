@@ -133,3 +133,6 @@ code { font-size: 12px; }
 .label-grid, .label-meta { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: var(--s3); margin: var(--s4) 0; }
 .label-reps select { height: 40px; width: 100%; padding: 0 var(--s2); border: 1px solid var(--line-2); border-radius: var(--r); background: var(--panel-2); }
 .label-reps .row-actions { margin-top: var(--s4); }
+.hb-track { display: flex; }
+.hbars li .hb-track i.rest, .hbars li:first-child .hb-track i.rest { background: var(--line-2); }
+.consistency { margin: 0 0 var(--s3); font-size: 14px; }

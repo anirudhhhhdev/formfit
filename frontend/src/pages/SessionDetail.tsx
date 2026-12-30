@@ -5,9 +5,11 @@ import { RepChart } from "../components/charts";
 import { ConfidenceMeter, ConfirmDialog, Skeleton, useToast } from "../components/Feedback";
 import LabelReps from "../components/LabelReps";
 import { api, ApiError } from "../lib/api";
-import { duration, exLabel, fmtDate, fmtTime, scoreClass } from "../lib/format";
+import { clock, duration, exLabel, fmtDate, fmtTime, scoreClass } from "../lib/format";
 import type { ModelStatus, Rep, Session } from "../lib/types";
-import { FAULT_INFO } from "../pose/rules";
+import { ConsistencyNote, ScoreDetails } from "../components/ScoreDetails";
+import { consistency } from "../pose/explain";
+import { EXERCISES, FAULT_INFO, fromApiFeatures } from "../pose/rules";
 
 const STATUS_TEXT: Record<ModelStatus, string> = {
   ok: "",
@@ -27,6 +29,26 @@ export function ModelCell({ rep }: { rep: Rep }) {
     <span className={st === "uncertain" ? "muted" : ""} title={st === "uncertain" ? "Model confidence below its validated level" : undefined}>
       {rep.model_score}{st === "uncertain" && <span className="tiny"> ?</span>}
     </span>
+  );
+}
+
+/** One bar per hold: the filled part is the time with the hips in line. */
+function HoldBars({ reps }: { reps: Rep[] }) {
+  const longest = Math.max(1, ...reps.map((r) => r.hold_s ?? 0));
+  if (!reps.length) return <p className="empty">No hold of 3 seconds or more in this session.</p>;
+  return (
+    <ul className="hbars" data-testid="hold-bars">
+      {reps.map((r) => (
+        <li key={r.i}>
+          <span className="hb-label">Hold {r.i}</span>
+          <span className="hb-track" title={`${Math.round(r.good_s ?? 0)} s with the hips in line`}>
+            <i style={{ width: `${(100 * (r.good_s ?? 0)) / longest}%` }} />
+            <i className="rest" style={{ width: `${(100 * ((r.hold_s ?? 0) - (r.good_s ?? 0))) / longest}%` }} />
+          </span>
+          <span className="num">{Math.round(r.hold_s ?? 0)} s</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -66,6 +88,7 @@ export default function SessionDetail() {
   const sum = s.summary;
   const reps = s.reps ?? [];
   const f = s.fatigue;
+  const hold = EXERCISES[s.exercise]?.kind === "hold";
   const unscored = sum?.unscored_reps ?? reps.filter((r) => r.scored === false).length;
   const scoredCount = sum?.scored_reps ?? reps.length - unscored;
   return (
@@ -88,14 +111,20 @@ export default function SessionDetail() {
       />
 
       <section className="kpis" aria-label="Summary">
-        <div className="kpi"><span>Reps</span><b data-testid="detail-reps">{sum?.total_reps ?? 0}</b></div>
+        {hold ? (
+          <>
+            <div className="kpi"><span>Time held</span><b data-testid="detail-hold">{clock(sum?.hold_s ?? 0)}</b></div>
+            <div className="kpi"><span>Longest hold</span><b>{clock(sum?.best_hold_s ?? 0)}</b></div>
+            <div className="kpi"><span>Hips in line</span><b>{sum?.hold_s ? Math.round((100 * (sum.good_hold_s ?? 0)) / sum.hold_s) : 0}<small>%</small></b></div>
+          </>
+        ) : <div className="kpi"><span>Reps</span><b data-testid="detail-reps">{sum?.total_reps ?? 0}</b></div>}
         <div className="kpi"><span>Sets</span><b>{sum?.sets ?? 0}</b></div>
         <div className="kpi"><span>Form score</span><b className={scoreClass(sum?.avg_score)}>{sum?.avg_score ?? "—"}</b></div>
-        <div className="kpi" title="Classifier trained on synthetic reps; probability of a clean rep">
+        {!hold && <div className="kpi" title="Classifier trained on synthetic reps; probability of a clean rep">
           <span>Model score <em className="synthetic">synthetic-trained</em></span><b>{sum?.avg_model_score ?? "—"}</b>
-        </div>
-        <div className="kpi"><span>Clean / scored</span><b>{sum ? `${sum.clean_reps}/${scoredCount}` : "—"}</b></div>
-        <div className="kpi"><span>Tempo down / up</span><b>{sum?.avg_ecc_s?.toFixed(1) ?? "—"}<small> / </small>{sum?.avg_con_s?.toFixed(1) ?? "—"}<small>s</small></b></div>
+        </div>}
+        {!hold && <><div className="kpi"><span>Clean / scored</span><b>{sum ? `${sum.clean_reps}/${scoredCount}` : "—"}</b></div>
+        <div className="kpi"><span>Tempo down / up</span><b>{sum?.avg_ecc_s?.toFixed(1) ?? "—"}<small> / </small>{sum?.avg_con_s?.toFixed(1) ?? "—"}<small>s</small></b></div></>}
       </section>
 
       <section className="panel quality" aria-label="Tracking quality" data-testid="tracking-quality">
@@ -111,8 +140,8 @@ export default function SessionDetail() {
 
       <section className="panel">
         <div className="panel-head">
-          <h2>Rep by rep</h2>
-          {f && reps.length > 0 && (
+          <h2>{hold ? "Your holds" : "Rep by rep"}</h2>
+          {f && !hold && reps.length > 0 && (
             <p className={"fatigue-note" + (f.detected ? " on" : "")} data-testid="fatigue-note">
               {f.detected
                 ? `Possible fatigue from rep ${f.onset_rep}: lift time ${f.slopes.con_s >= 0 ? "+" : ""}${(f.slopes.con_s * 1000).toFixed(0)} ms/rep, range ${f.slopes.rom.toFixed(1)}°/rep.`
@@ -127,7 +156,8 @@ export default function SessionDetail() {
             so this session doesn't count towards your personal bests.
           </p>
         )}
-        {reps.length ? <RepChart reps={reps} onset={f?.detected ? f.onset_rep : null} /> : <p className="empty">No reps were counted in this session.</p>}
+        {!hold && <ConsistencyNote value={consistency(reps.map((r) => ({ eccS: r.ecc_s, conS: r.con_s, rom: r.rom })))} />}
+        {hold ? <HoldBars reps={reps} /> : reps.length ? <RepChart reps={reps} onset={f?.detected ? f.onset_rep : null} /> : <p className="empty">No reps were counted in this session.</p>}
       </section>
 
       <div className="two-col">
@@ -153,7 +183,7 @@ export default function SessionDetail() {
           )}
         </section>
         <section className="panel">
-          <h2>Reps</h2>
+          <h2>{hold ? "Holds" : "Reps"} <span className="h-note">open one to see where its score comes from</span></h2>
           <div className="scroll-y" tabIndex={0} role="region" aria-label="All reps">
             <table className="table compact" data-testid="rep-table">
               <thead>
@@ -161,7 +191,8 @@ export default function SessionDetail() {
                   <th scope="col">#</th><th scope="col" className="r">Form</th>
                   <th scope="col" className="r" title="Classifier trained on synthetic reps: probability of a clean rep">Model %</th>
                   <th scope="col" className="r" title="Tracking confidence">Conf.</th>
-                  <th scope="col" className="r">↓ s</th><th scope="col" className="r">↑ s</th><th scope="col" className="r">ROM</th><th scope="col">Feedback</th>
+                  {hold ? <th scope="col" className="r">Held</th>
+                    : <><th scope="col" className="r">↓ s</th><th scope="col" className="r">↑ s</th><th scope="col" className="r">ROM</th></>}<th scope="col">Feedback</th>
                 </tr>
               </thead>
               <tbody>
@@ -171,11 +202,22 @@ export default function SessionDetail() {
                     <td className={"r num " + scoreClass(r.score)}>{r.score ?? "—"}</td>
                     <td className="r num"><ModelCell rep={r} /></td>
                     <td className="r num">{r.confidence === undefined || r.confidence === null ? "—" : `${Math.round(r.confidence * 100)}%`}</td>
-                    <td className="r num">{r.ecc_s.toFixed(1)}</td>
-                    <td className="r num">{r.con_s.toFixed(1)}</td>
-                    <td className="r num">{Math.round(r.rom)}°</td>
+                    {hold ? <td className="r num">{Math.round(r.hold_s ?? 0)} s</td> : (
+                      <>
+                        <td className="r num">{r.ecc_s.toFixed(1)}</td>
+                        <td className="r num">{r.con_s.toFixed(1)}</td>
+                        <td className="r num">{Math.round(r.rom)}°</td>
+                      </>
+                    )}
                     <td className="faults-cell">
-                      {r.scored === false
+                      {r.scored && r.score !== null && (r.features?.min_angle !== undefined || r.hold_s) && (
+                        <details className="why">
+                          <summary>{r.faults.length ? r.faults.map((c) => FAULT_INFO[c]?.label ?? c).join(", ") : "clean"}</summary>
+                          <ScoreDetails exercise={s.exercise} features={fromApiFeatures(r.features, r.faults)} faults={r.faults} score={r.score}
+                            hold={r.hold_s ? { holdS: r.hold_s, goodS: r.good_s ?? 0 } : undefined} />
+                        </details>
+                      )}
+                      {r.scored && r.score !== null && (r.features?.min_angle !== undefined || r.hold_s) ? null : r.scored === false
                         ? <span className="abstain-line">Not scored: {r.abstain_reason ?? "tracking too weak"}</span>
                         : r.faults.length ? r.faults.map((c) => FAULT_INFO[c]?.label ?? c).join(", ") : <span className="muted">clean</span>}
                     </td>

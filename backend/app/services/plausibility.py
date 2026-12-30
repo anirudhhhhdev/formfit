@@ -23,8 +23,9 @@ ROM_DEGREES = (12.0, 178.0)    # smallest partial rep the counter reports .. a f
 MAX_REPS_PER_MINUTE = 75       # in any 60 s window; fast push-ups and squats stay well below this
 MAX_ODD_SHARE = 0.10           # up to this share of odd reps is treated as tracking noise
 
-EXERCISE_FAULTS = {ex: {code for code, _ in checks} for ex, checks in rules.RULES.items()}
-EXERCISE_FAULTS["pushup"].add("hip_pike")  # the browser splits hip_sag into sag and pike
+EXERCISE_FAULTS = rules.EXERCISE_FAULTS
+# smallest range of motion: a crunch lifts the head by only 10-35 degrees, seen from the hip
+MIN_ROM = {"crunch": 8.0}
 
 
 def rule_score(faults: list[str]) -> int:
@@ -33,6 +34,8 @@ def rule_score(faults: list[str]) -> int:
 
 def _missing_faults(exercise: str, rep: dict) -> set[str]:
     """Faults the measured features prove but the browser did not report."""
+    if exercise not in rules.RULES:
+        return set()  # held exercises have no rep rules
     feats = rep.get("features") or {}
     if not all(k in feats for k in FEATURES):
         return set()  # older clients send fewer features: nothing to compare
@@ -42,12 +45,16 @@ def _missing_faults(exercise: str, rep: dict) -> set[str]:
 
 def _odd(exercise: str, rep: dict) -> list[str]:
     out = []
-    if not REP_SECONDS[0] <= rep["ecc_s"] + rep["con_s"] <= REP_SECONDS[1]:
-        out.append("duration")
-    if not ROM_DEGREES[0] <= rep["rom"] <= ROM_DEGREES[1]:
-        out.append("range_of_motion")
     if not set(rep["faults"]) <= EXERCISE_FAULTS[exercise]:
         out.append("wrong_exercise_fault")
+    if exercise in rules.HOLD_FAULTS or rep.get("hold_s"):
+        if exercise not in rules.HOLD_FAULTS or not rep.get("hold_s"):
+            out.append("hold_does_not_match_exercise")
+        return out
+    if not REP_SECONDS[0] <= rep["ecc_s"] + rep["con_s"] <= REP_SECONDS[1]:
+        out.append("duration")
+    if not MIN_ROM.get(exercise, ROM_DEGREES[0]) <= rep["rom"] <= ROM_DEGREES[1]:
+        out.append("range_of_motion")
     return out
 
 
@@ -83,4 +90,6 @@ def verify(exercise: str, reps: list[dict], duration_s: float) -> tuple[list[dic
         reasons.add("too_many_reps_per_minute")
     if reps and max(r["t"] for r in reps) > duration_s + 5:
         reasons.add("reps_after_the_end")
+    if sum(r.get("hold_s") or 0 for r in reps) > duration_s + 5:
+        reasons.add("holds_longer_than_the_session")
     return out, {"ok": not reasons, "reasons": sorted(reasons), "odd_reps": odd_reps}

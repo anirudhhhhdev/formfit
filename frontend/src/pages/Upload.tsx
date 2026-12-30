@@ -2,7 +2,7 @@ import { Clapperboard, FileVideo, Play, Save } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import ExercisePicker from "../components/ExercisePicker";
-import { EMPTY_HUD, type HudState } from "../components/hud";
+import { EMPTY_HUD, nextVerdict, type HudState } from "../components/hud";
 import { Stage } from "../components/Stage";
 import { api } from "../lib/api";
 import { createFileLandmarker, detectAt, drawSkeleton } from "../lib/pose-runtime";
@@ -10,7 +10,7 @@ import { loadPrefs } from "../lib/prefs";
 import type { Session } from "../lib/types";
 import { PoseSession } from "../pose/engine";
 import { DEFAULT_GATE_TAU, ExerciseRecognizer, loadExerciseModel } from "../pose/exercise";
-import { FAULT_INFO, type ExerciseId } from "../pose/rules";
+import { EXERCISES, FAULT_INFO, type ExerciseId } from "../pose/rules";
 
 const MAX_MB = 300;
 const STEP_S = 1 / 15; // analyse at 15 frames per second of video, independent of CPU speed
@@ -122,9 +122,11 @@ export default function Upload({ guest = false }: { guest?: boolean }) {
           ...h, setReps: eng.setReps, totalReps: eng.reps.length, last, elapsed: t,
           cue: out.cue ?? h.cue, tracking: out.visible ? "tracking" : "lost", message: out.message,
           confidence: out.confidence, lowConfidence: out.lowConfidence,
-          seen: out.recognized ?? h.seen, vetoed: eng.vetoedReps,
+          seen: out.recognized ?? h.seen, vetoed: eng.vetoedReps, holdS: out.holdS, verdict: nextVerdict(h.verdict, out),
         }));
       }
+      last = eng.endHold() ?? last;   // a plank held until the end of the video
+      setHud((h) => ({ ...h, last, setReps: eng.setReps, totalReps: eng.reps.length }));
       setPoseRate(frames ? poseFrames / frames : 0);
       setReps([...eng.reps]);
       window.__formfit = {
@@ -220,7 +222,7 @@ export default function Upload({ guest = false }: { guest?: boolean }) {
       >
         {phase === "done" && (
           <div className="hud-meta" data-testid="upload-result">
-            <p><b className="num">{reps.length}</b> reps found · pose detected in <b className="num">{Math.round((poseRate ?? 0) * 100)}%</b> of frames
+            <p><b className="num">{reps.length}</b> {EXERCISES[exercise].kind === "hold" ? "holds" : "reps"} found · pose detected in <b className="num">{Math.round((poseRate ?? 0) * 100)}%</b> of frames
               {reps.length > 0 && <> · <b className="num">{reps.filter((r) => r.scored).length}</b> scored</>}</p>
             {reps.length === 0 && <p className="muted">No full reps. Check the exercise matches the video and the whole body is visible.</p>}
             {guest && <p><Link to="/login?new">Create a free account</Link> to save your sets and follow your progress.</p>}
@@ -230,6 +232,7 @@ export default function Upload({ guest = false }: { guest?: boolean }) {
                   <span className="num">#{r.n}</span>
                   <span className="num">{r.score ?? "—"}</span>
                   <span className="muted">
+                    {r.holdS !== undefined && `${Math.round(r.holdS)} s, `}
                     {!r.scored ? `not scored (${Math.round(r.confidence * 100)}% confidence)`
                       : r.faults.length ? r.faults.map((f) => FAULT_INFO[f].label).join(", ") : "clean"}
                   </span>
