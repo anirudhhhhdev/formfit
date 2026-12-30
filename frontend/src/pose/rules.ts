@@ -344,6 +344,9 @@ export const SHALLOW_FAULT: Record<ExerciseId, FaultCode> = {
 
 export const EXERCISE_LIST: ExerciseDef[] = Object.values(EXERCISES);
 
+/** Number of form rules, counted per exercise (the plank's two are in hold.ts). */
+export const FORM_CHECKS = EXERCISE_LIST.reduce((n, d) => n + (d.kind === "hold" ? 2 : d.checks.length), 0);
+
 /** Every fault the rules know per exercise (same as LABEL_FAULTS in backend/app/schemas.py). */
 export const EXERCISE_FAULTS: Record<ExerciseId, FaultCode[]> = {
   squat: ["shallow_depth", "forward_lean", "knee_valgus", "heel_lift", "rushed_descent", "no_lockout"],

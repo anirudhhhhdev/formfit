@@ -48,7 +48,7 @@ export default function Landing() {
         <section className="hero">
           <div className="hero-copy">
             <h1>Count every rep.<br />Fix the ones that don't count.</h1>
-            <p>FormFit watches your squats, push-ups, lunges, curls and presses through the camera, counts the reps out loud and tells you what to fix.</p>
+            <p>FormFit watches nine exercises, from squats to planks, through the camera, counts the reps out loud and tells you what to fix.</p>
             <div className="hero-actions">
               <button className="btn primary big" onClick={openDemo} disabled={busy} data-testid="try-demo">
                 <Play size={18} /> {busy ? "Opening the demo…" : "Try the demo"}
