@@ -52,6 +52,14 @@ def main() -> None:
         from experiments.real_clips.floor import run as run_floor
         report = run_floor(cfg, out)
         (out / "metrics.json").write_text(json.dumps(report, indent=2))
+    elif task == "stress":
+        from experiments.real_clips.stress import run as run_stress
+        report = run_stress(cfg, out)
+        (out / "metrics.json").write_text(json.dumps(report, indent=2))
+    elif task == "assistant":
+        from experiments.assistant.evaluate import run as run_assistant
+        report = run_assistant(cfg, out)
+        (out / "metrics.json").write_text(json.dumps(report, indent=2))
     elif task == "browser_parity":
         from experiments.real_clips.parity import run as run_parity
         report = run_parity(cfg, out)

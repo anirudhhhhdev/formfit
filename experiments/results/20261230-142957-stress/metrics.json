@@ -1,0 +1,358 @@
+{
+  "what": "real clips, scaled to 360 lines, with computer-made difficulties (simulated conditions), counter without the exercise check",
+  "summary": {
+    "unchanged": {
+      "true": 33,
+      "counted": 33,
+      "mean_error_per_clip": 0.0,
+      "scored": 33,
+      "usable_frames": 1.0
+    },
+    "half speed": {
+      "true": 33,
+      "counted": 35,
+      "mean_error_per_clip": 0.5,
+      "scored": 35,
+      "usable_frames": 0.99
+    },
+    "1.5 times as fast": {
+      "true": 33,
+      "counted": 30,
+      "mean_error_per_clip": 0.75,
+      "scored": 29,
+      "usable_frames": 1.0
+    },
+    "twice as fast": {
+      "true": 33,
+      "counted": 29,
+      "mean_error_per_clip": 1.0,
+      "scored": 28,
+      "usable_frames": 1.0
+    },
+    "dark (25% light)": {
+      "true": 33,
+      "counted": 32,
+      "mean_error_per_clip": 0.25,
+      "scored": 31,
+      "usable_frames": 0.99
+    },
+    "very dark (8% light)": {
+      "true": 33,
+      "counted": 13,
+      "mean_error_per_clip": 5.5,
+      "scored": 10,
+      "usable_frames": 0.3
+    },
+    "lower body cut off": {
+      "true": 33,
+      "counted": 0,
+      "mean_error_per_clip": 8.25,
+      "scored": 0,
+      "usable_frames": 0.03
+    },
+    "smaller second person": {
+      "true": 33,
+      "counted": 33,
+      "mean_error_per_clip": 0.0,
+      "scored": 33,
+      "usable_frames": 0.99
+    },
+    "second person, same size": {
+      "true": 33,
+      "counted": 33,
+      "mean_error_per_clip": 0.0,
+      "scored": 33,
+      "usable_frames": 0.97
+    }
+  },
+  "rows": [
+    {
+      "clip": "squat_fitnessscape_back",
+      "condition": "unchanged",
+      "true": 4,
+      "counted": 4,
+      "scored": 4,
+      "usable_frames": 1.0
+    },
+    {
+      "clip": "squat_fitnessscape_back",
+      "condition": "half speed",
+      "true": 4,
+      "counted": 4,
+      "scored": 4,
+      "usable_frames": 0.98
+    },
+    {
+      "clip": "squat_fitnessscape_back",
+      "condition": "1.5 times as fast",
+      "true": 4,
+      "counted": 4,
+      "scored": 4,
+      "usable_frames": 1.0
+    },
+    {
+      "clip": "squat_fitnessscape_back",
+      "condition": "twice as fast",
+      "true": 4,
+      "counted": 4,
+      "scored": 4,
+      "usable_frames": 1.0
+    },
+    {
+      "clip": "squat_fitnessscape_back",
+      "condition": "dark (25% light)",
+      "true": 4,
+      "counted": 4,
+      "scored": 4,
+      "usable_frames": 0.98
+    },
+    {
+      "clip": "squat_fitnessscape_back",
+      "condition": "very dark (8% light)",
+      "true": 4,
+      "counted": 0,
+      "scored": 0,
+      "usable_frames": 0.02
+    },
+    {
+      "clip": "squat_fitnessscape_back",
+      "condition": "lower body cut off",
+      "true": 4,
+      "counted": 0,
+      "scored": 0,
+      "usable_frames": 0.04
+    },
+    {
+      "clip": "squat_fitnessscape_back",
+      "condition": "smaller second person",
+      "true": 4,
+      "counted": 4,
+      "scored": 4,
+      "usable_frames": 1.0
+    },
+    {
+      "clip": "squat_fitnessscape_back",
+      "condition": "second person, same size",
+      "true": 4,
+      "counted": 4,
+      "scored": 4,
+      "usable_frames": 1.0
+    },
+    {
+      "clip": "pub_pushup_088",
+      "condition": "unchanged",
+      "true": 11,
+      "counted": 11,
+      "scored": 11,
+      "usable_frames": 0.99
+    },
+    {
+      "clip": "pub_pushup_088",
+      "condition": "half speed",
+      "true": 11,
+      "counted": 11,
+      "scored": 11,
+      "usable_frames": 0.98
+    },
+    {
+      "clip": "pub_pushup_088",
+      "condition": "1.5 times as fast",
+      "true": 11,
+      "counted": 10,
+      "scored": 9,
+      "usable_frames": 1.0
+    },
+    {
+      "clip": "pub_pushup_088",
+      "condition": "twice as fast",
+      "true": 11,
+      "counted": 10,
+      "scored": 9,
+      "usable_frames": 1.0
+    },
+    {
+      "clip": "pub_pushup_088",
+      "condition": "dark (25% light)",
+      "true": 11,
+      "counted": 10,
+      "scored": 9,
+      "usable_frames": 0.98
+    },
+    {
+      "clip": "pub_pushup_088",
+      "condition": "very dark (8% light)",
+      "true": 11,
+      "counted": 2,
+      "scored": 1,
+      "usable_frames": 0.15
+    },
+    {
+      "clip": "pub_pushup_088",
+      "condition": "lower body cut off",
+      "true": 11,
+      "counted": 0,
+      "scored": 0,
+      "usable_frames": 0.06
+    },
+    {
+      "clip": "pub_pushup_088",
+      "condition": "smaller second person",
+      "true": 11,
+      "counted": 11,
+      "scored": 11,
+      "usable_frames": 0.99
+    },
+    {
+      "clip": "pub_pushup_088",
+      "condition": "second person, same size",
+      "true": 11,
+      "counted": 11,
+      "scored": 11,
+      "usable_frames": 1.0
+    },
+    {
+      "clip": "crunch_straight_leg",
+      "condition": "unchanged",
+      "true": 8,
+      "counted": 8,
+      "scored": 8,
+      "usable_frames": 1.0
+    },
+    {
+      "clip": "crunch_straight_leg",
+      "condition": "half speed",
+      "true": 8,
+      "counted": 10,
+      "scored": 10,
+      "usable_frames": 1.0
+    },
+    {
+      "clip": "crunch_straight_leg",
+      "condition": "1.5 times as fast",
+      "true": 8,
+      "counted": 6,
+      "scored": 6,
+      "usable_frames": 1.0
+    },
+    {
+      "clip": "crunch_straight_leg",
+      "condition": "twice as fast",
+      "true": 8,
+      "counted": 5,
+      "scored": 5,
+      "usable_frames": 1.0
+    },
+    {
+      "clip": "crunch_straight_leg",
+      "condition": "dark (25% light)",
+      "true": 8,
+      "counted": 8,
+      "scored": 8,
+      "usable_frames": 0.99
+    },
+    {
+      "clip": "crunch_straight_leg",
+      "condition": "very dark (8% light)",
+      "true": 8,
+      "counted": 0,
+      "scored": 0,
+      "usable_frames": 0.04
+    },
+    {
+      "clip": "crunch_straight_leg",
+      "condition": "lower body cut off",
+      "true": 8,
+      "counted": 0,
+      "scored": 0,
+      "usable_frames": 0.0
+    },
+    {
+      "clip": "crunch_straight_leg",
+      "condition": "smaller second person",
+      "true": 8,
+      "counted": 8,
+      "scored": 8,
+      "usable_frames": 0.98
+    },
+    {
+      "clip": "crunch_straight_leg",
+      "condition": "second person, same size",
+      "true": 8,
+      "counted": 8,
+      "scored": 8,
+      "usable_frames": 0.97
+    },
+    {
+      "clip": "bridge_wall",
+      "condition": "unchanged",
+      "true": 10,
+      "counted": 10,
+      "scored": 10,
+      "usable_frames": 1.0
+    },
+    {
+      "clip": "bridge_wall",
+      "condition": "half speed",
+      "true": 10,
+      "counted": 10,
+      "scored": 10,
+      "usable_frames": 1.0
+    },
+    {
+      "clip": "bridge_wall",
+      "condition": "1.5 times as fast",
+      "true": 10,
+      "counted": 10,
+      "scored": 10,
+      "usable_frames": 1.0
+    },
+    {
+      "clip": "bridge_wall",
+      "condition": "twice as fast",
+      "true": 10,
+      "counted": 10,
+      "scored": 10,
+      "usable_frames": 1.0
+    },
+    {
+      "clip": "bridge_wall",
+      "condition": "dark (25% light)",
+      "true": 10,
+      "counted": 10,
+      "scored": 10,
+      "usable_frames": 1.0
+    },
+    {
+      "clip": "bridge_wall",
+      "condition": "very dark (8% light)",
+      "true": 10,
+      "counted": 11,
+      "scored": 9,
+      "usable_frames": 1.0
+    },
+    {
+      "clip": "bridge_wall",
+      "condition": "lower body cut off",
+      "true": 10,
+      "counted": 0,
+      "scored": 0,
+      "usable_frames": 0.0
+    },
+    {
+      "clip": "bridge_wall",
+      "condition": "smaller second person",
+      "true": 10,
+      "counted": 10,
+      "scored": 10,
+      "usable_frames": 1.0
+    },
+    {
+      "clip": "bridge_wall",
+      "condition": "second person, same size",
+      "true": 10,
+      "counted": 10,
+      "scored": 10,
+      "usable_frames": 0.93
+    }
+  ]
+}
