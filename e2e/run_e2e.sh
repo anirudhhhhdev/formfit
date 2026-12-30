@@ -22,7 +22,7 @@ PIDS=()
 cleanup() { for p in "${PIDS[@]}"; do kill "$p" 2>/dev/null || true; done; wait 2>/dev/null || true; }
 trap cleanup EXIT
 
-(cd "$ROOT/backend" && exec "$PY" -m uvicorn app.main:app --host 127.0.0.1 --port 8003 >"$LOG/backend.log" 2>&1) &
+(cd "$ROOT/backend" && export REGISTER_LIMIT_PER_HOUR=1000 && exec "$PY" -m uvicorn app.main:app --host 127.0.0.1 --port 8003 >"$LOG/backend.log" 2>&1) &
 PIDS+=($!)
 (cd "$ROOT/frontend" && npm run build >"$LOG/build.log" 2>&1)
 (cd "$ROOT/frontend" && exec node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 5175 --strictPort >"$LOG/frontend.log" 2>&1) &
@@ -46,6 +46,7 @@ s = get_settings()
 db = pymongo.MongoClient(s.mongo_uri)[s.mongo_db]
 ids = [u["_id"] for u in db.users.find({"email": {"$regex": "^e2e_.*@example\\.com$"}}, {"_id": 1})]
 db.sessions.delete_many({"user_id": {"$in": ids}})
+db.routines.delete_many({"user_id": {"$in": ids}})
 db.users.delete_many({"_id": {"$in": ids}})
 print(f"cleaned up {len(ids)} e2e users")
 PYEOF
