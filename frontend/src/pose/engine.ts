@@ -1,13 +1,14 @@
 // Landmarks in, reps out. Shared by live camera mode, upload mode and the unit tests.
 
 import { OneEuro, type Point } from "./angles";
-import { FRAME_MIN, JitterMeter, jitterScore, repQuality, visibilityScore, weakestPart } from "./confidence";
+import { FRAME_MIN, REP_MIN, JitterMeter, jitterScore, repQuality, visibilityScore, weakestPart } from "./confidence";
 import { CueThrottle } from "./cues";
 import { RepFsm, type FsmState, type RepTiming, type UserRange } from "./fsm";
 import { LandmarkGuard, type GuardOptions } from "./guard";
+import { FAULT_SHARE, HoldTracker, type Hold } from "./hold";
 import type { ExerciseRecognizer, Recognition } from "./exercise";
 import {
-  EXERCISES, FAULT_INFO, NEUTRAL, checkVisibility, evaluateRep, frameMetrics, requiredJoints, toApiFeatures,
+  EXERCISES, FAULT_INFO, NEUTRAL, checkVisibility, evaluateRep, frameMetrics, requiredJoints, scoreFaults, toApiFeatures,
   type ExerciseId, type FaultCode, type FrameMetrics, type RepFeatures,
 } from "./rules";
 
@@ -24,6 +25,8 @@ export type RepResult = {
   rom: number;
   t: number;              // seconds since session start (rep end)
   features: RepFeatures;
+  holdS?: number;         // held exercises only: seconds in position ...
+  goodS?: number;         // ... and how many of them with the hips in line
 };
 
 export type FrameOutput = {
@@ -40,6 +43,8 @@ export type FrameOutput = {
   weakest: string | null;    // least visible required body part
   lowConfidence: boolean;    // form feedback suppressed on this frame
   recognized: Recognition | null; // what the temporal classifier thinks the last 2 s were (if enabled)
+  holdS: number;             // seconds of the running hold (held exercises)
+  partial: boolean;          // a movement ended on this frame that was too small to count
   vetoed: boolean;           // a rep was closed on this frame but not counted (it looked like another movement)
 };
 
@@ -73,7 +78,15 @@ export function aggregateRep(samples: Sample[], timing: RepTiming, concentricFir
     minA = Math.min(minA, s.primary);
     maxA = Math.max(maxA, s.primary);
   }
+  let path = 0, trunkMin = Infinity, trunkMax = -Infinity, shinMax = -Infinity, ankleMin = Infinity;
+  let prev: number | null = null;
   for (const s of src) {
+    if (prev !== null) path += Math.abs(s.trunkSigned - prev);
+    prev = s.trunkSigned;
+    trunkMin = Math.min(trunkMin, s.trunkSigned);
+    trunkMax = Math.max(trunkMax, s.trunkSigned);
+    if (s.shin !== null) shinMax = Math.max(shinMax, s.shin);
+    if (s.ankle !== null) ankleMin = Math.min(ankleMin, s.ankle);
     leanMax = Math.max(leanMax, s.torsoLean);
     leanMin = Math.min(leanMin, s.torsoLean);
     if (s.hipLine < hipMin) { hipMin = s.hipLine; hipOff = s.hipOffset; }
@@ -93,8 +106,17 @@ export function aggregateRep(samples: Sample[], timing: RepTiming, concentricFir
     elbowDriftMax: r2(driftMax),
     depth: r2(Math.max(-1.5, Math.min(1.5, depth))),
     heelRise: r2(heel),
+    // leaning forward and coming back once is part of the movement; anything beyond that is wobbling
+    trunkWobble: r2(Math.max(0, path - 2 * (trunkMax - trunkMin))),
+    shinMax: Number.isFinite(shinMax) ? r2(shinMax) : null,
+    ankleMin: Number.isFinite(ankleMin) ? r2(ankleMin) : null,
   };
 }
+
+const EMPTY_FEATURES: RepFeatures = {
+  minAngle: 0, maxAngle: 0, rom: 0, eccS: 0, conS: 0, torsoLeanMax: 0, torsoSway: 0, hipLineMin: 180, hipOffsetAtWorst: 0,
+  valgusMin: NEUTRAL.valgusMin, elbowDriftMax: 0, depth: NEUTRAL.depth, heelRise: NEUTRAL.heelRise,
+};
 
 export class PoseSession {
   readonly exercise: ExerciseId;
@@ -105,6 +127,7 @@ export class PoseSession {
   framesWithPose = 0;
 
   private fsm: RepFsm;
+  private hold: HoldTracker | null;
   private cues = new CueThrottle();
   private filters: Record<string, OneEuro> = {};
   private buf: Sample[] = [];
@@ -138,7 +161,9 @@ export class PoseSession {
     this.fsm = new RepFsm(opts.countShallow === false ? { ...fsm, shallowDrop: 0 } : fsm, opts.range);
     this.guard = opts.guard === false || opts.guard === undefined ? null
       : new LandmarkGuard(opts.guard === true ? {} : opts.guard);
-    this.recognizer = opts.recognizer ?? null;
+    this.hold = EXERCISES[exercise].kind === "hold" ? new HoldTracker() : null;
+    // the recogniser knows five exercises: it would reject every rep of one it was never trained on
+    this.recognizer = opts.recognizer?.model.classes.includes(exercise) ? opts.recognizer : null;
     this.gateTau = opts.gateTau ?? 0;
   }
 
@@ -164,6 +189,7 @@ export class PoseSession {
 
   /** After a pause of `pausedS` seconds: drop the half-seen rep and don't count the pause as workout time. */
   resumeAfterPause(pausedS: number) {
+    this.endHold();
     this.offset -= pausedS;
     this.fsm.interrupt();
     this.unusableSince = null;
@@ -182,10 +208,35 @@ export class PoseSession {
   }
 
   nextSet() {
+    this.endHold();
     this.set += 1;
     this.setReps = 0;
     this.fsm.interrupt();
     this.cues.reset();
+  }
+
+  /** Close the running hold, if there is one (next set, pause, end of the workout). */
+  endHold(): RepResult | null {
+    const h = this.hold?.finish();
+    return h ? this.addHold(h) : null;
+  }
+
+  private addHold(h: Hold): RepResult {
+    const share = (s: number) => s / h.holdS;
+    const conf = r2(h.frames ? h.confSum / h.frames : 0);
+    const scored = conf >= REP_MIN;
+    const faults: FaultCode[] = [];
+    if (scored && share(h.sagS) > FAULT_SHARE) faults.push("hip_sag");
+    if (scored && share(h.pikeS) > FAULT_SHARE) faults.push("hip_pike");
+    const rep: RepResult = {
+      n: this.reps.length + 1, set: this.set, score: scored ? scoreFaults(faults) : null, faults,
+      confidence: conf, scored, abstainReason: scored ? null : `Can't see your ${this.weakest} clearly`,
+      eccS: 0, conS: 0, rom: 0, t: r2(this.elapsed(h.end)), holdS: r2(h.holdS), goodS: r2(h.goodS),
+      features: { ...EMPTY_FEATURES, minAngle: r2(h.minLine), maxAngle: r2(h.maxLine), hipLineMin: r2(h.minLine) },
+    };
+    this.setReps += 1;
+    this.reps.push(rep);
+    return rep;
   }
 
   elapsed(t: number) {
@@ -203,7 +254,7 @@ export class PoseSession {
     const base: FrameOutput = {
       visible: false, message: null, badJoints: [], primary: null, state: this.fsm.state,
       setReps: this.setReps, totalReps: this.reps.length, rep: null, cue: null,
-      confidence: 0, weakest: null, lowConfidence: true, recognized: this.recognize(), vetoed: false,
+      confidence: 0, weakest: null, lowConfidence: true, recognized: this.recognize(), vetoed: false, partial: false, holdS: 0,
     };
     if (lms && lms.length >= 33) this.framesWithPose += 1;
     this.frameTimes.push(t);
@@ -221,15 +272,26 @@ export class PoseSession {
       this.unusableSince = lms && lms.length >= 33 ? this.unusableSince ?? t : null;
       base.message = v.reason;
       base.cue = this.cues.offer(v.reason, t, 4)?.text ?? null;
+      this.outOfPosition(base, t);
       return base;
     }
-    this.lastSeen = t;
     // hysteresis on side choice so the skeleton does not flip every frame
     this.otherSide = v.side !== this.side ? this.otherSide + 1 : 0;
     if (this.side === null || this.otherSide >= 10) { this.side = v.side; this.otherSide = 0; }
 
     const scaled = aspect === 1 ? lms! : lms!.map((p) => ({ ...p, x: p.x * aspect }));
     const raw = frameMetrics(this.exercise, scaled, this.side);
+    // floor exercises: standing, walking to the mat or sitting beside it is not part of the movement
+    const wrongPosture = def.posture?.(raw) ?? null;
+    if (wrongPosture) {
+      if (t - this.lastSeen > 1.5 && this.fsm.state !== "idle") this.fsm.interrupt();
+      base.message = wrongPosture;
+      base.cue = this.hold?.holding ? null : this.cues.offer(wrongPosture, t, 4)?.text ?? null;
+      base.confidence = r2(this.confEma);
+      this.outOfPosition(base, t);
+      return base;
+    }
+    this.lastSeen = t;
     const m: FrameMetrics = {
       primary: this.smooth("primary", raw.primary, t),
       torsoLean: this.smooth("torso", raw.torsoLean, t),
@@ -240,6 +302,9 @@ export class PoseSession {
       depth: this.smooth("depth", raw.depth, t),
       heelRise: this.smooth("heel", raw.heelRise, t),
       frontal: raw.frontal,
+      trunkSigned: this.smooth("trunk", raw.trunkSigned, t), shin: raw.shin === null ? null : this.smooth("shin", raw.shin, t),
+      ankle: raw.ankle === null ? null : this.smooth("ankle", raw.ankle, t),
+      trunkElev: raw.trunkElev, kneeDrop: raw.kneeDrop, kneeAngle: raw.kneeAngle, propped: raw.propped,
     };
     this.buf.push({ t, conf: 0, ...m });
     const keepFrom = t - (this.fsm.config.maxRepS + 2);
@@ -259,13 +324,14 @@ export class PoseSession {
       ...base, visible: true, primary: m.primary, confidence: r2(this.confEma), weakest: this.weakest, lowConfidence: low,
     };
     if (low) out.message = `Can't see your ${this.weakest} clearly`;
+    if (this.hold) return this.processHold(out, m, t, conf, low);
     // no form feedback from frames we don't trust
     const live = this.fsm.state === "idle" || low ? [] : def.liveChecks(m);
     out.badJoints = live.flatMap((f) => f.joints);
     let cue = live.length ? this.cues.offer(FAULT_INFO[live[0].code].cue, t, 2) : null;
 
     // someone we could see but not measure, already at the bottom: they are in the middle of a rep
-    if (this.unusableSince !== null && t - this.unusableSince >= 1) this.fsm.startMidRep(t, def.signal(m.primary));
+    if (!def.posture && this.unusableSince !== null && t - this.unusableSince >= 1) this.fsm.startMidRep(t, def.signal(m.primary));
     this.unusableSince = null;
     const ev = this.fsm.update(t, def.signal(m.primary));
     let veto = false;
@@ -313,14 +379,38 @@ export class PoseSession {
           : (this.setReps % 3 === 0 ? this.cues.offer("Good reps, keep going", t, 1) : null) ?? cue;
       }
     } else if (ev?.type === "partial" && !low) {
-      const partialCue = { squat: "Go lower", pushup: "Chest to the floor", curl: "Full range, all the way up",
-        press: "Press all the way up", lunge: "Drop the back knee" }[this.exercise];
-      cue = this.cues.offer(partialCue, t, 3) ?? cue;
+      out.partial = true;
+      cue = this.cues.offer(def.partialCue, t, 3) ?? cue;
     }
     out.cue = cue?.text ?? null;
     out.state = this.fsm.state;
     out.setReps = this.setReps;
     out.totalReps = this.reps.length;
+    return out;
+  }
+
+  /** The person is not in position: a running hold ends after a short grace time. */
+  private outOfPosition(out: FrameOutput, t: number) {
+    const h = this.hold?.update(t, null);
+    if (h) out.rep = this.addHold(h);
+    out.state = this.hold?.holding ? "bottom" : out.state;
+    out.holdS = this.hold?.seconds ?? 0;
+    out.setReps = this.setReps;
+    out.totalReps = this.reps.length;
+  }
+
+  private processHold(out: FrameOutput, m: FrameMetrics, t: number, conf: number, low: boolean): FrameOutput {
+    const hold = this.hold!;
+    const faults = EXERCISES[this.exercise].liveChecks(m);
+    hold.update(t, faults.length === 0 ? "good" : faults[0].code === "hip_sag" ? "sag" : "pike", m.primary, conf);
+    out.holdS = hold.seconds;
+    out.state = hold.holding ? "bottom" : "idle";
+    if (!low && hold.holding) {
+      out.badJoints = faults.flatMap((f) => f.joints);
+      const tens = Math.floor(hold.seconds / 10) * 10;
+      out.cue = (faults.length ? this.cues.offer(FAULT_INFO[faults[0].code].cue, t, 2)
+        : tens > 0 && hold.seconds - tens < 1 ? this.cues.offer(`${tens} seconds`, t, 1) : null)?.text ?? null;
+    }
     return out;
   }
 
@@ -330,6 +420,7 @@ export class PoseSession {
       set: r.set, score: r.score, faults: r.faults, ecc_s: r.eccS, con_s: r.conS,
       rom: r.rom, t: r.t, features: toApiFeatures(r.features),
       confidence: r.confidence, scored: r.scored, abstain_reason: r.abstainReason,
+      ...(r.holdS === undefined ? {} : { hold_s: r.holdS, good_s: r.goodS }),
     }));
   }
 }

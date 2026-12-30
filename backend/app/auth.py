@@ -163,6 +163,7 @@ async def delete_account(body: DeleteAccountIn, user: dict = Depends(current_use
         raise HTTPException(400, "Your password is not correct")
     db = get_db()
     await db.sessions.delete_many({"user_id": user["_id"]})
+    await db.routines.delete_many({"user_id": user["_id"]})
     await db.users.delete_one({"_id": user["_id"]})
     return Response(status_code=204)
 
@@ -175,6 +176,7 @@ EXPORT_REP_FIELDS = ["session_id", "exercise", "started_at", "set", "rep", "t", 
 async def export_data(user: dict = Depends(current_user), format: str = Query("json", pattern="^(json|csv)$")):
     """Everything stored about the user: the profile (no password hash) and all sessions with their reps."""
     sessions = await get_db().sessions.find({"user_id": user["_id"]}).sort("started_at", 1).to_list(None)
+    routines = await get_db().routines.find({"user_id": user["_id"]}, {"user_id": 0}).sort("created_at", 1).to_list(None)
     stamp = datetime.now(UTC).strftime("%Y%m%d")
     if format == "csv":
         buf = io.StringIO()
@@ -191,6 +193,7 @@ async def export_data(user: dict = Depends(current_user), format: str = Query("j
         "exported_at": datetime.now(UTC),
         "user": {k: user.get(k) for k in ("name", "email", "created_at")},
         "sessions": [{k: v for k, v in s.items() if k not in ("user_id",)} | {"_id": str(s["_id"])} for s in sessions],
+        "routines": [r | {"_id": str(r["_id"])} for r in routines],
         "note": "FormFit stores per-rep numbers only; no video or images are ever uploaded.",
     }
     return Response(json.dumps(jsonable_encoder(out, custom_encoder={ObjectId: str})), media_type="application/json",

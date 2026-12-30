@@ -1,8 +1,10 @@
 # Testing status
 
+Newest results: `TESTING_REPORT.md` (2026-12-30: backend 147, frontend 156, e2e 15).
+
 | Suite | Baseline 2026-12-19 | Now (2026-12-27) |
 |---|---|---|
-| Backend pytest | 55 | 120 pass |
+| Backend pytest | 55 | 121 pass |
 | Frontend vitest | 65 | 106 pass |
 | Playwright e2e | 2 | 11 pass, including axe-core accessibility rules |
 | oxlint warnings | 6 | 0 |

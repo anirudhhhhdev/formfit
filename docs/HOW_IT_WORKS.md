@@ -13,7 +13,7 @@ angle 82°, 1.3 s down, score 80" are sent to the server, which keeps your histo
 | In your browser | On the server |
 |---|---|
 | Camera, body points (MediaPipe) | Accounts and sign-in |
-| Angles, rep counter, 17 form rules, spoken cues | Second opinion from the form model |
+| Angles, rep counter, 30 form rules, spoken cues | Second opinion from the form model |
 | Exercise check (small neural network) | Checks whether reported numbers are plausible |
 | Temporary copy of the running workout | History, progress charts, personal bests |
 
@@ -54,8 +54,9 @@ nothing (`lib/workout-store.ts`, `lib/workout-sync.ts`).
 | 5. One Euro filter | Smooths shaky angles. It smooths a lot when you are still and little when you move fast, so it doesn't lag behind | `pose/angles.ts` |
 | 6. Rep counter | A state machine: top → down → bottom → top. Two separate thresholds stop shaking around one line from counting twice. It learns your own range from your last 5 reps, so shallow reps are found too | `pose/fsm.ts` |
 | 7. Tracking confidence | Visibility × steadiness, per picture and per rep. Below 0.5 a rep is counted but **not scored**: no answer is better than a made-up one | `pose/confidence.ts` |
+| 7b. Plank timer | A plank has no reps, so the time in position is measured instead | `pose/hold.ts` |
 | 8. Exercise check | A small temporal convolutional network (TCN), trained by me on synthetic movement, looks at the last 2 seconds. If it is at least 80% sure you are doing something else, the rep is set aside, and "Count anyway" brings it back | `pose/exercise.ts`, trained in `backend/cv/classify.py` |
-| 9. Form rules | 17 rules such as "torso leans more than 45° in a squat". Each costs points; the score is 100 minus the penalties | `pose/rules.ts` |
+| 9. Form rules | 30 rules such as "torso leans more than 45° in a squat". Each costs points; the score is 100 minus the penalties | `pose/rules.ts` |
 | 10. Form model | One scikit-learn model per exercise gives a second opinion. Trained **only on simulated reps**. It refuses to answer when a rep looks unlike its training data or it is unsure | `backend/app/services/form_model.py`, `backend/ml/` |
 | 11. Fatigue | Finds the rep from which you get slower and move less (change-point test). **Experimental**: only tested on simulated sets | `backend/app/services/analytics.py` |
 

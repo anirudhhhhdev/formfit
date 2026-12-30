@@ -2,7 +2,7 @@
 
 FormFit counts reps and checks exercise form in the browser (React + MediaPipe), with a FastAPI + MongoDB API.
 
-**Start every session here:** read `project/SESSION_HANDOFF.md`, then `project/NEXT_ACTIONS.md`, compare them with
+**Start every session here:** read `FORMFIT_PROGRESS.md`, then `project/SESSION_HANDOFF.md` and `project/NEXT_ACTIONS.md`, compare them with
 `git status`, `git log` and the live deployments, then carry on with the next unfinished task. Other state files in
 `project/`: status, plan, progress, tasks, decisions, deployment, testing, blockers, changelog.
 

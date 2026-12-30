@@ -52,6 +52,20 @@ export function WeeklyBars({ data }: { data: { label: string; reps: number }[] }
   );
 }
 
+export function MonthlyBars({ data }: { data: { label: string; days: number; minutes: number; reps: number }[] }) {
+  return (
+    <ResponsiveContainer width="100%" height={220}>
+      <BarChart data={data} margin={{ top: 8, right: 4, bottom: 0, left: -16 }}>
+        <CartesianGrid stroke={C.grid} vertical={false} />
+        <XAxis dataKey="label" {...axis} />
+        <YAxis {...axis} width={44} allowDecimals={false} />
+        <Tooltip {...tip} formatter={(v, name, p) => [`${v} (${p.payload.reps} reps, ${Math.round(p.payload.minutes)} min)`, name]} />
+        <Bar dataKey="days" name="Training days" fill={C.accent} radius={[2, 2, 0, 0]} maxBarSize={36} isAnimationActive={false} />
+      </BarChart>
+    </ResponsiveContainer>
+  );
+}
+
 export function ScoreTrend({ data }: { data: { label: string; score: number; model: number | null }[] }) {
   return (
     <ResponsiveContainer width="100%" height={220}>

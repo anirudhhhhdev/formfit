@@ -7,6 +7,7 @@ simulated reps can score real reps.
 
 FEATURES_VERSION = "features-v2"  # v2: aspect-corrected x, per-exercise feature subsets
 
+# exercises the classifier was trained on; the floor exercises (bridge, crunch, situp, plank) have rules only
 EXERCISES = ("squat", "pushup", "curl", "press", "lunge")
 
 FEATURES = (
@@ -22,6 +23,14 @@ FEATURES = (
     "elbow_drift_max",  # max angle between upper arm and torso (deg)
     "depth",            # (hip_y - knee_y) / thigh length at bottom; >0 means hip below knee
     "heel_rise",        # max heel lift as fraction of foot length
+)
+
+# Measured by newer browsers and used by the rules only: the classifier was never trained with them.
+# Missing when they could not be seen from the camera's position.
+EXTRA_FEATURES = (
+    "trunk_wobble",     # back-and-forth of the torso beyond going down and coming up once (deg)
+    "shin_max",         # front shin from vertical, knee ahead of the ankle (deg)
+    "ankle_min",        # smallest knee-ankle-toe angle (deg); shown, not judged
 )
 
 # Features each exercise's classifier actually uses. Measurements that do not describe the
@@ -51,7 +60,8 @@ FAULT_PENALTY = {
     "rushed_descent": 10, "no_lockout": 15, "hip_sag": 30, "hip_pike": 20,
     "shallow_pushup": 30, "elbow_drift": 25, "torso_swing": 25, "partial_extension": 20,
     "partial_curl": 20, "back_arch": 30, "short_press": 20, "torso_lean_lunge": 20,
-    "shallow_lunge": 30,
+    "shallow_lunge": 30, "unsteady": 15, "knee_forward": 15, "low_bridge": 30, "low_crunch": 25, "crunch_too_high": 15, "short_situp": 30,
+    "incomplete_lowering": 15,
 }
 
 FAULT_LABEL = {
@@ -61,6 +71,9 @@ FAULT_LABEL = {
     "elbow_drift": "Elbows drifting", "torso_swing": "Swinging torso", "partial_extension": "Partial extension",
     "partial_curl": "Partial curl", "back_arch": "Lower back arching", "short_press": "Press not locked out",
     "torso_lean_lunge": "Leaning forward", "shallow_lunge": "Lunge too shallow",
+    "unsteady": "Wobbling", "knee_forward": "Front knee far forward", "low_bridge": "Hips not high enough", "low_crunch": "Shoulders barely lifted",
+    "crunch_too_high": "Came up too far", "short_situp": "Not all the way up",
+    "incomplete_lowering": "Not all the way down",
 }
 
 

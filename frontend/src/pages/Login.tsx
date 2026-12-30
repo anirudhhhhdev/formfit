@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { DISCLAIMER } from "../components/Feedback";
+import { EXERCISE_LIST, FORM_CHECKS } from "../pose/rules";
 import { Logo } from "../components/Shell";
 import { useAuth } from "../lib/auth";
 
@@ -40,11 +41,11 @@ export default function Login() {
         <Link to="/" aria-label="FormFit home"><Logo /></Link>
         <div className="auth-copy">
           <h1>Count every rep.<br />Fix the ones that don't count.</h1>
-          <p>FormFit watches your squats, push-ups, curls and presses through the webcam, counts reps and calls out form faults as they happen. Video never leaves your computer.</p>
+          <p>FormFit watches your workout through the webcam, counts reps and calls out form faults as they happen. Video never leaves your computer.</p>
         </div>
         <ul className="auth-facts">
-          <li><b>5</b><span>exercises</span></li>
-          <li><b>17</b><span>form checks</span></li>
+          <li><b>{EXERCISE_LIST.length}</b><span>exercises</span></li>
+          <li><b>{FORM_CHECKS}</b><span>form checks</span></li>
           <li><b>0</b><span>frames uploaded</span></li>
         </ul>
         <p className="auth-disclaimer">{DISCLAIMER}</p>

@@ -117,3 +117,27 @@ kbd { padding: 1px 5px; border: 1px solid var(--line-2); border-radius: 3px; bac
 }
 .load-bar { position: absolute; left: var(--s4); right: var(--s4); bottom: var(--s4); padding: var(--s3); background: rgba(15, 16, 18, 0.88); border: 1px solid var(--line-2); border-radius: var(--r); font-size: 13px; }
 .load-bar progress { display: block; width: 100%; height: 8px; margin-bottom: var(--s2); accent-color: var(--accent); }
+
+/* one glance at the last movement: right, wrong, unfinished, not visible */
+.verdict { position: absolute; right: var(--s3); bottom: var(--s3); padding: 6px 12px; border-radius: var(--r); font-weight: 600; background: rgba(15, 16, 18, 0.85); border: 2px solid var(--muted); color: var(--ink); }
+.v-good { border-color: var(--good); }
+.v-fix { border-color: var(--bad); }
+.v-incomplete { border-color: var(--mid); }
+.v-unseen { border-style: dashed; }
+
+.why { flex-basis: 100%; font-size: 13px; }
+.why summary { cursor: pointer; color: var(--muted); padding: 4px 0; }
+.score-details ul { list-style: none; margin: 0; padding: 0; }
+.score-details li { display: grid; grid-template-columns: 18px 1fr; gap: 4px; padding: 3px 0; align-items: start; }
+.score-details li svg { margin-top: 3px; }
+.score-details .ok svg { color: var(--good); }
+.score-details .bad svg { color: var(--bad); }
+.score-details .advice { display: block; color: var(--mid); }
+.score-sum { margin: 0 0 var(--s2); }
+
+/* the routine being followed */
+.plan-strip { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); flex-wrap: wrap; margin-bottom: var(--s3); padding: var(--s2) var(--s3); border: 1px solid var(--line-2); border-radius: var(--r); background: var(--panel); }
+.plan-strip ol { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); list-style: none; margin: 0; padding: 0; color: var(--muted); }
+.plan-strip .now { color: var(--ink); border-bottom: 2px solid var(--accent); }
+.plan-strip .done { text-decoration: line-through; }
+.hud-goal { display: block; color: var(--ink-2); padding-bottom: var(--s3); font-size: 15px; }

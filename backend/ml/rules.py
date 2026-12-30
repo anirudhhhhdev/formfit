@@ -38,8 +38,32 @@ RULES = {
         ("shallow_lunge", lambda f: f["min_angle"] > 108),
         ("torso_lean_lunge", lambda f: f["torso_lean_max"] > 22),
         ("knee_valgus", lambda f: f["valgus_min"] < 0.8),
+        ("knee_forward", lambda f: f.get("shin_max", 0) > 45),
+        ("unsteady", lambda f: f.get("trunk_wobble", 0) > 12),
+    ],
+    # floor exercises: rules only, there is no classifier for them (ml/features.py EXERCISES)
+    "bridge": [
+        ("low_bridge", lambda f: f["max_angle"] < 160),
+        ("rushed_descent", lambda f: f["ecc_s"] < 0.4),
+    ],
+    "crunch": [
+        ("low_crunch", lambda f: f["rom"] < 14),
+        ("crunch_too_high", lambda f: 90 - (f["torso_lean_max"] - f["torso_sway"]) > 45),
+    ],
+    "situp": [
+        ("short_situp", lambda f: f["max_angle"] < 65),
+        ("incomplete_lowering", lambda f: f["min_angle"] > 20),
+        ("rushed_descent", lambda f: f["ecc_s"] < 0.6),
     ],
 }
+
+# Held exercises are timed, not counted. The browser reports a fault when the hips were out of line for more
+# than a fifth of the hold (frontend/src/pose/hold.ts).
+HOLD_FAULTS = {"plank": {"hip_sag", "hip_pike"}}
+
+# Every fault that can be reported for an exercise. These rules can't see piking hips, the browser can.
+EXERCISE_FAULTS = {ex: {code for code, _ in checks} for ex, checks in RULES.items()} | HOLD_FAULTS
+EXERCISE_FAULTS["pushup"].add("hip_pike")
 
 
 def evaluate(exercise: str, feats: dict) -> tuple[int, list[str]]:

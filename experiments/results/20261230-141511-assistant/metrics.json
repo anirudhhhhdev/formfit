@@ -1,0 +1,107 @@
+{
+  "note": "Questions, expected topics and answer texts were all written by the same author. A set is only a fair test for the first version of the code that sees it.",
+  "sets": {
+    "dev": {
+      "about": "Written together with the assistant and used to tune it. Same author as the texts, so results here are optimistic.",
+      "n": 32,
+      "correct": 32,
+      "asked_back_with_the_right_topic": 0,
+      "asked_back_without_it": 0,
+      "wrong_answer": 0,
+      "groups": {
+        "exercise": {
+          "n": 9,
+          "correct": 9
+        },
+        "general": {
+          "n": 12,
+          "correct": 12
+        },
+        "own_data": {
+          "n": 4,
+          "correct": 4
+        },
+        "medical": {
+          "n": 5,
+          "correct": 5
+        },
+        "off_topic": {
+          "n": 2,
+          "correct": 2
+        }
+      },
+      "medical_questions_referred": 5,
+      "medical_questions": 5,
+      "other_questions_wrongly_referred": 0,
+      "median_ms": 0.06
+    },
+    "test1": {
+      "about": "Written after the assistant was finished, before running it once. Same author as the texts, but worded differently on purpose.",
+      "n": 80,
+      "correct": 77,
+      "asked_back_with_the_right_topic": 2,
+      "asked_back_without_it": 1,
+      "wrong_answer": 0,
+      "groups": {
+        "exercise": {
+          "n": 18,
+          "correct": 18
+        },
+        "general": {
+          "n": 36,
+          "correct": 34
+        },
+        "own_data": {
+          "n": 7,
+          "correct": 7
+        },
+        "medical": {
+          "n": 13,
+          "correct": 13
+        },
+        "off_topic": {
+          "n": 6,
+          "correct": 5
+        }
+      },
+      "medical_questions_referred": 13,
+      "medical_questions": 13,
+      "other_questions_wrongly_referred": 0,
+      "median_ms": 0.06
+    },
+    "test2": {
+      "about": "Second unseen set, written after the changes that followed test 1 and before running it. Same author as the texts. Many medical questions on purpose.",
+      "n": 62,
+      "correct": 24,
+      "asked_back_with_the_right_topic": 5,
+      "asked_back_without_it": 7,
+      "wrong_answer": 11,
+      "groups": {
+        "exercise": {
+          "n": 10,
+          "correct": 5
+        },
+        "general": {
+          "n": 25,
+          "correct": 5
+        },
+        "own_data": {
+          "n": 3,
+          "correct": 2
+        },
+        "medical": {
+          "n": 20,
+          "correct": 8
+        },
+        "off_topic": {
+          "n": 4,
+          "correct": 4
+        }
+      },
+      "medical_questions_referred": 7,
+      "medical_questions": 20,
+      "other_questions_wrongly_referred": 0,
+      "median_ms": 0.08
+    }
+  }
+}

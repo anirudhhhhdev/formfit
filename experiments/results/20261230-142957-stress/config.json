@@ -1,0 +1,15 @@
+{
+  "name": "stress",
+  "task": "stress",
+  "manifests": [
+    "data/real_clips/manifest.json",
+    "data/real_clips/manifest_floor.json"
+  ],
+  "clips": [
+    "squat_fitnessscape_back",
+    "pub_pushup_088",
+    "crunch_straight_leg",
+    "bridge_wall"
+  ],
+  "workers": 4
+}

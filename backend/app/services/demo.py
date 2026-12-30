@@ -118,6 +118,15 @@ async def create_demo(db) -> dict:
     return await db.users.find_one({"email": EMAIL})
 
 
+DEMO_ROUTINES = [
+    {"name": "Full body", "days": [0, 3], "items": [
+        {"exercise": "squat", "sets": 3, "target": 10, "rest_s": 60}, {"exercise": "pushup", "sets": 3, "target": 8, "rest_s": 60},
+        {"exercise": "plank", "sets": 2, "target": 30, "rest_s": 45}]},
+    {"name": "Core and glutes", "days": [1, 5], "items": [
+        {"exercise": "bridge", "sets": 3, "target": 12, "rest_s": 45}, {"exercise": "crunch", "sets": 3, "target": 12, "rest_s": 45}]},
+]
+
+
 async def seed_demo(db, now: datetime | None = None) -> dict:
     """Replace the demo history. Returns {"sessions", "reps"}."""
     async with _lock:
@@ -130,6 +139,8 @@ async def seed_demo(db, now: datetime | None = None) -> dict:
         await db.sessions.insert_many(docs)
         # remove everything else the demo user has: the previous batch and anything visitors added
         await db.sessions.delete_many({"user_id": user["_id"], "seed_batch": {"$ne": batch}})
+        if not await db.routines.count_documents({"user_id": user["_id"]}):   # read-only for visitors
+            await db.routines.insert_many([{**r, "user_id": user["_id"], "created_at": now, "updated_at": now} for r in DEMO_ROUTINES])
         # also undo a changed name (the password, name and email cannot be changed through the API)
         await db.users.update_one({"_id": user["_id"]}, {"$set": {"demo_seeded_at": now, "name": NAME}})
         reps = sum(d["summary"]["total_reps"] for d in docs)

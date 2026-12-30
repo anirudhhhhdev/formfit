@@ -105,6 +105,8 @@ def test_demo_account_dashboard(page: Page):
     page.get_by_label("Main").get_by_role("link", name="Progress").click()
     expect(page.locator(".recharts-surface").first).to_be_visible(timeout=15_000)
     page.wait_for_timeout(800)
+    expect(page.get_by_test_id("suggestions")).to_be_visible()
+    expect(page.get_by_test_id("monthly").locator(".recharts-bar-rectangle").first).to_be_visible()
     shot(page, "03-progress.png")
     page.get_by_label("Main").get_by_role("link", name="History").click()
     expect(page.locator("table.sessions tbody tr").first).to_be_visible()

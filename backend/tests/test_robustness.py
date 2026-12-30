@@ -5,6 +5,7 @@ from datetime import UTC
 import numpy as np
 import pytest
 from app.config import Settings, _check_secret
+from app.db import db_problem
 from app.services import form_model as fm
 from app.services.analytics import detect_fatigue
 from ml import rules
@@ -253,3 +254,12 @@ def test_database_outage_answers_503_with_a_clear_message(client, monkeypatch, e
     r = client.post("/api/auth/login", json={"email": "outage@formfit.app", "password": "whatever-1234"})
     assert r.status_code == 503 and "database" in r.json()["detail"]
     assert "auth" not in r.text   # no internal details
+
+
+def test_logs_name_a_wrong_database_password_without_showing_it():
+    uri = "mongodb+srv://bob:s3cret@cluster0.example.net"
+    for e in (OperationFailure("bad auth : authentication failed", 8000),
+              ServerSelectionTimeoutError(f"{uri}: Authentication failed., full error: {{'code': 18}}")):
+        text = db_problem(e)
+        assert "bad auth" in text and "MONGO_URI" in text and "s3cret" not in text
+    assert db_problem(ServerSelectionTimeoutError(f"{uri}: timed out")) == "ServerSelectionTimeoutError"

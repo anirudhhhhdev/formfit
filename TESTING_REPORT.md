@@ -1,0 +1,62 @@
+# Testing report
+
+Run on 2026-12-30 on branch `claude/elegant-planck-9042u3`. Only things that were run are listed as passed.
+
+| Suite | What it checks | Result |
+|---|---|---|
+| Backend, pytest with a real MongoDB | API, accounts, workouts, routines, statistics, suggestions, models | 147 passed |
+| Frontend, Vitest | engine, rules, counter, timer, pages, assistant, worker fallbacks | 156 passed |
+| End to end, Playwright (real Chromium, fake camera playing a real squat clip) | whole journeys | 15 passed |
+| Linters: ruff, oxlint, TypeScript | code quality | clean |
+
+## Required scenarios
+
+"Real" = real video, "changed" = real video made harder by computer, "simulated" = computer-made body points.
+
+| Area | Scenario | How | Result |
+|---|---|---|---|
+| Pose | side and front view | real clips | works; front and rear views count worse |
+| | partial body, missing points | changed: lower 45% hidden | 0 reps counted, 0 judged, as intended |
+| | low light | changed: 25% and 8% light | 32 of 33, then **13 of 33**: near-darkness fails, the app warns |
+| | several people | changed: mirrored second person beside the first | 33 of 33. People walking in front were **not** tested |
+| Recognition | correct exercise | real and synthetic | see MODEL_EVALUATION.md |
+| | similar or unknown movement | real clips with the wrong exercise selected | few false reps, see MODEL_EVALUATION.md |
+| Counting | complete and partial reps | real and simulated | partial reps are reported, not counted |
+| | incomplete movement | simulated | "Not a full rep" |
+| | slow, 1.5 times, twice as fast | changed | 35, 30 and 29 of 33 |
+| Form | correct and faulty movement | simulated; every rule has a test on both sides of its limit | passed |
+| | against a coach's opinion on real people | - | **not tested, no recordings exist** |
+| | tracking lost, unclear picture | simulated and changed | no corrections, no score |
+| App | camera refused, no camera | end to end | clear message, can be tried again |
+| | start, stop, leaving the page | end to end | the camera is off at once |
+| | choosing exercises, following a routine | end to end | passed |
+| | saving, reload in the middle, offline finish | end to end | nothing is lost |
+| | dashboard and history | end to end and backend | passed |
+| | phone width (375 px) on every page | end to end | no sideways scrolling |
+| | video stays on the device | end to end: every request of a workout is recorded | only small number messages to our own API |
+| | accessibility rules (axe-core) and keyboard | end to end | passed |
+
+## Bugs found and fixed in this stage
+
+| Bug | Found by |
+|---|---|
+| Browsers on another domain could not save rep labels (`PUT` missing in the CORS list) | reading the code, then a test |
+| A floor exercise counted other movements as reps (up to 2.2 a minute) | real clips |
+| The assistant took "number" for numbness and "collapse forward" for an emergency | unseen question set |
+| The page redrew only 24–26 times a second while the model was working | measurement |
+| The sign-up page still said "5 exercises, 17 form checks" | end-to-end failure output |
+
+## Not tested
+
+- The live website: its database login is broken, see [project/BLOCKERS.md](project/BLOCKERS.md).
+- Real phones, and browsers other than Chromium.
+- Form scores on real people.
+
+## Run it yourself
+
+```bash
+cd backend && python -m pytest -q -n auto
+cd frontend && npx tsc -b --noEmit && npx vitest run && npx oxlint && npm run build
+bash e2e/run_e2e.sh
+python -m experiments.run --config experiments/configs/stress.json
+```

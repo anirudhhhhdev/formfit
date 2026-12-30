@@ -73,3 +73,11 @@ def test_evaluation_refuses_small_data_and_splits_by_person():
     r = evaluate(_rows(4, 10))["curl"]
     assert r["rules"]["roc_auc"] == 1.0 and r["retrained_leave_one_person_out"]["roc_auc"] > 0.95
     assert r["served_model"] == {"answered": 0.0, "n": 0}
+
+
+def test_a_page_on_another_domain_may_send_put(client):
+    """Regression: the allowed methods had no PUT, so saving rep labels failed without the Vercel proxy."""
+    from app.config import get_settings
+    origin = get_settings().cors_origins.split(",")[0].strip()
+    r = client.options("/api/sessions/x/labels", headers={"Origin": origin, "Access-Control-Request-Method": "PUT"})
+    assert r.status_code == 200 and "PUT" in r.headers["access-control-allow-methods"]

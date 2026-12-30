@@ -1,4 +1,5 @@
 import type { ExerciseId, FaultCode } from "../pose/rules";
+import type { SessionPlan } from "./plan";
 
 export type ModelStatus = "ok" | "uncertain" | "out_of_distribution" | "not_scored" | "unavailable";
 
@@ -14,6 +15,7 @@ export type Rep = {
   model_status?: ModelStatus;
   model_confidence?: number | null;
   model_ood?: string[];
+  hold_s?: number | null; good_s?: number | null;   // held exercises: seconds in position / with the hips in line
 };
 
 export type Fatigue = {
@@ -27,6 +29,7 @@ export type Summary = {
   top_faults: { code: FaultCode; count: number }[];
   scored_reps?: number; unscored_reps?: number; avg_confidence?: number | null;
   model_status_counts?: Partial<Record<ModelStatus, number>>;
+  holds?: number; hold_s?: number; good_hold_s?: number; best_hold_s?: number;
 };
 
 export type Session = {
@@ -37,6 +40,7 @@ export type Session = {
   sets?: { set: number; reps: number; avg_score: number | null; scored_reps?: number }[];
   reps?: Rep[];
   labels?: RepLabels;
+  plan?: SessionPlan;                // the target, when it was part of a routine
 };
 
 /** The user's own verdict per rep number; no faults = clean (components/LabelReps.tsx). */
@@ -46,13 +50,17 @@ export type Page<T> = { items: T[]; next_cursor: string | null };
 
 export type Overview = {
   weeks: number;
-  totals: { sessions: number; reps: number; clean_reps: number; avg_score: number | null; fatigue_sessions: number; demo_sessions?: number };
+  totals: { sessions: number; reps: number; minutes: number; clean_reps: number; avg_score: number | null; fatigue_sessions: number; demo_sessions?: number };
   weekly: { week: string; reps: number; sessions: number; minutes: number }[];
   daily: { day: string; exercise: ExerciseId; avg_score: number; avg_model_score: number | null; reps: number }[];
   faults: { code: FaultCode; exercise: ExerciseId; label: string; count: number }[];
   bests: { exercise: ExerciseId; sessions: number; total_reps: number; max_session_reps: number | null;
-    max_set_reps: number | null; best_avg_score: number | null; last: string; trend_per_week: number | null }[];
+    max_set_reps: number | null; max_hold_s?: number | null; best_avg_score: number | null; last: string; trend_per_week: number | null }[];
 };
+
+/** One of the server's suggestions with the numbers behind it (backend/app/services/suggestions.py). */
+export type Suggestion = { kind: string; title: string; why: string; exercise: ExerciseId | null; fault?: FaultCode };
+export type Month = { month: string; sessions: number; reps: number; minutes: number; active_days: number; avg_score: number | null };
 
 type Scores = { accuracy: number; f1_faulty: number; roc_auc: number | null; pr_auc_faulty?: number | null; ece?: number | null; brier?: number | null };
 

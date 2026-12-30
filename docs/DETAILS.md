@@ -15,7 +15,7 @@ For a plain-language explanation start with [HOW_IT_WORKS.md](HOW_IT_WORKS.md).
 | 6 | Rep segmentation | `pose/fsm.ts` | State machine `idle → top → down → bottom → top` on the smoothed primary angle, with a hysteresis gap, a minimum rep time and a stall timeout. It **adapts to the person**: the top threshold follows the median of their last 5 reps, and a dip that stops above the full-depth angle counts as a *shallow* rep (marked with a fault) when it is large enough. The press uses `180 − elbow angle` so every exercise starts "high". |
 | 7 | Tracking confidence | `pose/confidence.ts` | **Per frame:** `visibility score × jitter score`. The visibility score maps landmark visibility 0.3→0 and 0.8→1, averaging the minimum and the mean over the required joints. The jitter score comes from the second difference of the raw angle (EMA, α = 0.15): noise ≤ 2° → 1, ≥ 10° → 0. **Per rep:** `mean frame confidence × (0.2 + 0.8 × share of frames with a usable pose) × frame-rate factor` (5 fps → 0, 10 fps → 1). |
 | 8 | Per-rep features | `pose/engine.ts: aggregateRep` | min/max angle, ROM, eccentric/concentric time, max torso lean, torso sway, min hip line, min valgus ratio, max elbow drift, depth, heel rise. |
-| 9 | Rule score | `pose/rules.ts: evaluateRep` | 17 fault rules with fixed penalties: `score = 100 − Σ penalties`. The same rules drive the live cues and the red joints. |
+| 9 | Rule score | `pose/rules.ts: evaluateRep` | 30 rules (one list of checks per exercise) with fixed penalties: `score = 100 − Σ penalties`. The same rules drive the live cues and the red joints. |
 | 3b | Landmark guard | `pose/guard.ts` | Online repair before any geometry: undo left/right identity swaps, reject joints moving faster than 8 torso lengths/s (incorrect pose), hold joints hidden ≤ 0.6 s at their last trusted position with lowered visibility. |
 | 10 | Confidence-aware feedback | `pose/engine.ts`, `components/Stage.tsx` | Frame confidence < **0.4**: no live cues, no red joints, and the HUD says "Can't see your *knees* clearly". Rep confidence < **0.5** (or < 8 analysed frames/s): the rep is **counted but not scored** (`score: null`, `scored: false`, `abstain_reason`). |
 | 10b | Exercise recognition + false-rep gate | `pose/exercise.ts` | A temporal CNN on the last 2 s of normalised landmarks (15 fps) labels the movement (5 exercises or `other`). When the counter closes a rep and the TCN is ≥ 0.8 sure it was a different movement, the rep is set aside, not counted. A "Count anyway" button restores set-aside reps and turns the gate off for the session. |
@@ -173,6 +173,10 @@ Every session query filters by `user_id`. Errors are always `{"detail": ...}`.
 | PUT | `/api/sessions/{id}/labels` | The user's own verdict per rep, with consent; an empty list removes it |
 | DELETE | `/api/sessions/{id}` | Delete a session |
 | GET | `/api/stats/overview?weeks=&tz=` | Totals, weekly volume, daily scores, faults, bests, trends |
+| GET | `/api/stats/monthly?months=&tz=` | Workouts, active days, reps and minutes per month |
+| GET | `/api/stats/suggestions` | Up to four suggestions, each with the numbers behind it |
+| GET / POST | `/api/routines` | The user's routines / a new one (at most 20) |
+| PUT / DELETE | `/api/routines/{id}` | Change or remove one |
 | GET | `/api/model` | Model card, metrics summary (synthetic), thresholds, real-clip evaluation summary |
 
 Newer per-rep fields (all optional on input, so old clients keep working): `score` may be `null`, plus `confidence`,

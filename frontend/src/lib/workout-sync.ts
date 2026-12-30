@@ -38,7 +38,7 @@ async function push(localId: string): Promise<SyncResult> {
   let serverId = w.serverId;
   if (!serverId) {
     serverId = (await api<Session>("/api/sessions", {
-      method: "POST", json: { exercise: w.exercise, source: w.source, client_id: localId },
+      method: "POST", json: { exercise: w.exercise, source: w.source, client_id: localId, plan: w.plan },
     })).id;
     w = (await workouts.patch(localId, { serverId })) ?? w;
   }

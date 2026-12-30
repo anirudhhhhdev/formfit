@@ -86,6 +86,8 @@ async def create_session(body: SessionCreate, request: Request, response: Respon
     }
     if body.client_id:
         doc["client_id"] = body.client_id
+    if body.plan:   # copied into the session, so the history stays right if the routine changes
+        doc["plan"] = body.plan.model_dump()
     try:
         res = await db.sessions.insert_one(doc)
     except DuplicateKeyError:  # two retries raced: return the one that won

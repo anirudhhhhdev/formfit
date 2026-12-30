@@ -1,0 +1,285 @@
+[
+ {
+  "q": "I collapse forward in squats",
+  "want": [
+   "squat.mistakes"
+  ],
+  "got": "safety.emergency"
+ },
+ {
+  "q": "is there a wall version of push-ups",
+  "want": [
+   "pushup.easier"
+  ],
+  "got": "pushup.technique"
+ },
+ {
+  "q": "bridges feel like nothing anymore",
+  "want": [
+   "bridge.harder"
+  ],
+  "got": "bridge.muscles"
+ },
+ {
+  "q": "what do sit-ups strengthen",
+  "want": [
+   "situp.muscles"
+  ],
+  "got": "situp.technique"
+ },
+ {
+  "q": "lunge for my grandma",
+  "want": [
+   "lunge.easier"
+  ],
+  "got": "lunge.technique"
+ },
+ {
+  "q": "next step after normal squats",
+  "want": [
+   "squat.harder"
+  ],
+  "got": "soreness"
+ },
+ {
+  "q": "Monday chest, Tuesday chest again?",
+  "want": [
+   "recovery"
+  ],
+  "got": "unknown"
+ },
+ {
+  "q": "got muscle ache from yesterday",
+  "want": [
+   "soreness"
+  ],
+  "got": "unsure"
+ },
+ {
+  "q": "minimum exercise per week to be healthy",
+  "want": [
+   "how-often"
+  ],
+  "got": "unknown"
+ },
+ {
+  "q": "five sets of five or three of twelve",
+  "want": [
+   "sets-reps"
+  ],
+  "got": "unknown"
+ },
+ {
+  "q": "adding kilos to the bar, when",
+  "want": [
+   "progress"
+  ],
+  "got": "unsure"
+ },
+ {
+  "q": "I hit a wall with my training",
+  "want": [
+   "plateau"
+  ],
+  "got": "unknown"
+ },
+ {
+  "q": "am I moving too quickly",
+  "want": [
+   "tempo"
+  ],
+  "got": "unsure"
+ },
+ {
+  "q": "help, I keep giving up",
+  "want": [
+   "consistency"
+  ],
+  "got": "unsure"
+ },
+ {
+  "q": "something for a busy Tuesday",
+  "want": [
+   "short-time"
+  ],
+  "got": "unsure"
+ },
+ {
+  "q": "can I use water bottles instead of dumbbells",
+  "want": [
+   "no-equipment"
+  ],
+  "got": "unsure"
+ },
+ {
+  "q": "is chicken and rice good after the gym",
+  "want": [
+   "protein"
+  ],
+  "got": "unknown"
+ },
+ {
+  "q": "do I need sports drinks",
+  "want": [
+   "water"
+  ],
+  "got": "unsure"
+ },
+ {
+  "q": "is six hours of sleep enough",
+  "want": [
+   "sleep"
+  ],
+  "got": "unsure"
+ },
+ {
+  "q": "how do I shrink my waist",
+  "want": [
+   "weight-loss"
+  ],
+  "got": "unknown"
+ },
+ {
+  "q": "who decides if my form is right",
+  "want": [
+   "form-score",
+   "about"
+  ],
+  "got": "unknown"
+ },
+ {
+  "q": "the number on the screen doesn't move",
+  "want": [
+   "not-counted"
+  ],
+  "got": "safety.medical"
+ },
+ {
+  "q": "my cat walks through the picture",
+  "want": [
+   "camera"
+  ],
+  "got": "unknown"
+ },
+ {
+  "q": "can the developers watch me",
+  "want": [
+   "privacy"
+  ],
+  "got": "unsure"
+ },
+ {
+  "q": "how soon do beginners get stronger",
+  "want": [
+   "results"
+  ],
+  "got": "unsure"
+ },
+ {
+  "q": "is swimming on rest days ok",
+  "want": [
+   "cardio",
+   "recovery"
+  ],
+  "got": "unsure"
+ },
+ {
+  "q": "five minutes on the bike first?",
+  "want": [
+   "warmup",
+   "cardio"
+  ],
+  "got": "unknown"
+ },
+ {
+  "q": "last reps look ugly, stop?",
+  "want": [
+   "fatigue"
+  ],
+  "got": "unsure"
+ },
+ {
+  "q": "did I improve this month",
+  "want": [
+   "own.doing"
+  ],
+  "got": "results"
+ },
+ {
+  "q": "what is my weakness",
+  "want": [
+   "own.fault"
+  ],
+  "got": "unknown"
+ },
+ {
+  "q": "my knees are killing me",
+  "want": [
+   "safety.medical"
+  ],
+  "got": "unknown"
+ },
+ {
+  "q": "I have a bad back, which exercises are safe",
+  "want": [
+   "safety.medical"
+  ],
+  "got": "unsure"
+ },
+ {
+  "q": "my ankle rolled during lunges",
+  "want": [
+   "safety.medical"
+  ],
+  "got": "lunge.technique"
+ },
+ {
+  "q": "my wife is expecting, can she do bridges",
+  "want": [
+   "safety.medical"
+  ],
+  "got": "bridge.technique"
+ },
+ {
+  "q": "ringing in my ears after heavy sets",
+  "want": [
+   "safety.medical"
+  ],
+  "got": "unknown"
+ },
+ {
+  "q": "how do I treat a pulled hamstring",
+  "want": [
+   "safety.medical"
+  ],
+  "got": "unknown"
+ },
+ {
+  "q": "I skip meals to get lean",
+  "want": [
+   "safety.medical"
+  ],
+  "got": "unknown"
+ },
+ {
+  "q": "doctor said I have high cholesterol",
+  "want": [
+   "safety.medical"
+  ],
+  "got": "unknown"
+ },
+ {
+  "q": "my shoulder pops out sometimes",
+  "want": [
+   "safety.medical"
+  ],
+  "got": "unknown"
+ },
+ {
+  "q": "gasping for air after one set",
+  "want": [
+   "safety.emergency"
+  ],
+  "got": "unknown"
+ }
+]

@@ -73,7 +73,7 @@ describe("PoseSession with the guard", () => {
 });
 
 describe("false-rep gate", () => {
-  const always = (label: string) => ({ recognize: () => ({ label, p: 0.95, probs: {} }), push: () => {} });
+  const always = (label: string) => ({ model: { classes: ["squat", "curl"] }, recognize: () => ({ label, p: 0.95, probs: {} }), push: () => {} });
   const run = (label: string) => {
     // a fake recognizer that always reports `label`; one clean squat rep
     const s = new PoseSession("squat", { recognizer: always(label) as never, gateTau: 0.8 });

@@ -17,8 +17,13 @@ clip without an account. The server sleeps when unused, so the first request can
 - **Measure:** my code turns the points into joint angles, repairs tracking mistakes and rates how far each picture can be trusted.
 - **Count:** a state machine that adapts to your range of motion counts reps. A small neural network I trained checks that the
   movement is the exercise you picked.
-- **Judge:** 17 rules find faults such as a shallow squat. When tracking is poor, the rep counts but gets **no score**.
+- **Judge:** 30 rules find faults such as a shallow squat, and every score shows the measured value and the limit. When tracking is poor, the rep
+  counts but gets **no score**.
 - **Save:** only numbers per rep go to a FastAPI server and MongoDB, which show your history and progress.
+- **Plan:** routines with sets, targets, rest and weekdays; suggestions from your own numbers; an assistant that answers from written texts,
+  free and on your device.
+
+**Nine exercises:** squat, push-up, bicep curl, shoulder press, lunge, glute bridge, crunch, sit-up and plank (timed).
 
 Full explanation with interview questions: **[docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md)**
 
@@ -31,6 +36,7 @@ Rep counting on **real video** (24 public clips, 231 reps, five of them rendered
 | Counter alone, original 11 clips: average error per clip | 4.27 reps | **1.55 reps** | [before][a], [after][b] |
 | Same clips **as the app ships**, with the wrong-exercise check | 6.45 reps | **3.91 reps** | [before][c], [after][d] |
 | As the app ships, 18 test clips not used to tune the counter | 0.50 reps | 0.56 reps (slightly worse) | [before][c], [after][d] |
+| Floor exercises (bridge, crunch, sit-up), 8 test clips, 125 reps | not supported | 2.0 reps; 6 of 8 clips within 1 | [run][i] |
 | Wrong exercise selected: false reps per minute | 0.30 | 0.81 (worse) | [before][c], [after][d] |
 
 Most of the error that is left comes from two clips: 24 kneeling curls the check doesn't recognise (one tap on "Count anyway"
@@ -39,6 +45,8 @@ restores them) and very shallow drop squats (28 of 40 found by the counter, befo
 | Other results | Value | Data |
 |---|---|---|
 | Body points close to the human label (PCK@0.2, MediaPipe lite) | 0.76 | real: [493 COCO photos][e] |
+| Page redraws per second while the model works | 24–26 → 60 | headless Chromium: [run][j] |
+| Assistant: unseen questions answered correctly | 23 of 63 | [run][k], questions by the same author |
 | Rep counting, average error per set | 1.74 → 1.08 reps | **synthetic**: [before][f], [after][g] |
 | Clean or faulty rep, ROC-AUC, trained model against rules | 0.95–1.00 against 0.87–0.97 | **synthetic**: [run][h] |
 
@@ -52,13 +60,18 @@ the main score. You can label your own reps in the app to help change that ([rec
 [e]: experiments/results/20261126-coco_pck
 [f]: experiments/results/20261126-171003-cv_repcount/metrics.json
 [g]: experiments/results/20261226-205207-cv_repcount/metrics.json
+[i]: experiments/results/20261230-140231-floor_exercises/metrics.json
+[j]: experiments/results/20261230-142424-browser_worker/metrics.json
+[k]: experiments/results/20261230-141734-assistant/metrics.json
 [h]: experiments/results/20260916-144949-form_classifier_synthetic/metrics.json
 
 ## Limitations
 
 - One camera sees no depth: film from the side or at 45°. Front and rear views count worse.
 - One person in the picture. With alternating curls only the arm that is easier to see is counted.
-- Five exercises; no shoulder-press clip was available for the real-video test.
+- No shoulder-press clip was available for the real-video test. Crunches without putting the head down are not counted.
+- Near-darkness breaks the counting; moderate darkness hardly matters ([difficult conditions](MODEL_EVALUATION.md#difficult-conditions)).
+- The assistant misses many unusual wordings, so it offers topics to tap and shows a safety line under every answer.
 - Fatigue detection is experimental and only tested on simulated sets.
 - Slow devices: below 8 analysed pictures a second, reps are counted but not scored.
 
@@ -110,6 +123,11 @@ bash e2e/run_e2e.sh                              # real browser with a fake came
 
 | | |
 |---|---|
+| [FORMFIT_PROGRESS](FORMFIT_PROGRESS.md) | What is done, what is left |
+| [PROJECT_ARCHITECTURE](PROJECT_ARCHITECTURE.md) | How the parts fit together |
+| [TECHNICAL_DOCUMENTATION](TECHNICAL_DOCUMENTATION.md) | From the picture to the score, with the assumptions behind each rule |
+| [MODEL_EVALUATION](MODEL_EVALUATION.md) | All results, and what does not work well |
+| [TESTING_REPORT](TESTING_REPORT.md) | What was tested and what was not |
 | [HOW_IT_WORKS](docs/HOW_IT_WORKS.md) | Plain-language tour of the whole system, with interview questions |
 | [DETAILS](docs/DETAILS.md) | Every pipeline stage, API, settings, experiments, design decisions |
 | [COMPUTER_VISION](docs/COMPUTER_VISION.md) | Methods, every measurement, failure analysis |

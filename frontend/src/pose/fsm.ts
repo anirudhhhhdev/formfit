@@ -28,6 +28,7 @@ export type FsmConfig = {
   maxRepS: number;      // a rep that takes longer than this is abandoned
   partialMinDrop: number; // a return to top after dropping at least this much = partial rep (cue only)
   shallowDrop: number;  // a dip of at least this many degrees counts as a (shallow) rep; 0 = never
+  topMargin: number;    // the learned top threshold sits this far below the user's usual top
 };
 
 /** The user's own range for one exercise, learned from counted reps. */
@@ -51,9 +52,9 @@ export type FsmEvent =
 
 export const DEFAULT_FSM: FsmConfig = {
   top: 155, bottom: 110, hysteresis: 8, minRepS: 0.6, maxRepS: 12, partialMinDrop: 20, shallowDrop: 0,
+  topMargin: 12,
 };
 
-const TOP_MARGIN = 12;     // the learned top threshold sits this far below the user's usual top
 const TOP_MAX_SHIFT = 25;  // ... but never more than this below the default threshold
 const RANGE_SHARE = 0.4;   // a shallow rep must cover this share of the user's usual range
 const SHALLOW_TIME = 0.6;  // a shallow rep travels less, so it may be this much shorter than minRepS
@@ -104,8 +105,8 @@ export class RepFsm {
   /** The top threshold in use: the default, or lower for users who don't extend that far. */
   get topAt(): number {
     const r = this.range;
-    const { top } = this.cfg;
-    return r ? Math.min(top, Math.max(top - TOP_MAX_SHIFT, r.top - TOP_MARGIN)) : top;
+    const { top, topMargin } = this.cfg;
+    return r ? Math.min(top, Math.max(top - TOP_MAX_SHIFT, r.top - topMargin)) : top;
   }
 
   /** The smallest dip that counts as a rep right now (Infinity when shallow reps are off). */

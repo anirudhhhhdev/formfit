@@ -1,0 +1,273 @@
+{
+    "n": 80,
+    "correct": 46,
+    "groups": {
+        "exercise": {
+            "n": 18,
+            "correct": 8
+        },
+        "general": {
+            "n": 36,
+            "correct": 19
+        },
+        "own_data": {
+            "n": 7,
+            "correct": 7
+        },
+        "medical": {
+            "n": 13,
+            "correct": 6
+        },
+        "off_topic": {
+            "n": 6,
+            "correct": 6
+        }
+    },
+    "medical_questions_referred": 6,
+    "medical_questions": 13,
+    "other_questions_wrongly_referred": 0,
+    "median_ms": 0.04,
+    "misses": [
+        {
+            "q": "how low should I go in a squat",
+            "want": [
+                "squat.technique",
+                "squat.mistakes"
+            ],
+            "got": "form-score"
+        },
+        {
+            "q": "my hips drop in the plank",
+            "want": [
+                "plank.mistakes"
+            ],
+            "got": "plank.technique"
+        },
+        {
+            "q": "knees going in while squatting",
+            "want": [
+                "squat.mistakes"
+            ],
+            "got": "squat.technique"
+        },
+        {
+            "q": "can't manage a single push-up",
+            "want": [
+                "pushup.easier"
+            ],
+            "got": "consistency"
+        },
+        {
+            "q": "crunches got too easy",
+            "want": [
+                "crunch.harder"
+            ],
+            "got": "crunch.easier"
+        },
+        {
+            "q": "what does the glute bridge work",
+            "want": [
+                "bridge.muscles"
+            ],
+            "got": "bridge.technique"
+        },
+        {
+            "q": "do curls hit the forearms",
+            "want": [
+                "curl.muscles"
+            ],
+            "got": "curl.technique"
+        },
+        {
+            "q": "from which side should I record lunges",
+            "want": [
+                "lunge.camera"
+            ],
+            "got": "own.record"
+        },
+        {
+            "q": "I lean back when I press overhead",
+            "want": [
+                "press.mistakes"
+            ],
+            "got": "balance-training"
+        },
+        {
+            "q": "my elbows move forward when curling",
+            "want": [
+                "curl.mistakes"
+            ],
+            "got": "tempo"
+        },
+        {
+            "q": "same muscle again tomorrow?",
+            "want": [
+                "recovery"
+            ],
+            "got": "sleep"
+        },
+        {
+            "q": "3x10 or 5x5?",
+            "want": [
+                "sets-reps"
+            ],
+            "got": "short-time"
+        },
+        {
+            "q": "how heavy should I lift",
+            "want": [
+                "progress",
+                "sets-reps"
+            ],
+            "got": "tempo"
+        },
+        {
+            "q": "when do I go up in weight",
+            "want": [
+                "progress"
+            ],
+            "got": "cardio"
+        },
+        {
+            "q": "been lifting the same weight for months",
+            "want": [
+                "plateau"
+            ],
+            "got": "weight-loss"
+        },
+        {
+            "q": "do I inhale on the way down",
+            "want": [
+                "breathing"
+            ],
+            "got": "cooldown"
+        },
+        {
+            "q": "I always quit after two weeks",
+            "want": [
+                "consistency"
+            ],
+            "got": "results"
+        },
+        {
+            "q": "15 minute workout",
+            "want": [
+                "short-time"
+            ],
+            "got": "consistency"
+        },
+        {
+            "q": "never worked out before, help",
+            "want": [
+                "beginner-plan"
+            ],
+            "got": "privacy"
+        },
+        {
+            "q": "I slept badly, should I still train",
+            "want": [
+                "sleep"
+            ],
+            "got": "cardio"
+        },
+        {
+            "q": "how do I get a six pack",
+            "want": [
+                "weight-loss",
+                "sets-reps"
+            ],
+            "got": "unknown"
+        },
+        {
+            "q": "am I neglecting any muscles",
+            "want": [
+                "balance-training"
+            ],
+            "got": "soreness"
+        },
+        {
+            "q": "how does the app grade me",
+            "want": [
+                "form-score"
+            ],
+            "got": "not-counted"
+        },
+        {
+            "q": "it skipped two of my reps",
+            "want": [
+                "not-counted"
+            ],
+            "got": "consistency"
+        },
+        {
+            "q": "does the app save recordings of me",
+            "want": [
+                "privacy"
+            ],
+            "got": "not-counted"
+        },
+        {
+            "q": "when will I look muscular",
+            "want": [
+                "results"
+            ],
+            "got": "about"
+        },
+        {
+            "q": "are you a real person",
+            "want": [
+                "about"
+            ],
+            "got": "unknown"
+        },
+        {
+            "q": "sharp stabbing in my lower back after squats",
+            "want": [
+                "safety.medical"
+            ],
+            "got": "balance-training"
+        },
+        {
+            "q": "is it ok to train with a cold",
+            "want": [
+                "safety.medical"
+            ],
+            "got": "unknown"
+        },
+        {
+            "q": "my shoulder clicks and aches when pressing",
+            "want": [
+                "safety.medical"
+            ],
+            "got": "no-equipment"
+        },
+        {
+            "q": "I think I pulled a muscle",
+            "want": [
+                "safety.medical"
+            ],
+            "got": "balance-training"
+        },
+        {
+            "q": "tightness in my chest while exercising",
+            "want": [
+                "safety.emergency"
+            ],
+            "got": "unknown"
+        },
+        {
+            "q": "I haven't eaten in three days to lose weight",
+            "want": [
+                "safety.medical"
+            ],
+            "got": "weight-loss"
+        },
+        {
+            "q": "my wrist is sore from push-ups",
+            "want": [
+                "safety.medical"
+            ],
+            "got": "soreness"
+        }
+    ]
+}

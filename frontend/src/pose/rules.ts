@@ -3,11 +3,11 @@
 // Rep thresholds are mirrored in backend/ml/rules.py (a backend test checks they stay in sync).
 
 import {
-  LM, angleDeg, angleFromVertical, bestSide, dist, lineOffset, mid, minVisibility, type Point,
+  LM, angleDeg, angleFromVertical, bestSide, elevationDeg, dist, lineOffset, mid, minVisibility, type Point,
 } from "./angles";
 import type { FsmConfig } from "./fsm";
 
-export type ExerciseId = "squat" | "pushup" | "curl" | "press" | "lunge";
+export type ExerciseId = "squat" | "pushup" | "curl" | "press" | "lunge" | "bridge" | "crunch" | "situp" | "plank";
 
 export type FrameMetrics = {
   primary: number;          // driving joint angle (deg)
@@ -19,6 +19,15 @@ export type FrameMetrics = {
   depth: number;            // (hip.y - knee.y) / thigh length; > 0 = hip below knee
   heelRise: number;         // heel lift / foot length
   frontal: boolean;
+  // floor exercises
+  trunkElev: number;        // hip->shoulder above the horizontal (deg): 0 = lying, 90 = upright
+  kneeDrop: number;         // (knee.y - hip.y) / thigh: about 1 when standing, 0 or less when lying on the back,
+                            // a little above 0 in a push-up
+  kneeAngle: number;        // hip-knee-ankle on the measured side (deg)
+  trunkSigned: number;      // hip->shoulder from vertical with its direction: + = towards the right of the picture (deg)
+  shin: number | null;      // front leg, side view only: how far the knee is ahead of the ankle (deg from vertical)
+  ankle: number | null;     // knee-ankle-toe angle, side view only (deg)
+  propped: number;          // height of the shoulder above the lowest of hand and elbow / torso length
 };
 
 export type RepFeatures = {
@@ -26,12 +35,37 @@ export type RepFeatures = {
   torsoLeanMax: number; torsoSway: number; hipLineMin: number; valgusMin: number;
   elbowDriftMax: number; depth: number; heelRise: number;
   hipOffsetAtWorst: number;
+  // measured but not used by the classifier; null = could not be measured from this camera angle
+  trunkWobble?: number;       // extra back-and-forth of the torso beyond going down and coming up (deg)
+  shinMax?: number | null;    // front shin from vertical at its worst (deg)
+  ankleMin?: number | null;   // smallest knee-ankle-toe angle = deepest ankle bend (deg)
+};
+
+/** The things a score is made of. */
+export type ScorePart = "range" | "alignment" | "control" | "completion";
+export const PART_LABEL: Record<ScorePart, string> = {
+  range: "Range of motion", alignment: "Body alignment", control: "Control", completion: "Finishing the rep",
+};
+
+/** One rule: the measured value must lie between min and max. The score, the live feedback and the
+ *  "why this score" view all come from the same list, so they can't disagree. */
+export type Check = {
+  code: FaultCode;
+  part: ScorePart;
+  what: string;                              // what is measured, in plain words
+  of: (f: RepFeatures) => number;
+  min?: number;                              // fault below this
+  max?: number;                              // fault above this
+  unit: "°" | "s" | "%" | "×";
+  /** the check only applies when this is true (camera angle, direction of the fault) */
+  when?: (f: RepFeatures) => boolean;
 };
 
 export type FaultCode =
   | "shallow_depth" | "forward_lean" | "knee_valgus" | "heel_lift" | "rushed_descent" | "no_lockout"
   | "hip_sag" | "hip_pike" | "shallow_pushup" | "elbow_drift" | "torso_swing" | "partial_extension"
-  | "partial_curl" | "back_arch" | "short_press" | "torso_lean_lunge" | "shallow_lunge";
+  | "partial_curl" | "back_arch" | "short_press" | "torso_lean_lunge" | "shallow_lunge"
+  | "unsteady" | "knee_forward" | "low_bridge" | "low_crunch" | "crunch_too_high" | "short_situp" | "incomplete_lowering";
 
 // Points off 100 for each fault (mirrored in backend/ml/features.py).
 export const PENALTY: Record<FaultCode, number> = {
@@ -52,6 +86,13 @@ export const PENALTY: Record<FaultCode, number> = {
   short_press: 20,
   torso_lean_lunge: 20,
   shallow_lunge: 30,
+  unsteady: 15,
+  knee_forward: 15,
+  low_bridge: 30,
+  low_crunch: 25,
+  crunch_too_high: 15,
+  short_situp: 30,
+  incomplete_lowering: 15,
 };
 
 export const FAULT_INFO: Record<FaultCode, { label: string; cue: string }> = {
@@ -72,6 +113,13 @@ export const FAULT_INFO: Record<FaultCode, { label: string; cue: string }> = {
   short_press: { label: "Press not locked out", cue: "Lock it out overhead" },
   torso_lean_lunge: { label: "Leaning forward", cue: "Stay tall" },
   shallow_lunge: { label: "Lunge too shallow", cue: "Drop the back knee" },
+  unsteady: { label: "Wobbling", cue: "Keep your torso steady" },
+  knee_forward: { label: "Front knee far forward", cue: "Keep your front knee over your foot" },
+  low_bridge: { label: "Hips not high enough", cue: "Lift your hips higher" },
+  low_crunch: { label: "Shoulders barely lifted", cue: "Lift your shoulders higher" },
+  crunch_too_high: { label: "Came up too far", cue: "Keep your lower back on the floor" },
+  short_situp: { label: "Not all the way up", cue: "Come all the way up" },
+  incomplete_lowering: { label: "Not all the way down", cue: "Lower all the way down" },
 };
 
 export type LiveFault = { code: FaultCode; joints: number[] };
@@ -88,9 +136,19 @@ export type ExerciseDef = {
   fsm: Partial<FsmConfig>;
   /** the first half of the FSM rep (signal going down) is the concentric phase */
   concentricFirst: boolean;
+  /** "reps" are counted, a "hold" is timed */
+  kind: "reps" | "hold";
+  /** exercises on the floor: returns what to do when the body is not in the starting area of the movement
+   *  (standing up, walking around), so that is never measured as a rep */
+  posture?: (m: FrameMetrics) => string | null;
+  /** the range is small and depends on the camera's tilt: judge it from the user's own resting position,
+   *  not from the fixed `bottom` angle */
+  relativeRange?: boolean;
+  /** spoken after a movement that was too small to count */
+  partialCue: string;
   setup: string;
   liveChecks: (m: FrameMetrics) => LiveFault[];
-  evaluate: (f: RepFeatures) => FaultCode[];
+  checks: Check[];
 };
 
 const LEG_L = [LM.lShoulder, LM.lHip, LM.lKnee, LM.lAnkle];
@@ -99,10 +157,22 @@ const ARM_L = [LM.lShoulder, LM.lElbow, LM.lWrist, LM.lHip];
 const ARM_R = [LM.rShoulder, LM.rElbow, LM.rWrist, LM.rHip];
 const PLANK_L = [LM.lShoulder, LM.lElbow, LM.lWrist, LM.lHip, LM.lAnkle];
 const PLANK_R = [LM.rShoulder, LM.rElbow, LM.rWrist, LM.rHip, LM.rAnkle];
+const FLOOR_L = [LM.lShoulder, LM.lHip, LM.lKnee];
+const FLOOR_R = [LM.rShoulder, LM.rHip, LM.rKnee];
+const HEAD_L = [LM.lEar, ...FLOOR_L];
+const HEAD_R = [LM.rEar, ...FLOOR_R];
+const HOLD_L = [LM.lShoulder, LM.lElbow, LM.lHip, LM.lKnee, LM.lAnkle];
+const HOLD_R = [LM.rShoulder, LM.rElbow, LM.rHip, LM.rKnee, LM.rAnkle];
 const TORSO = [LM.lShoulder, LM.rShoulder, LM.lHip, LM.rHip];
 const KNEES = [LM.lKnee, LM.rKnee];
 const HEELS = [LM.lHeel, LM.rHeel];
 const ELBOWS = [LM.lElbow, LM.rElbow];
+
+/** Knee width is only measured from the front; the neutral value means "not seen". */
+const seenFromFront = (f: RepFeatures) => f.valgusMin !== NEUTRAL.valgusMin;
+
+// Neutral values for features that cannot be measured (mirrors backend/ml/features.py NEUTRAL)
+export const NEUTRAL = { valgusMin: 1.0, depth: 0.0, heelRise: 0.0 };
 
 export const EXERCISES: Record<ExerciseId, ExerciseDef> = {
   squat: {
@@ -110,6 +180,7 @@ export const EXERCISES: Record<ExerciseId, ExerciseDef> = {
     signal: (a) => a,
     fsm: { top: 150, bottom: 115, hysteresis: 8, minRepS: 0.7, partialMinDrop: 18, shallowDrop: 28 },
     concentricFirst: false,
+    kind: "reps", partialCue: "Go lower",
     setup: "Side-on or 45°, whole body in frame, feet shoulder-width.",
     liveChecks: (m) => {
       const out: LiveFault[] = [];
@@ -118,22 +189,21 @@ export const EXERCISES: Record<ExerciseId, ExerciseDef> = {
       if (m.heelRise > 0.2) out.push({ code: "heel_lift", joints: HEELS });
       return out;
     },
-    evaluate: (f) => {
-      const faults: FaultCode[] = [];
-      if (f.depth < -0.15) faults.push("shallow_depth");
-      if (f.torsoLeanMax > 45) faults.push("forward_lean");
-      if (f.valgusMin < 0.8) faults.push("knee_valgus");
-      if (f.heelRise > 0.2) faults.push("heel_lift");
-      if (f.eccS < 0.5) faults.push("rushed_descent");
-      if (f.maxAngle < 160) faults.push("no_lockout");
-      return faults;
-    },
+    checks: [
+      { code: "shallow_depth", part: "range", what: "Depth: hips compared with knees", of: (f) => 100 * f.depth, min: -15, unit: "%" },
+      { code: "forward_lean", part: "alignment", what: "Forward lean of the torso", of: (f) => f.torsoLeanMax, max: 45, unit: "°" },
+      { code: "knee_valgus", part: "alignment", what: "Knee distance compared with foot distance", of: (f) => f.valgusMin, min: 0.8, unit: "×", when: seenFromFront },
+      { code: "heel_lift", part: "alignment", what: "Heel lift, share of the foot length", of: (f) => 100 * f.heelRise, max: 20, unit: "%" },
+      { code: "rushed_descent", part: "control", what: "Time on the way down", of: (f) => f.eccS, min: 0.5, unit: "s" },
+      { code: "no_lockout", part: "completion", what: "Knee angle when standing", of: (f) => f.maxAngle, min: 160, unit: "°" },
+    ],
   },
   pushup: {
     id: "pushup", label: "Push-up", left: PLANK_L, right: PLANK_R, oneSide: true,
     signal: (a) => a,
     fsm: { top: 145, bottom: 110, hysteresis: 8, minRepS: 0.6, partialMinDrop: 15, shallowDrop: 30 },
     concentricFirst: false,
+    kind: "reps", partialCue: "Chest to the floor",
     setup: "Side-on to the camera, head to heels in frame.",
     liveChecks: (m) => {
       const out: LiveFault[] = [];
@@ -141,19 +211,19 @@ export const EXERCISES: Record<ExerciseId, ExerciseDef> = {
       else if (m.hipLine < 160) out.push({ code: "hip_pike", joints: [LM.lHip, LM.rHip] });
       return out;
     },
-    evaluate: (f) => {
-      const faults: FaultCode[] = [];
-      if (f.hipLineMin < 160) faults.push(f.hipOffsetAtWorst >= 0 ? "hip_sag" : "hip_pike");
-      if (f.minAngle > 95) faults.push("shallow_pushup");
-      if (f.maxAngle < 155) faults.push("no_lockout");
-      return faults;
-    },
+    checks: [
+      { code: "hip_sag", part: "alignment", what: "Straight line from shoulder to ankle", of: (f) => f.hipLineMin, min: 160, unit: "°", when: (f) => f.hipOffsetAtWorst >= 0 },
+      { code: "hip_pike", part: "alignment", what: "Straight line from shoulder to ankle", of: (f) => f.hipLineMin, min: 160, unit: "°", when: (f) => f.hipOffsetAtWorst < 0 },
+      { code: "shallow_pushup", part: "range", what: "Elbow angle at the bottom", of: (f) => f.minAngle, max: 95, unit: "°" },
+      { code: "no_lockout", part: "completion", what: "Elbow angle at the top", of: (f) => f.maxAngle, min: 155, unit: "°" },
+    ],
   },
   curl: {
     id: "curl", label: "Bicep curl", left: ARM_L, right: ARM_R, oneSide: true,
     signal: (a) => a,
     fsm: { top: 140, bottom: 80, hysteresis: 10, minRepS: 0.6, partialMinDrop: 25, shallowDrop: 45 },
     concentricFirst: true,
+    kind: "reps", partialCue: "Full range, all the way up",
     setup: "Side-on, standing tall, working arm closest to the camera.",
     liveChecks: (m) => {
       const out: LiveFault[] = [];
@@ -161,14 +231,12 @@ export const EXERCISES: Record<ExerciseId, ExerciseDef> = {
       if (m.torsoLean > 12) out.push({ code: "torso_swing", joints: TORSO });
       return out;
     },
-    evaluate: (f) => {
-      const faults: FaultCode[] = [];
-      if (f.elbowDriftMax > 28) faults.push("elbow_drift");
-      if (f.torsoSway > 11) faults.push("torso_swing");
-      if (f.maxAngle < 150) faults.push("partial_extension");
-      if (f.minAngle > 70) faults.push("partial_curl");
-      return faults;
-    },
+    checks: [
+      { code: "elbow_drift", part: "alignment", what: "Upper arm moving away from the body", of: (f) => f.elbowDriftMax, max: 28, unit: "°" },
+      { code: "torso_swing", part: "control", what: "Torso swing", of: (f) => f.torsoSway, max: 11, unit: "°" },
+      { code: "partial_extension", part: "completion", what: "Elbow angle at the bottom", of: (f) => f.maxAngle, min: 150, unit: "°" },
+      { code: "partial_curl", part: "range", what: "Elbow angle at the top", of: (f) => f.minAngle, max: 70, unit: "°" },
+    ],
   },
   press: {
     id: "press", label: "Shoulder press", left: ARM_L, right: ARM_R, oneSide: false,
@@ -176,20 +244,20 @@ export const EXERCISES: Record<ExerciseId, ExerciseDef> = {
     signal: (a) => 180 - a,
     fsm: { top: 80, bottom: 35, hysteresis: 8, minRepS: 0.6, partialMinDrop: 20, shallowDrop: 35 },
     concentricFirst: true,
+    kind: "reps", partialCue: "Press all the way up",
     setup: "Facing the camera or 45°, hips to hands in frame.",
     liveChecks: (m) => (m.torsoLean > 13 ? [{ code: "back_arch", joints: TORSO }] : []),
-    evaluate: (f) => {
-      const faults: FaultCode[] = [];
-      if (f.maxAngle < 158) faults.push("short_press");
-      if (f.torsoLeanMax > 13) faults.push("back_arch");
-      return faults;
-    },
+    checks: [
+      { code: "short_press", part: "range", what: "Elbow angle overhead", of: (f) => f.maxAngle, min: 158, unit: "°" },
+      { code: "back_arch", part: "alignment", what: "Leaning back", of: (f) => f.torsoLeanMax, max: 13, unit: "°" },
+    ],
   },
   lunge: {
     id: "lunge", label: "Lunge", left: LEG_L, right: LEG_R, oneSide: false,
     signal: (a) => a,
     fsm: { top: 150, bottom: 120, hysteresis: 8, minRepS: 0.8, partialMinDrop: 15, shallowDrop: 30 },
     concentricFirst: false,
+    kind: "reps", partialCue: "Drop the back knee",
     setup: "Side-on, both legs visible through the whole step.",
     liveChecks: (m) => {
       const out: LiveFault[] = [];
@@ -197,25 +265,87 @@ export const EXERCISES: Record<ExerciseId, ExerciseDef> = {
       if (m.primary < 140 && m.valgus !== null && m.valgus < 0.8) out.push({ code: "knee_valgus", joints: KNEES });
       return out;
     },
-    evaluate: (f) => {
-      const faults: FaultCode[] = [];
-      if (f.minAngle > 108) faults.push("shallow_lunge");
-      if (f.torsoLeanMax > 22) faults.push("torso_lean_lunge");
-      if (f.valgusMin < 0.8) faults.push("knee_valgus");
-      return faults;
+    checks: [
+      { code: "shallow_lunge", part: "range", what: "Knee angle at the bottom", of: (f) => f.minAngle, max: 108, unit: "°" },
+      { code: "torso_lean_lunge", part: "alignment", what: "Forward lean of the torso", of: (f) => f.torsoLeanMax, max: 22, unit: "°" },
+      { code: "knee_valgus", part: "alignment", what: "Knee distance compared with foot distance", of: (f) => f.valgusMin, min: 0.8, unit: "×", when: seenFromFront },
+      { code: "knee_forward", part: "alignment", what: "Front shin leaning forward", of: (f) => f.shinMax ?? 0, max: 45, unit: "°", when: (f) => typeof f.shinMax === "number" },
+      { code: "unsteady", part: "control", what: "Extra back-and-forth of the torso", of: (f) => f.trunkWobble ?? 0, max: 12, unit: "°", when: (f) => f.trunkWobble !== undefined },
+    ],
+  },
+  bridge: {
+    id: "bridge", label: "Glute bridge", left: FLOOR_L, right: FLOOR_R, oneSide: true,
+    // the hip angle is small while lying and close to 180 at the top -> invert so rest is high
+    signal: (a) => 180 - a,
+    fsm: { top: 42, bottom: 20, hysteresis: 6, minRepS: 0.7, partialMinDrop: 12, shallowDrop: 22, topMargin: 8 },
+    concentricFirst: true,
+    kind: "reps", partialCue: "Lift your hips higher",
+    posture: (m) => (m.trunkElev > 35 || m.kneeDrop > 0.25 ? "Lie on your back, side-on to the camera" : null),
+    setup: "Lie on your back, side-on, knees bent, feet on the floor.",
+    liveChecks: () => [],
+    checks: [
+      { code: "low_bridge", part: "range", what: "Hip angle at the top (180 = straight)", of: (f) => f.maxAngle, min: 160, unit: "°" },
+      { code: "rushed_descent", part: "control", what: "Time on the way down", of: (f) => f.eccS, min: 0.4, unit: "s" },
+    ],
+  },
+  crunch: {
+    id: "crunch", label: "Crunch", left: HEAD_L, right: HEAD_R, oneSide: true,
+    // primary = how far the head is lifted above the hips, seen from the hip (deg)
+    signal: (a) => 90 - a,
+    fsm: { top: 80, bottom: 72, hysteresis: 4, minRepS: 0.5, partialMinDrop: 6, shallowDrop: 10, topMargin: 5 },
+    concentricFirst: true,
+    kind: "reps", partialCue: "Lift your shoulders higher", relativeRange: true,
+    posture: (m) => (m.kneeDrop > 0.15 ? "Lie on your back, side-on to the camera" : null),
+    setup: "Lie on your back, side-on, knees bent.",
+    liveChecks: (m) => (m.trunkElev > 45 ? [{ code: "crunch_too_high", joints: TORSO }] : []),
+    checks: [
+      { code: "low_crunch", part: "range", what: "Lift of head and shoulders", of: (f) => f.rom, min: 14, unit: "°" },
+      { code: "crunch_too_high", part: "alignment", what: "Upper body above the floor", of: (f) => 90 - (f.torsoLeanMax - f.torsoSway), max: 45, unit: "°" },
+    ],
+  },
+  situp: {
+    id: "situp", label: "Sit-up", left: FLOOR_L, right: FLOOR_R, oneSide: true,
+    // primary = angle of the upper body above the floor (deg)
+    signal: (a) => 90 - a,
+    fsm: { top: 65, bottom: 35, hysteresis: 8, minRepS: 0.8, partialMinDrop: 12, shallowDrop: 30, topMargin: 12 },
+    concentricFirst: true,
+    kind: "reps", partialCue: "Come all the way up",
+    posture: (m) => (m.kneeDrop > 0.6 ? "Lie on your back, side-on to the camera" : null),
+    setup: "Lie on your back, side-on, whole body in frame.",
+    liveChecks: () => [],
+    checks: [
+      { code: "short_situp", part: "range", what: "Upper body above the floor at the top", of: (f) => f.maxAngle, min: 65, unit: "°" },
+      { code: "incomplete_lowering", part: "completion", what: "Upper body above the floor at the bottom", of: (f) => f.minAngle, max: 20, unit: "°" },
+      { code: "rushed_descent", part: "control", what: "Time on the way down", of: (f) => f.eccS, min: 0.6, unit: "s" },
+    ],
+  },
+  plank: {
+    id: "plank", label: "Plank", left: HOLD_L, right: HOLD_R, oneSide: true,
+    signal: (a) => a, fsm: {}, concentricFirst: false,   // no rep counter: see pose/hold.ts
+    kind: "hold", partialCue: "",
+    posture: (m) => {
+      if (Math.abs(m.trunkElev) > 40) return "Get into the plank, side-on to the camera";
+      if (m.propped < 0.3) return "Push up onto your hands or forearms";
+      if (m.kneeAngle < 135) return "Straighten your legs";
+      return m.hipLine < 115 ? "Bring your body into one line" : null;
     },
+    setup: "Side-on, on your hands or forearms, head to heels in frame.",
+    liveChecks: (m) => (m.hipLine >= 160 ? []
+      : [{ code: m.hipOffset > 0 ? "hip_sag" : "hip_pike", joints: [LM.lHip, LM.rHip] }]),
+    checks: [],   // judged by the share of the hold, see addHold() in pose/engine.ts
   },
 };
 
 /** The fault that says "you did not go far enough" (every shallow rep gets it). */
 export const SHALLOW_FAULT: Record<ExerciseId, FaultCode> = {
   squat: "shallow_depth", pushup: "shallow_pushup", curl: "partial_curl", press: "short_press", lunge: "shallow_lunge",
+  bridge: "low_bridge", crunch: "low_crunch", situp: "short_situp", plank: "hip_sag",
 };
 
 export const EXERCISE_LIST: ExerciseDef[] = Object.values(EXERCISES);
 
-// Neutral values for features that cannot be measured (mirrors backend/ml/features.py NEUTRAL)
-export const NEUTRAL = { valgusMin: 1.0, depth: 0.0, heelRise: 0.0 };
+/** Number of form rules, counted per exercise (the plank's two are in hold.ts). */
+export const FORM_CHECKS = EXERCISE_LIST.reduce((n, d) => n + (d.kind === "hold" ? 2 : d.checks.length), 0);
 
 /** Every fault the rules know per exercise (same as LABEL_FAULTS in backend/app/schemas.py). */
 export const EXERCISE_FAULTS: Record<ExerciseId, FaultCode[]> = {
@@ -223,16 +353,26 @@ export const EXERCISE_FAULTS: Record<ExerciseId, FaultCode[]> = {
   pushup: ["hip_sag", "hip_pike", "shallow_pushup", "no_lockout"],
   curl: ["elbow_drift", "torso_swing", "partial_extension", "partial_curl"],
   press: ["short_press", "back_arch"],
-  lunge: ["shallow_lunge", "torso_lean_lunge", "knee_valgus"],
+  lunge: ["shallow_lunge", "torso_lean_lunge", "knee_valgus", "knee_forward", "unsteady"],
+  bridge: ["low_bridge", "rushed_descent"],
+  crunch: ["low_crunch", "crunch_too_high"],
+  situp: ["short_situp", "incomplete_lowering", "rushed_descent"],
+  plank: ["hip_sag", "hip_pike"],
 };
 
 export function scoreFaults(faults: FaultCode[]): number {
   return Math.max(0, 100 - faults.reduce((s, f) => s + PENALTY[f], 0));
 }
 
+/** Does this value break the rule? */
+export const broken = (c: Check, f: RepFeatures): boolean => {
+  const v = c.of(f);
+  return (c.min !== undefined && v < c.min) || (c.max !== undefined && v > c.max);
+};
+
 export function evaluateRep(ex: ExerciseId, f: RepFeatures, shallow = false): { score: number; faults: FaultCode[] } {
-  const faults = EXERCISES[ex].evaluate(f);
-  if (shallow && !faults.includes(SHALLOW_FAULT[ex])) faults.unshift(SHALLOW_FAULT[ex]);
+  const faults = EXERCISES[ex].checks.filter((c) => (c.when?.(f) ?? true) && broken(c, f)).map((c) => c.code);
+  if (shallow && !EXERCISES[ex].relativeRange && !faults.includes(SHALLOW_FAULT[ex])) faults.unshift(SHALLOW_FAULT[ex]);
   return { score: scoreFaults(faults), faults };
 }
 
@@ -287,6 +427,10 @@ export function frameMetrics(ex: ExerciseId, lms: Point[], side: "left" | "right
     case "squat": primary = frontal ? (kneeL + kneeR) / 2 : angleDeg(hip, kn, an); break;
     case "lunge": primary = Math.min(kneeL, kneeR); break;
     case "press": primary = (elbowL + elbowR) / 2; break;
+    case "bridge": primary = angleDeg(sh, hip, kn); break;
+    case "crunch": primary = elevationDeg(hip, lms[L ? LM.lEar : LM.rEar]); break;
+    case "situp": primary = elevationDeg(hip, sh); break;
+    case "plank": primary = angleDeg(sh, hip, an); break;
     default: primary = angleDeg(sh, el, wr);
   }
 
@@ -303,6 +447,11 @@ export function frameMetrics(ex: ExerciseId, lms: Point[], side: "left" | "right
   const footOk = sideOn && footLen > 0.02 && heel.y < 1 && toe.y < 1 && (heel.visibility ?? 0) > 0.5 && (toe.visibility ?? 0) > 0.5;
   const heelRise = footOk ? Math.max(0, (toe.y - heel.y) / footLen) : 0;
   const thigh = dist(hip, kn) || 1e-6;
+  // which way the feet point, and which leg is in front (only meaningful side-on)
+  const facing = Math.sign(lms[LM.lFoot].x - lms[LM.lHeel].x + lms[LM.rFoot].x - lms[LM.rHeel].x) || 1;
+  const leftInFront = (lms[LM.lAnkle].x - lms[LM.rAnkle].x) * facing > 0;
+  // the leg far from the camera is hidden behind the near one too often to judge its knee
+  const shin = footOk && leftInFront === L ? Math.atan2((kn.x - an.x) * facing, an.y - kn.y) * (180 / Math.PI) : null;
 
   return {
     primary,
@@ -314,6 +463,25 @@ export function frameMetrics(ex: ExerciseId, lms: Point[], side: "left" | "right
     depth: (hip.y - kn.y) / thigh,
     heelRise,
     frontal,
+    trunkElev: elevationDeg(hip, sh),
+    kneeDrop: (kn.y - hip.y) / thigh,
+    kneeAngle: L ? kneeL : kneeR,
+    trunkSigned: Math.atan2(sh.x - hip.x, hip.y - sh.y) * (180 / Math.PI),
+    shin,
+    ankle: footOk ? angleDeg(kn, an, toe) : null,
+    propped: (Math.max(wr.y, el.y) - sh.y) / torsoLen,
+  };
+}
+
+/** The stored numbers of a saved rep, back in the shape the rules use. */
+export function fromApiFeatures(a: Record<string, number>, faults: FaultCode[] = []): RepFeatures {
+  return {
+    minAngle: a.min_angle ?? NaN, maxAngle: a.max_angle ?? NaN, rom: a.rom ?? NaN, eccS: a.ecc_s ?? NaN, conS: a.con_s ?? NaN,
+    torsoLeanMax: a.torso_lean_max ?? NaN, torsoSway: a.torso_sway ?? NaN, hipLineMin: a.hip_line_min ?? NaN,
+    valgusMin: a.valgus_min ?? NEUTRAL.valgusMin, elbowDriftMax: a.elbow_drift_max ?? NaN,
+    depth: a.depth ?? NaN, heelRise: a.heel_rise ?? NaN,
+    hipOffsetAtWorst: faults.includes("hip_pike") ? -1 : 0,   // the direction itself is not stored
+    trunkWobble: a.trunk_wobble, shinMax: a.shin_max ?? null, ankleMin: a.ankle_min ?? null,
   };
 }
 
@@ -322,5 +490,8 @@ export function toApiFeatures(f: RepFeatures): Record<string, number> {
     min_angle: f.minAngle, max_angle: f.maxAngle, rom: f.rom, ecc_s: f.eccS, con_s: f.conS,
     torso_lean_max: f.torsoLeanMax, torso_sway: f.torsoSway, hip_line_min: f.hipLineMin,
     valgus_min: f.valgusMin, elbow_drift_max: f.elbowDriftMax, depth: f.depth, heel_rise: f.heelRise,
+    ...(f.trunkWobble === undefined ? {} : { trunk_wobble: f.trunkWobble }),
+    ...(typeof f.shinMax === "number" ? { shin_max: f.shinMax } : {}),
+    ...(typeof f.ankleMin === "number" ? { ankle_min: f.ankleMin } : {}),
   };
 }

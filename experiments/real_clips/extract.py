@@ -19,7 +19,8 @@ LANDMARKS = ROOT / "data" / "real_clips" / "landmarks"
 
 
 def extract(src: Path, dst: Path, fps: float = 15.0, segment: list[float] | None = None,
-            source_sha256: str | None = None) -> dict:
+            source_sha256: str | None = None, change=None, speed: float = 1.0) -> dict:
+    """change: optional function applied to every picture; speed 2.0 plays the clip twice as fast."""
     import cv2
     import mediapipe as mp
     from mediapipe.tasks.python import BaseOptions, vision
@@ -38,13 +39,16 @@ def extract(src: Path, dst: Path, fps: float = 15.0, segment: list[float] | None
         ok, fr = cap.read()
         if not ok:
             break
-        ts = i / src_fps
+        ts = i / src_fps / speed
         i += 1
         if ts + 1e-6 < next_t:
             continue
         if ts > end:
             break
         next_t += 1 / fps
+        if change:
+            fr = change(fr)
+            h, w = fr.shape[:2]
         img = mp.Image(image_format=mp.ImageFormat.SRGB, data=cv2.cvtColor(fr, cv2.COLOR_BGR2RGB))
         r = lm.detect_for_video(img, int(ts * 1000))
         pts = None

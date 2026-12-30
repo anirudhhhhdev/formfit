@@ -33,6 +33,7 @@ export function jitterScore(noiseDeg: number): number {
 }
 
 const GROUPS: [string, number[]][] = [
+  ["head", [LM.lEar, LM.rEar]],
   ["shoulders", [LM.lShoulder, LM.rShoulder]],
   ["elbows", [LM.lElbow, LM.rElbow]],
   ["wrists", [LM.lWrist, LM.rWrist]],
