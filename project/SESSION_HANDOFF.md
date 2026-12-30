@@ -1,6 +1,6 @@
 # Session handoff
 
-Updated: 2026-12-27
+Updated: 2026-12-30. **The current state is in `FORMFIT_PROGRESS.md`**; the table below is the state before that stage.
 
 | Field | Value |
 |---|---|
@@ -15,7 +15,7 @@ Updated: 2026-12-27
 
 ## Set up a fresh container
 ```bash
-cd /home/user/formfit && git checkout cleanup-2026-12 && git pull
+cd /home/user/formfit && git checkout claude/elegant-planck-9042u3 && git pull
 (cd backend && uv venv --python 3.11 .venv && uv pip sync --python .venv/bin/python requirements-dev.txt)
 (cd frontend && npm ci)
 # MongoDB: fastdl.mongodb.org/linux/mongodb-linux-x86_64-ubuntu2404-8.0.4.tgz, then

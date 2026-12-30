@@ -1,6 +1,14 @@
 # Changelog
 
-## Unreleased (`cleanup-2026-12`)
+## Unreleased (`claude/elegant-planck-9042u3`)
+- Glute bridge, crunch, sit-up and plank; lunge rules for balance and front knee
+- Every form score is explained; correct / fault / not a full rep / can't judge on the live picture
+- Routines with a guided workout; training time, monthly activity, records and suggestions
+- Assistant that answers from written texts on the device
+- Pose detection in a web worker; Stop camera button
+- Fixed: rep labels could not be saved from another domain (CORS)
+
+## 2026-12-27 (`main`, 018deaa)
 - Security: unspoofable client IP, fair login throttling, bounded limiters, sign-up and write limits, password length rules
 - Accounts: change password, sign out everywhere, delete account, export, privacy page
 - Demo: always recent, resets itself, protected

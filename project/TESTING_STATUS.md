@@ -1,5 +1,7 @@
 # Testing status
 
+Newest results: `TESTING_REPORT.md` (2026-12-30: backend 147, frontend 156, e2e 15).
+
 | Suite | Baseline 2026-12-19 | Now (2026-12-27) |
 |---|---|---|
 | Backend pytest | 55 | 121 pass |

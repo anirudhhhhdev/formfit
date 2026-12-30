@@ -74,7 +74,7 @@ flowchart LR
 | Joint angles | `pose/angles.ts`, `pose/rules.ts` | interior angle ABC = arccos((a−b)·(c−b) / ‖a−b‖‖c−b‖) on aspect-corrected 2-D points; torso lean = angle of hip→shoulder from vertical; hip line = shoulder–hip–ankle angle; valgus = knee width / ankle width |
 | Temporal smoothing | `pose/angles.ts` | One Euro filter per signal |
 | Rep counting | `pose/fsm.ts` | hysteresis state machine `top → down → bottom → top` with min/max rep time and partial-rep detection |
-| Posture evaluation | `pose/rules.ts` | 17 per-exercise fault rules on per-rep features, gated by tracking confidence |
+| Posture evaluation | `pose/rules.ts` | 30 per-exercise fault rules on per-rep features, gated by tracking confidence |
 
 **Coordinate normalization.** Raw landmarks depend on the image size, where the person stands, how
 far away they are and the camera's rotation, and none of that says anything about the movement.
