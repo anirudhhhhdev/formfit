@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "data" / "real_clips" / "manifest.json"
 CACHE = ROOT / "data" / "real_clips" / "cache"
-UA = {"User-Agent": "FormFit-eval/1.0 (student portfolio project; evaluation of rep counting)"}
+UA = {"User-Agent": "clip-fetcher/1.0"}
 
 
 def sha256(path: Path) -> str:
