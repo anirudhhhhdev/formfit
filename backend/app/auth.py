@@ -93,6 +93,8 @@ async def login(body: LoginIn, request: Request):
     u = await get_db().users.find_one({"email": email})
     if not u and (email, body.password) == (demo.EMAIL, demo.PASSWORD):
         u = await demo.create_demo(get_db())   # first visit on a new database
+    if u and email == demo.EMAIL and not u.get("is_demo"):
+        u = await demo.ensure_demo_user(get_db())   # made before demo accounts were marked: mark it now
     if not u or not verify_password(body.password, u["password_hash"]):
         login_guard.failed(email, ip)
         raise HTTPException(401, "Incorrect email or password")

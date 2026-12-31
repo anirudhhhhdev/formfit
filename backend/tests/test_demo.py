@@ -82,6 +82,20 @@ def test_stale_demo_is_reseeded_on_login(client, db):
     assert db.sessions.count_documents({"user_id": uid}) > 10
 
 
+def test_demo_account_from_before_the_demo_mark_is_repaired(client, db):
+    """The live demo account was made in September 2026, before `is_demo` existed: it never refreshed and
+    any visitor could delete it."""
+    _login_demo(client)
+    _wait_seeded_after(db, datetime(2000, 1, 1, tzinfo=UTC))
+    db.users.update_one({"email": demo.EMAIL}, {"$unset": {"is_demo": "", "demo_seeded_at": ""}})
+    t0 = datetime.now(UTC) - timedelta(seconds=1)
+    body = _login_demo(client).json()
+    assert body["user"]["is_demo"] is True
+    _wait_seeded_after(db, t0)
+    r = client.request("DELETE", "/api/auth/me", json={"password": demo.PASSWORD}, headers={"Authorization": f"Bearer {body['token']}"})
+    assert r.status_code == 403
+
+
 def test_fresh_demo_is_not_reseeded(client, db):
     _login_demo(client)
     seeded = _wait_seeded_after(db, datetime(2000, 1, 1, tzinfo=UTC))["demo_seeded_at"]

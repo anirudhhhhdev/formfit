@@ -1,4 +1,5 @@
 """Suggestions and monthly numbers come from saved workouts only."""
+import uuid
 from datetime import UTC, datetime, timedelta
 
 from app.services.suggestions import suggest
@@ -44,13 +45,16 @@ def test_missing_group_rest_day_and_long_break():
     assert _kinds([_s("squat", 12)])[0] == "return"
 
 
-def test_monthly_and_suggestions_endpoints(client, auth_headers):
+def test_monthly_and_suggestions_endpoints(client):
+    # its own account: with workouts from other tests an empty list of suggestions could be the right answer
+    r = client.post("/api/auth/register", json={"name": "S", "email": f"s{uuid.uuid4().hex[:8]}@example.com", "password": "secret123"})
+    auth_headers = {"Authorization": f"Bearer {r.json()['token']}"}
     s = client.post("/api/sessions", json={"exercise": "squat"}, headers=auth_headers).json()
-    rep = {"set": 1, "score": 90, "faults": [], "ecc_s": 1, "con_s": 1, "rom": 90, "t": 3}
+    rep = {"set": 1, "score": 100, "faults": [], "ecc_s": 1, "con_s": 1, "rom": 90, "t": 3}
     client.post(f"/api/sessions/{s['id']}/finish", json={"reps": [rep, {**rep, "t": 6}], "duration_s": 90}, headers=auth_headers)
     m = client.get("/api/stats/monthly?months=6&tz=Asia/Kolkata", headers=auth_headers).json()["months"]
     assert len(m) == 6 and [x["month"] for x in m] == sorted(x["month"] for x in m)
     assert m[-1]["sessions"] >= 1 and m[-1]["reps"] >= 2 and m[-1]["active_days"] >= 1 and m[0]["sessions"] == 0
     assert client.get("/api/stats/overview", headers=auth_headers).json()["totals"]["minutes"] >= 1.5
-    assert client.get("/api/stats/suggestions", headers=auth_headers).json()["items"]
+    assert client.get("/api/stats/suggestions", headers=auth_headers).json()["items"][0]["kind"] == "balance"
     assert client.get("/api/stats/monthly?tz=Mars/Base", headers=auth_headers).status_code in (400, 422)

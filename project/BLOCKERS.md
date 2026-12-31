@@ -2,7 +2,7 @@
 
 | # | Blocker | Blocks | Smallest step to clear it |
 |---|---|---|---|
-| 1 | Atlas answers again but rejects the login (`bad auth`, seen in the Render logs on 2026-12-27) | the live API | New database user, then new `MONGO_URI` in Render (`docs/DEPLOYMENT.md`, steps for Atlas and "The API says bad auth") |
-| 2 | Vercel has not deployed since 2026-09-16, not even the merges of 2026-11-26 and 2026-12-27, so its Git connection is most likely broken | the live website | Vercel → formfit → Settings → Git → connect `anirudhhhhdev/formfit` |
+| ~~1~~ | **Cleared on 2026-12-31.** Atlas answers again but rejects the login (`bad auth`, seen in the Render logs on 2026-12-27) | the live API | New database user, then new `MONGO_URI` in Render (`docs/DEPLOYMENT.md`, steps for Atlas and "The API says bad auth") |
+| 2 | Vercel has not deployed since 2026-09-16, not even the merge of 2026-12-30 (checked 2026-12-31), so its Git connection is most likely broken | the live website | Vercel → formfit → Settings → Git → connect `anirudhhhhdev/formfit` |
 | 3 | No labelled recordings of real people | B3: accuracy of form scores | Record using `docs/RECORDING_PROTOCOL.md` |
 | 4 | No email provider key | password reset by email (A10) | Optional: a key from an email provider |
