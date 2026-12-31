@@ -1,5 +1,5 @@
-"""Suggestions and monthly numbers come import uuid
-from saved workouts only."""
+"""Suggestions and monthly numbers come from saved workouts only."""
+import uuid
 from datetime import UTC, datetime, timedelta
 
 from app.services.suggestions import suggest
@@ -50,7 +50,7 @@ def test_monthly_and_suggestions_endpoints(client):
     r = client.post("/api/auth/register", json={"name": "S", "email": f"s{uuid.uuid4().hex[:8]}@example.com", "password": "secret123"})
     auth_headers = {"Authorization": f"Bearer {r.json()['token']}"}
     s = client.post("/api/sessions", json={"exercise": "squat"}, headers=auth_headers).json()
-    rep = {"set": 1, "score": 90, "faults": [], "ecc_s": 1, "con_s": 1, "rom": 90, "t": 3}
+    rep = {"set": 1, "score": 100, "faults": [], "ecc_s": 1, "con_s": 1, "rom": 90, "t": 3}
     client.post(f"/api/sessions/{s['id']}/finish", json={"reps": [rep, {**rep, "t": 6}], "duration_s": 90}, headers=auth_headers)
     m = client.get("/api/stats/monthly?months=6&tz=Asia/Kolkata", headers=auth_headers).json()["months"]
     assert len(m) == 6 and [x["month"] for x in m] == sorted(x["month"] for x in m)
