@@ -4,7 +4,7 @@ Run on 2026-12-30 on branch `claude/elegant-planck-9042u3`. Only things that wer
 
 | Suite | What it checks | Result |
 |---|---|---|
-| Backend, pytest with a real MongoDB | API, accounts, workouts, routines, statistics, suggestions, models | 147 passed |
+| Backend, pytest with a real MongoDB | API, accounts, workouts, routines, statistics, suggestions, models | 148 passed |
 | Frontend, Vitest | engine, rules, counter, timer, pages, assistant, worker fallbacks | 156 passed |
 | End to end, Playwright (real Chromium, fake camera playing a real squat clip) | whole journeys | 15 passed |
 | Linters: ruff, oxlint, TypeScript | code quality | clean |
@@ -45,10 +45,11 @@ Run on 2026-12-30 on branch `claude/elegant-planck-9042u3`. Only things that wer
 | The assistant took "number" for numbness and "collapse forward" for an emergency | unseen question set |
 | The page redrew only 24–26 times a second while the model was working | measurement |
 | The sign-up page still said "5 exercises, 17 form checks" | end-to-end failure output |
+| The live demo account, older than the demo mark, never refreshed and could be deleted by visitors | checking the live API |
 
 ## Not tested
 
-- The live website: its database login is broken, see [project/BLOCKERS.md](project/BLOCKERS.md).
+- The new website on its live address: Vercel has not built it yet. The live API was checked on 2026-12-31.
 - Real phones, and browsers other than Chromium.
 - Form scores on real people.
 

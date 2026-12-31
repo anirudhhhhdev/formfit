@@ -1,6 +1,6 @@
 # Deployment status
 
-Checked: 2026-12-27
+Older notes from 2026-12-27; the current state is at the end of `FORMFIT_PROGRESS.md`.
 
 | Part | Where | State |
 |---|---|---|
