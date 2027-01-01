@@ -7,6 +7,7 @@ import numpy as np
 import pymongo
 import pytest
 from app.config import get_settings
+from ml.features import FEATURES
 from scripts.export_labels import rows_from
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -76,7 +77,8 @@ def test_evaluation_refuses_small_data_and_splits_by_person():
 
 
 def test_evaluation_compares_single_faults_also_without_a_classifier():
-    rows = [{**r, "exercise": "lateral", "label_faults": "" if r["clean"] else "low_raise", "rule_faults": "low_raise" if k % 2 else ""}
+    every_feature = dict.fromkeys(FEATURES, 1.0)
+    rows = [{**every_feature, **r, "exercise": "lateral", "label_faults": "" if r["clean"] else "low_raise", "rule_faults": "low_raise" if k % 2 else ""}
             for k, r in enumerate(_rows(3, 10))]
     r = evaluate(rows)["lateral"]
     assert r["per_fault"] == {"low_raise": {"labelled": 30, "found_by_rules": 30, "both": 15, "recall": 0.5, "precision": 0.5}}
