@@ -5,6 +5,7 @@ import { Skeleton } from "../components/Feedback";
 import { api } from "../lib/api";
 import { clock, duration, exLabel, fmtDate, fmtTime, scoreClass } from "../lib/format";
 import type { Page, Session } from "../lib/types";
+import { useSavedWorkouts } from "../lib/use-saved-workouts";
 import { EXERCISE_LIST, type ExerciseId } from "../pose/rules";
 
 function fetchPage(filter: ExerciseId | "", cursor: string | null) {
@@ -15,13 +16,14 @@ function fetchPage(filter: ExerciseId | "", cursor: string | null) {
 }
 
 export default function History() {
+  const saved = useSavedWorkouts();
   const [filter, setFilter] = useState<ExerciseId | "">("");
   const [items, setItems] = useState<Session[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // each filter change starts a new list; answers for an older filter are ignored
+  // each filter change or newly saved workout starts a new list; answers for an older filter are ignored
   useEffect(() => {
     let current = true;
     fetchPage(filter, null)
@@ -29,7 +31,7 @@ export default function History() {
       .catch((e) => { if (current) setError((e as Error).message); })
       .finally(() => { if (current) setLoading(false); });
     return () => { current = false; };
-  }, [filter]);
+  }, [filter, saved]);
 
   function changeFilter(next: ExerciseId | "") {
     setFilter(next);

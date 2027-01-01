@@ -6,6 +6,7 @@ import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { exLabel, fmtDate } from "../lib/format";
 import { DAYS, itemText, newRun, saveRun, unit, weekday, type Routine, type RoutineInput, type RoutineItem } from "../lib/plan";
+import { useSavedWorkouts } from "../lib/use-saved-workouts";
 import { EXERCISES, EXERCISE_LIST, type ExerciseId } from "../pose/rules";
 
 const NEW_ITEM: RoutineItem = { exercise: "squat", sets: 3, target: 10, rest_s: 60 };
@@ -17,6 +18,7 @@ const EXAMPLE: RoutineInput = {
 export default function Routines() {
   const nav = useNavigate();
   const { user } = useAuth();
+  const saved = useSavedWorkouts();
   const [items, setItems] = useState<Routine[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState<{ id: string | null; value: RoutineInput } | null>(null);
@@ -28,7 +30,7 @@ export default function Routines() {
       .then((r) => { if (live) setItems(r.items); })
       .catch((e) => { if (live) setError((e as Error).message); });
     return () => { live = false; };
-  }, []);
+  }, [saved]);
 
   function start(r: Routine) {
     saveRun(user!.id, newRun(r));
