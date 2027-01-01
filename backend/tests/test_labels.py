@@ -75,6 +75,14 @@ def test_evaluation_refuses_small_data_and_splits_by_person():
     assert r["served_model"] == {"answered": 0.0, "n": 0}
 
 
+def test_evaluation_compares_single_faults_also_without_a_classifier():
+    rows = [{**r, "exercise": "lateral", "label_faults": "" if r["clean"] else "low_raise", "rule_faults": "low_raise" if k % 2 else ""}
+            for k, r in enumerate(_rows(3, 10))]
+    r = evaluate(rows)["lateral"]
+    assert r["per_fault"] == {"low_raise": {"labelled": 30, "found_by_rules": 30, "both": 15, "recall": 0.5, "precision": 0.5}}
+    assert r["served_model"]["n"] == 0 and "roc_auc" in r["rules"]
+
+
 def test_a_page_on_another_domain_may_send_put(client):
     """Regression: the allowed methods had no PUT, so saving rep labels failed without the Vercel proxy."""
     from app.config import get_settings
