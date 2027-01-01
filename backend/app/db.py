@@ -37,6 +37,8 @@ async def ensure_indexes() -> None:
     await db.sessions.create_index([("user_id", 1), ("status", 1), ("started_at", -1), ("_id", -1)])
     await db.sessions.create_index([("user_id", 1), ("exercise", 1), ("started_at", -1)])
     await db.routines.create_index([("user_id", 1), ("created_at", 1)])
+    await db.password_resets.create_index("token_hash", unique=True)
+    await db.password_resets.create_index("expires_at", expireAfterSeconds=0)   # MongoDB removes old links itself
     # idempotent session creation (the browser retries with the same client_id)
     await db.sessions.create_index([("user_id", 1), ("client_id", 1)], unique=True,
                                    partialFilterExpression={"client_id": {"$type": "string"}})
