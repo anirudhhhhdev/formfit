@@ -50,10 +50,11 @@ Run on 2026-12-30 on branch `claude/elegant-planck-9042u3`. Only things that wer
 
 ## On the live site (2027-01-01, commit b90a173)
 
-9 end-to-end tests were run against https://formfit-anirudh-ed2c.vercel.app: 8 passed, 1 failed (the routine bug above; fixed, not live yet).
+9 end-to-end tests were run against https://formfit-anirudh-ed2c.vercel.app: 8 passed, 1 failed (the routine bug above). After the fix was deployed (1b403c3) that
+test passed too.
 The full journey failed on its first try, because three test runs signed up at the same moment and the free server needed more than the 5 seconds
 the test allows; run alone it passed. Signing up took 1.8 s alone and up to 3.7 s at the same time as others (Render log).
-The tests made 4 accounts, which were deleted afterwards.
+The tests made 5 accounts, which were deleted afterwards.
 
 ## Not tested
 
