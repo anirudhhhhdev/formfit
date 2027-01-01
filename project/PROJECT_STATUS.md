@@ -1,7 +1,7 @@
 # Project status
 
 STATUS: LIVE
-PRODUCTION VERIFIED: YES, on 2027-01-01 (website 1b403c3, API b90a173)
+PRODUCTION VERIFIED: YES, on 2027-01-01 (website and API f186adb)
 REMAINING BLOCKERS: see BLOCKERS.md (none stops the live site)
 
 Newest stage (more exercises, routines, assistant): `FORMFIT_PROGRESS.md`.
