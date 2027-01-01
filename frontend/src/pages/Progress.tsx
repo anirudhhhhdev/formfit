@@ -5,11 +5,13 @@ import { api } from "../lib/api";
 import { clock, exLabel, localTz, shortDay } from "../lib/format";
 import type { Month, Overview, Suggestion } from "../lib/types";
 import { Skeleton } from "../components/Feedback";
+import { useSavedWorkouts } from "../lib/use-saved-workouts";
 import { EXERCISES, EXERCISE_LIST, type ExerciseId } from "../pose/rules";
 
 const RANGES = [4, 8, 12];
 
 export default function Progress() {
+  const saved = useSavedWorkouts();
   const [weeks, setWeeks] = useState(8);
   const [ex, setEx] = useState<ExerciseId | "">("");
   const [data, setData] = useState<Overview | null>(null);
@@ -24,7 +26,7 @@ export default function Progress() {
       .then((r) => { if (current) setMonths(r.months); }).catch(() => undefined);
     api<{ items: Suggestion[] }>("/api/stats/suggestions").then((r) => { if (current) setTips(r.items); }).catch(() => undefined);
     return () => { current = false; };
-  }, []);
+  }, [saved]);
 
   useEffect(() => {
     let current = true;   // ignore an answer that arrives after the user picked another period
@@ -32,7 +34,7 @@ export default function Progress() {
       .then((d) => { if (current) { setData(d); setError(null); } })
       .catch((e) => { if (current) setError(e.message); });
     return () => { current = false; };
-  }, [weeks]);
+  }, [weeks, saved]);
 
   const monthly = months.map((m) => ({
     label: new Intl.DateTimeFormat(undefined, { month: "short" }).format(new Date(`${m.month}-15T12:00:00`)),

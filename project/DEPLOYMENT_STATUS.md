@@ -1,13 +1,18 @@
 # Deployment status
 
-Older notes from 2026-12-27; the current state is at the end of `FORMFIT_PROGRESS.md`.
+Checked: 2027-01-01
 
 | Part | Where | State |
 |---|---|---|
-| Code | github.com/anirudhhhhdev/formfit (moved from `anirudhleetcode-max`, which redirects) | `main` = 018deaa (pull request 2 merged on 2026-12-27) |
-| Frontend | Vercel project `formfit`, https://formfit-anirudh-ed2c.vercel.app, root `frontend/`, rewrites `/api/*` to Render | page loads, but it is the version of 2026-09-16 (d956ae5); later merges were never deployed |
-| API | Render free web service `formfit-api` (`srv-dalfupuk1f9s738440d0`, Docker, root `backend/`, repository `anirudhhhhdev/formfit`, auto-deploy on `main`), https://formfit-api-te4h.onrender.com | **down**: the new version starts, but its health check stays red because Atlas says `bad auth`, so Render can't switch to it |
-| Database | MongoDB Atlas M0 | reachable again, but refuses the user or password in `MONGO_URI` |
+| Code | github.com/anirudhhhhdev/formfit | `main` = b90a173 |
+| Frontend | Vercel project `formfit`, https://formfit-anirudh-ed2c.vercel.app, root `frontend/`, rewrites `/api/*` to Render | **live**, b90a173, deployed by hand: the project isn't connected to GitHub (BLOCKERS.md 1) |
+| API | Render free web service `formfit-api` (`srv-dalfupuk1f9s738440d0`, Docker, root `backend/`, auto-deploy on `main`), https://formfit-api-te4h.onrender.com | **live**, b90a173 |
+| Database | MongoDB Atlas M0, cluster `aiml-production` (shared with other projects), database `formfit` | **connected**; user `formfit-api` can only read and write `formfit` |
+
+Don't reuse the shared admin database user for the API: when its password changes, FormFit goes down (the likely cause of the outage on 2026-12-31).
+
+**End-to-end tests against the live site:** set `E2E_BASE` to its address and run single tests from `e2e/`. Each `register()` makes a real
+account (at most 5 an hour are allowed) with an address like `e2e_...@example.com`: delete those accounts afterwards.
 
 Render only switches to a new version when `/api/health` answers 200, so the database login must work before a deployment can succeed.
 

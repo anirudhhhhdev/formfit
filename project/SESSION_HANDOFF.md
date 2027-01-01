@@ -1,6 +1,6 @@
 # Session handoff
 
-Updated: 2026-12-30. **The current state is in `FORMFIT_PROGRESS.md`**; the table below is the state before that stage.
+Updated: 2027-01-01. **The current state is in `FORMFIT_PROGRESS.md`**; the table below is the state before that stage.
 
 | Field | Value |
 |---|---|
@@ -11,7 +11,7 @@ Updated: 2026-12-30. **The current state is in `FORMFIT_PROGRESS.md`**; the tabl
 | Branch | `main` holds everything (018deaa, pull request 2 merged). Small fixes continue on `cleanup-2026-12`; ask before merging |
 | Last build | `npm run build` passes; Docker image built and run (117 MB of 512 MB used) |
 | Last tests | backend 121, frontend 106, e2e 11: all passing, also on GitHub; ruff, oxlint and npm audit clean |
-| Current errors | none in the code; the live API can't sign in to its database, see BLOCKERS.md |
+| Current errors | none; the live site works, see DEPLOYMENT_STATUS.md |
 
 ## Set up a fresh container
 ```bash
