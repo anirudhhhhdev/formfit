@@ -75,13 +75,24 @@ kept next to new ones, also where something got worse; and synthetic data is alw
 ## Known weaknesses
 
 1. **Form scores are not validated on real people.** There are no labelled real reps yet.
-2. The real-video test is small: 24 clips, no shoulder press, five clips show rendered figures.
+2. The real-video test is small: 24 clips (five show rendered figures), 15 of floor exercises and 34 short ones of lateral raise, pushdown and
+   machine press. The pushdown was off by one rep in 3 of 6 test clips.
 3. The exercise check rejects real reps of unusual variants, such as 24 kneeling curls. With it switched on, as in the app, the average error on the
    original clips is 3.91 reps instead of 1.55.
 4. The counter that finds shallow reps also lets more wrong movements through: 0.81 instead of 0.30 per minute.
 5. One camera sees no depth. Front and rear views count worse, and caving knees can't be seen from the side.
 6. Alternating curls: only the arm that is easier to see is counted.
 7. Rate limits are kept in memory. They reset when the server restarts and would not be shared between two servers.
+
+## Forgotten password
+
+1. You type your email. The server always answers the same, so nobody can find out who has an account.
+2. If the account exists, the server makes a long random token, stores only its **hash**, and emails you a link (through Brevo, a mail service).
+3. The link works once and for 30 minutes. The token stands behind the `#` of the address, a part browsers never send to a server.
+4. Setting the new password signs out every device.
+
+Without a Brevo key on the server the feature is off and the link isn't shown. Code: `backend/app/auth.py`, `backend/app/mailer.py`,
+`frontend/src/pages/ForgotPassword.tsx` and `ResetPassword.tsx`.
 
 ## Rate limits and the shared address problem
 

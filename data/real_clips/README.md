@@ -14,6 +14,9 @@ python -m experiments.run --config experiments/configs/real_clips_repcount.json
 `manifest_floor.json` lists 15 more PushUpBench clips (bridge, crunch, sit-up, plank) in the same format; planks have `gt_hold_s` (seconds)
 instead of a rep count. Run them with `experiments/configs/floor_exercises.json`.
 
+`manifest_gym.json` lists 34 short clips of lateral raises, triceps pushdowns and machine presses, counted by eye; the clips that were left out and
+why are in the file. Run them with `experiments/configs/gym_exercises.json` (downloads about 1.9 GB).
+
 ## Manifest format
 
 Each clip entry has these fields:

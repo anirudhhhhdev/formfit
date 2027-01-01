@@ -149,6 +149,8 @@ docs/             HOW_IT_WORKS · DETAILS · COMPUTER_VISION · RECORDING_PROTOC
 | `SESSION_WRITES_PER_HOUR` / `SESSION_WRITES_PER_IP_HOUR` | no | `60` / `300` | Started and finished workouts per user / per IP |
 | `DEMO_SESSIONS_PER_HOUR` | no | `20` | New sessions on the shared demo account |
 | `REP_BATCHES_PER_HOUR` | no | `1500` | Rep uploads per user |
+| `BREVO_API_KEY` / `MAIL_FROM` / `APP_URL` | no | empty | Password reset by email. Off, and hidden on the website, until all three are set |
+| `RESET_MINUTES` / `RESET_EMAILS_PER_HOUR` / `RESET_REQUESTS_PER_IP_HOUR` | no | `30` / `3` / `20` | Lifetime of a reset link, and limits per email and per IP |
 
 ## API Documentation
 
@@ -160,6 +162,9 @@ Every session query filters by `user_id`. Errors are always `{"detail": ...}`.
 | POST | `/api/auth/register` | Create an account → token |
 | POST | `/api/auth/login` | Sign in → token (429 after repeated failures) |
 | GET | `/api/auth/me` | Current user |
+| GET | `/api/auth/options` | Whether password reset is switched on |
+| POST | `/api/auth/forgot-password` | Email a reset link (same answer whether or not the account exists) |
+| POST | `/api/auth/reset-password` | New password with the token from the link; signs out every device |
 | POST | `/api/auth/change-password` | New password; signs out every other device |
 | POST | `/api/auth/logout-all` | Sign out everywhere |
 | GET | `/api/auth/export?format=json\|csv` | Download everything stored about you |
@@ -334,5 +339,5 @@ cursor pagination, and the heavy work runs on the client. Horizontal scaling is 
 rate limiter, which would move to Redis.
 
 **What a larger product would need.** A real labelled dataset and recalibration on it, rate limits shared between several
-servers (Redis), password reset by email, and monitoring of the share of `out_of_distribution` / `not_scored` reps as a drift signal.
+servers (Redis), and monitoring of the share of `out_of_distribution` / `not_scored` reps as a drift signal.
 

@@ -6,6 +6,10 @@
 - Routines with a guided workout; training time, monthly activity, records and suggestions
 - Assistant that answers from written texts on the device
 - Pose detection in a web worker; Stop camera button
+- Password reset by email (off until a Brevo key is set)
+- Lateral raise and triceps pushdown, tested on real clips
+- Labelled reps are compared fault by fault, also for exercises without a classifier
+- Fixed: shoulder presses and curls filmed from the waist up were not counted
 - Fixed: rep labels could not be saved from another domain (CORS)
 - Fixed: the old live demo account never refreshed and was not protected
 - Fixed: Routines, History and Progress show a workout as soon as it is saved
