@@ -16,4 +16,6 @@ export const SAFETY: Record<ExerciseId, string> = {
   situp: "Move slowly. If your lower back complains, do crunches instead.",
   plank: "Stop when your hips start to drop: a short clean hold is better than a long sagging one. Keep breathing.",
   lunge: "Clear the floor around you. Hold a wall or chair if you wobble, and lower your knee gently.",
+  lateral: "Start very light: small weights feel heavy here. Stop at shoulder height and don't swing them up.",
+  pushdown: "Keep your elbows at your sides and let the weight back up slowly. Check that the cable handle is clipped in.",
 };

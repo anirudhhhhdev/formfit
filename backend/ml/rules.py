@@ -55,6 +55,18 @@ RULES = {
         ("incomplete_lowering", lambda f: f["min_angle"] > 20),
         ("rushed_descent", lambda f: f["ecc_s"] < 0.6),
     ],
+    # also rules only
+    "lateral": [
+        ("low_raise", lambda f: f["max_angle"] < 80),
+        ("raise_too_high", lambda f: f["max_angle"] > 125),
+        ("torso_swing", lambda f: f["torso_sway"] > 11),
+        ("rushed_descent", lambda f: f["ecc_s"] < 0.5 and f["max_angle"] >= 80),
+    ],
+    "pushdown": [
+        ("partial_extension", lambda f: f["max_angle"] < 150),
+        ("elbow_drift", lambda f: f["elbow_drift_max"] > 35),
+        ("torso_swing", lambda f: f["torso_sway"] > 15),
+    ],
 }
 
 # Held exercises are timed, not counted. The browser reports a fault when the hips were out of line for more

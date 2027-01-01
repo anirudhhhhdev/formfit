@@ -23,7 +23,7 @@ clip without an account. The server sleeps when unused, so the first request can
 - **Plan:** routines with sets, targets, rest and weekdays; suggestions from your own numbers; an assistant that answers from written texts,
   free and on your device.
 
-**Nine exercises:** squat, push-up, bicep curl, shoulder press, lunge, glute bridge, crunch, sit-up and plank (timed).
+**Eleven exercises:** squat, push-up, bicep curl, shoulder press, lunge, glute bridge, crunch, sit-up, plank (timed), lateral raise and triceps pushdown.
 
 Full explanation with interview questions: **[docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md)**
 

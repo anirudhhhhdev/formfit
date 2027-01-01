@@ -9,12 +9,13 @@ from ml.features import FAULT_LABEL
 
 GROUPS = {
     "legs": ("squat", "lunge", "bridge"),
-    "upper body": ("pushup", "press", "curl"),
+    "upper body": ("pushup", "press", "curl", "lateral", "pushdown"),
     "core": ("plank", "crunch", "situp"),
 }
 GROUP_OF = {ex: g for g, exs in GROUPS.items() for ex in exs}
 NAME = {"squat": "squats", "pushup": "push-ups", "curl": "biceps curls", "press": "shoulder presses", "lunge": "lunges",
-        "bridge": "glute bridges", "crunch": "crunches", "situp": "sit-ups", "plank": "planks"}
+        "bridge": "glute bridges", "crunch": "crunches", "situp": "sit-ups", "plank": "planks",
+        "lateral": "lateral raises", "pushdown": "triceps pushdowns"}
 RECENT = timedelta(days=14)
 MAX_SUGGESTIONS = 4
 MIN_FAULTY_REPS = 5

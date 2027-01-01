@@ -87,6 +87,24 @@ export const EXERCISE_HELP: Record<ExerciseId, { names: string[] } & Record<Aspe
     muscles: "The plank trains the whole trunk, and also the shoulders and glutes.",
     camera: "Side-on, with the phone low. Head and feet must be in the picture.",
   },
+  lateral: {
+    names: ["lateral raise", "lateral raises", "side raise", "side raises", "side lateral raise", "side lateral raises", "lateral raising"],
+    technique: "Stand tall with a light weight in each hand and your elbows slightly bent. Raise both arms out to the side until they are at shoulder height, then lower them slowly.",
+    mistakes: "Swinging the weights up with the body, lifting far above shoulder height, and letting the arms drop. If you have to swing, the weight is too heavy.",
+    easier: "Use lighter weights or none at all, bend your elbows more, or raise one arm at a time.",
+    harder: "Pause for a second at shoulder height or lower for three to four seconds. Add weight in very small steps.",
+    muscles: "Lateral raises train the side of the shoulders. The upper back helps to hold the arms up.",
+    camera: "Face the camera, with your hips and both elbows in the picture. Your hands may leave it at the top.",
+  },
+  pushdown: {
+    names: ["triceps pushdown", "triceps pushdowns", "tricep pushdown", "tricep pushdowns", "pushdown", "pushdowns", "push-down", "cable pushdown", "rope pushdown"],
+    technique: "Stand in front of the cable with your elbows at your sides and bent. Push the handle down until your arms are straight, without moving your upper arms, and let it come back up slowly.",
+    mistakes: "Elbows moving forward and back, leaning over the handle to push with the whole body, and stopping before the arms are straight.",
+    easier: "Use less weight, or a rope instead of a bar if your wrists feel uncomfortable.",
+    harder: "Hold the straight position for a second, let the weight up over three seconds, or use one arm at a time.",
+    muscles: "Pushdowns train the triceps, the muscle on the back of the upper arm.",
+    camera: "Side-on, with the working arm towards the camera and everything from head to hips in the picture.",
+  },
 };
 
 export type Topic = { id: string; title: string; ask: string[]; text: string; source?: string };
@@ -122,7 +140,7 @@ export const TOPICS: Topic[] = [
   { id: "beginner-plan", title: "A plan for beginners", ask: ["beginner workout plan", "how do I start training", "I am new to exercise", "first workout", "where do I begin", "full body workout", "plan without a gym", "I have never worked out before", "help me start", "getting back into shape", "make me a workout plan", "total beginner", "getting started at my age", "out of shape", "older and unfit"],
     text: "Three days a week, for example Monday, Wednesday and Friday: squats 3 × 10, push-ups 3 × 6 to 8 (hands raised if needed), glute bridges 3 × 12, plank 2 × 20 to 30 seconds. Rest about a minute between sets. Save it under Routines and FormFit guides you through it." },
   { id: "no-equipment", title: "Training without equipment", ask: ["exercises without equipment", "bodyweight exercises", "train at home", "no dumbbells", "no gym", "exercises in a hotel room", "while travelling", "small apartment", "outside in the park"],
-    text: "Squats, lunges, push-ups, glute bridges, crunches, sit-ups and planks need nothing but some floor. For curls and shoulder presses use filled bottles or a backpack. FormFit can check all of them." },
+    text: "Squats, lunges, push-ups, glute bridges, crunches, sit-ups and planks need nothing but some floor. For curls, shoulder presses and lateral raises use filled bottles or a backpack. FormFit can check all of them." },
   { id: "protein", title: "Protein and food", ask: ["how much protein", "what should I eat", "nutrition for muscle", "eat before workout", "eat after training", "diet for training", "is a protein shake necessary", "supplements", "creatine", "what to eat after lifting", "vegetarian or vegan protein amount", "coffee before the gym", "carbs", "snack before training"],
     text: "People who train regularly do well with about 1.4 to 2.0 grams of protein per kilogram of body weight a day, spread over the meals. Eat enough overall, mostly simple foods, and have your last big meal two to three hours before training. If you have a medical condition such as kidney disease, ask a doctor or dietitian first.", source: "ISSN position stand on protein, 2017" },
   { id: "water", title: "Drinking", ask: ["how much water should I drink", "hydration", "drink during workout", "thirsty"],
@@ -148,5 +166,5 @@ export const TOPICS: Topic[] = [
   { id: "results", title: "When you see results", ask: ["how long until I see results", "when will I see muscle", "how fast do beginners improve", "how many weeks", "when will I look muscular", "see changes in my body", "difference after a month", "before and after"],
     text: "You usually feel stronger after two to four weeks, because your body learns the movement. Visible changes often take two to three months of regular training. Your form scores and reps under Progress show the early steps." },
   { id: "about", title: "What this assistant can do", ask: ["who are you", "what can you do", "help", "are you an ai", "are you chatgpt", "are you a real person", "are you a robot", "am I talking to a human"],
-    text: "I answer questions about the nine exercises, planning, rest and how FormFit works, and I can look at your saved workouts. I search a fixed set of texts written for this app, on your device. I am not a language model, a doctor or a trainer." },
+    text: "I answer questions about the eleven exercises, planning, rest and how FormFit works, and I can look at your saved workouts. I search a fixed set of texts written for this app, on your device. I am not a language model, a doctor or a trainer." },
 ];

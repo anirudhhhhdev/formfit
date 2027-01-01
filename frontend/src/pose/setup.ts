@@ -13,6 +13,7 @@ const GOOD_VIEWS: Record<ExerciseId, View[]> = {
   squat: ["side", "oblique"], pushup: ["side", "oblique"], curl: ["side", "oblique"],
   lunge: ["side", "oblique"], press: ["front", "oblique"],
   bridge: ["side"], crunch: ["side"], situp: ["side"], plank: ["side", "oblique"],
+  lateral: ["front", "oblique"], pushdown: ["side", "oblique"],
 };
 const PARTS: [string, number[]][] = [
   ["head and shoulders", [LM.nose, LM.lEar, LM.rEar, LM.lShoulder, LM.rShoulder]], ["elbows", [LM.lElbow, LM.rElbow]],
@@ -55,6 +56,6 @@ export function checkSetup(exercise: ExerciseId, lms: Point[] | null | undefined
 
   const view = cameraView(p), good = GOOD_VIEWS[exercise].includes(view);
   items.push({ id: "angle", ok: good, text: good ? "Good camera angle"
-    : exercise === "press" ? "Turn to face the camera" : "Turn sideways, or at least 45° away from the camera" });
+    : GOOD_VIEWS[exercise].includes("front") ? "Turn to face the camera" : "Turn sideways, or at least 45° away from the camera" });
   return { ok: items.every((i) => i.ok), items, view };
 }

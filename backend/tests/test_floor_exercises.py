@@ -1,4 +1,4 @@
-"""Glute bridge, crunch, sit-up (rules only, no classifier) and plank (timed, not counted)."""
+"""Exercises without a classifier (rules only): floor exercises, lateral raise, pushdown. And the plank (timed, not counted)."""
 import pytest
 
 
@@ -47,3 +47,12 @@ def test_good_seconds_cannot_exceed_the_hold(client, auth_headers):
     s = client.post("/api/sessions", json={"exercise": "plank"}, headers=auth_headers).json()
     r = client.post(f"/api/sessions/{s['id']}/finish", json={"reps": [_hold(30, 10, 25)], "duration_s": 40}, headers=auth_headers)
     assert r.status_code == 422
+
+
+@pytest.mark.parametrize("exercise,rom", [("lateral", 85), ("pushdown", 90)])
+def test_arm_exercises_are_saved_without_a_model_score(client, auth_headers, exercise, rom):
+    d = _finish(client, auth_headers, exercise, [_rep(3 * i + 3, rom) for i in range(5)])
+    assert d["summary"]["total_reps"] == 5 and d["plausibility"]["ok"], d["plausibility"]
+    assert d["summary"]["avg_model_score"] is None
+    wrong = _finish(client, auth_headers, exercise, [_rep(3 * i + 3, rom, 70, ["hip_sag"]) for i in range(5)])
+    assert not wrong["plausibility"]["ok"]

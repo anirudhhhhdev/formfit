@@ -179,7 +179,7 @@ export function answer(question: string, personal: Personal = { overview: null, 
 
   const other = named ? null : OTHER.exec(q)?.[0];
   if (other) {
-    return { id: "unknown.exercise", title: "Not in FormFit yet", text: `I have no checked information about “${other}”. FormFit knows squats, push-ups, curls, shoulder presses, lunges, glute bridges, crunches, sit-ups and planks.`, follow: STARTERS.slice(0, 3) };
+    return { id: "unknown.exercise", title: "Not in FormFit yet", text: `I have no checked information about “${other}”. FormFit knows squats, push-ups, curls, shoulder presses, lunges, glute bridges, crunches, sit-ups, planks, lateral raises and triceps pushdowns.`, follow: STARTERS.slice(0, 3) };
   }
 
   // without the exercise's own name: "glute bridge" is no question about the glutes
@@ -206,7 +206,7 @@ export function answer(question: string, personal: Personal = { overview: null, 
       return { id: "unsure", title: "Did you mean one of these?", text: "I'm not sure I understood. Pick one, or ask in other words.",
         follow: close.map((f) => sentence(f.topic.ask[0])), candidates: close.map((f) => f.topic.id) };
     }
-    return { id: "unknown", title: "I don't know that one", text: "I only know the nine exercises, planning, rest and how FormFit works. If it is about pain, an injury, illness or pregnancy, please ask a doctor or physiotherapist.", follow: STARTERS };
+    return { id: "unknown", title: "I don't know that one", text: "I only know the eleven exercises, planning, rest and how FormFit works. If it is about pain, an injury, illness or pregnancy, please ask a doctor or physiotherapist.", follow: STARTERS };
   }
   const { id, title, text, source } = best.topic;
   return { id, title, text, source, exercise: named ?? undefined, follow: STARTERS.filter((s) => s.toLowerCase() !== q).slice(0, 3) };
