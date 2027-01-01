@@ -77,6 +77,23 @@ describe("triceps pushdown", () => {
   });
 });
 
+describe("filmed from the waist up", () => {
+  const noHips = (p: Point[]) => p.map((q, i) => (i >= 23 ? { ...q, y: q.y + 0.6 } : q));
+  it.each<[ExerciseId, Point[][]]>([
+    ["press", reps(4, repSeries(60, 168, 0.9, 0.9)).map((e) => noHips(standing(95, 95, e)))],
+    ["curl", reps(4, repSeries(165, 50, 0.9, 0.9)).map((e) => noHips(standing(10, 10, e, { side: true })))],
+  ])("%s: counts the reps but does not judge the form", (ex, frames) => {
+    const { s } = play(ex, frames);   // regression: real presses filmed this way were not counted at all
+    expect(s.reps).toHaveLength(4);
+    expect(s.reps.every((r) => !r.scored && r.score === null)).toBe(true);
+    expect(s.reps[1].abstainReason).toMatch(/hips/);
+  });
+  it("still needs the hips where the movement is measured from them", () => {
+    const frames = reps(3, repSeries(15, 98, 0.9, 1)).map((a) => noHips(standing(a, a, 170)));
+    expect(play("lateral", frames).s.reps).toHaveLength(0);
+  });
+});
+
 it("asks for the right camera position", () => {
   const front = standing(15, 15, 170), side = standing(10, 10, 80, { side: true });
   const angle = (ex: ExerciseId, p: Point[]) => checkSetup(ex, p, 1).items.find((i) => i.id === "angle")!;

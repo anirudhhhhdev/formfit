@@ -3,7 +3,7 @@
 // Rep thresholds are mirrored in backend/ml/rules.py (a backend test checks they stay in sync).
 
 import {
-  LM, angleDeg, angleFromVertical, bestSide, elevationDeg, dist, lineOffset, mid, minVisibility, type Point,
+  LM, angleDeg, angleFromVertical, bestSide, elevationDeg, dist, lineOffset, mid, type Point,
 } from "./angles";
 import type { FsmConfig } from "./fsm";
 
@@ -137,6 +137,8 @@ export type ExerciseDef = {
   left: number[];
   right: number[];
   oneSide: boolean;
+  /** joints that only the form checks need: when they are out of the picture, reps are counted but not scored */
+  formOnly?: number[];
   /** transforms the primary angle into the FSM signal (rest position = high) */
   signal: (primary: number) => number;
   fsm: Partial<FsmConfig>;
@@ -172,6 +174,7 @@ const HEAD_R = [LM.rEar, ...FLOOR_R];
 const HOLD_L = [LM.lShoulder, LM.lElbow, LM.lHip, LM.lKnee, LM.lAnkle];
 const HOLD_R = [LM.rShoulder, LM.rElbow, LM.rHip, LM.rKnee, LM.rAnkle];
 const TORSO = [LM.lShoulder, LM.rShoulder, LM.lHip, LM.rHip];
+const HIPS = [LM.lHip, LM.rHip];
 const KNEES = [LM.lKnee, LM.rKnee];
 const HEELS = [LM.lHeel, LM.rHeel];
 const ELBOWS = [LM.lElbow, LM.rElbow];
@@ -230,7 +233,7 @@ export const EXERCISES: Record<ExerciseId, ExerciseDef> = {
     ],
   },
   curl: {
-    id: "curl", label: "Bicep curl", left: ARM_L, right: ARM_R, oneSide: true,
+    id: "curl", label: "Bicep curl", left: ARM_L, right: ARM_R, oneSide: true, formOnly: HIPS,
     signal: (a) => a,
     fsm: { top: 140, bottom: 80, hysteresis: 10, minRepS: 0.6, partialMinDrop: 25, shallowDrop: 45 },
     concentricFirst: true,
@@ -250,7 +253,7 @@ export const EXERCISES: Record<ExerciseId, ExerciseDef> = {
     ],
   },
   press: {
-    id: "press", label: "Shoulder press", left: ARM_L, right: ARM_R, oneSide: false,
+    id: "press", label: "Shoulder press", left: ARM_L, right: ARM_R, oneSide: false, formOnly: HIPS,
     // rest position is the rack (small elbow angle) -> invert so rest is high
     signal: (a) => 180 - a,
     fsm: { top: 80, bottom: 35, hysteresis: 8, minRepS: 0.6, partialMinDrop: 20, shallowDrop: 35 },
@@ -432,14 +435,16 @@ const inFrame = (p: Point | undefined) => !!p && p.x > -0.02 && p.x < 1.02 && p.
 
 export type VisibilityResult = { ok: true; side: "left" | "right" } | { ok: false; reason: string };
 
-/** Are the joints this exercise needs visible and inside the frame? */
+/** Visible and inside the picture? */
+export const canSee = (p: Point | undefined, minVis = 0.5) => inFrame(p) && (p!.visibility ?? 0) >= minVis;
+
+/** Are the joints needed for counting visible and inside the frame? */
 export function checkVisibility(ex: ExerciseId, lms: Point[] | null | undefined, minVis = 0.5): VisibilityResult {
   if (!lms || lms.length < 33) return { ok: false, reason: "No one in view" };
   const d = EXERCISES[ex];
   const side = bestSide(lms, d.left, d.right);
-  const need = requiredJoints(ex, side);
-  const low = minVisibility(lms, need) < minVis || need.some((i) => !inFrame(lms[i]));
-  if (low) return { ok: false, reason: "Step back so your whole body is visible" };
+  const need = requiredJoints(ex, side).filter((i) => !d.formOnly?.includes(i));
+  if (need.some((i) => !canSee(lms[i], minVis))) return { ok: false, reason: "Step back so your whole body is visible" };
   return { ok: true, side };
 }
 
