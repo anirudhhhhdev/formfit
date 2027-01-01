@@ -27,7 +27,6 @@ Backend 148, frontend 159, end to end 15: all passed. Details: [TESTING_REPORT.m
 
 | Task | Who |
 |---|---|
-| Merge the fix "show a workout as soon as it is saved", then deploy it | owner says yes |
 | Connect the Vercel project to GitHub, so that a merge updates the website by itself | owner, see [BLOCKERS](project/BLOCKERS.md) |
 | Record and label real reps, so the form scores can be validated ([guide](docs/RECORDING_PROTOCOL.md)) | owner |
 | Find real clips of shoulder press, calf raise and triceps extension before supporting more | open |
@@ -39,7 +38,7 @@ the assistant misses many unusual wordings. All are listed with numbers in MODEL
 
 ## Deployment status
 
-Checked on 2027-01-01, both on b90a173. **API: live**, with its own limited database user. **Website: live**, built by hand through Vercel.
+Checked on 2027-01-01. **API: live** (b90a173; 1b403c3 changed nothing in the backend), with its own limited database user. **Website: live** (1b403c3), built by hand through Vercel.
 Browser tests against the live address: landing page to demo, sample clip, offline, phone and desktop layout, accessibility, sign-up, camera
 workout, rep chart, upload, history, progress and assistant passed. One failed: a finished routine still said "Not done yet" until the page was
-reloaded, because the server was still saving. Fixed in the code, not live yet.
+reloaded, because the server was still saving. Fixed, deployed, and the same test passes on the live site now.
