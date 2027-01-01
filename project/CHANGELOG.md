@@ -7,6 +7,8 @@
 - Assistant that answers from written texts on the device
 - Pose detection in a web worker; Stop camera button
 - Fixed: rep labels could not be saved from another domain (CORS)
+- Fixed: the old live demo account never refreshed and was not protected
+- Fixed: Routines, History and Progress show a workout as soon as it is saved
 
 ## 2026-12-27 (`main`, 018deaa)
 - Security: unspoofable client IP, fair login throttling, bounded limiters, sign-up and write limits, password length rules

@@ -1,6 +1,6 @@
 # Testing status
 
-Newest results: `TESTING_REPORT.md` (2026-12-30: backend 147, frontend 156, e2e 15).
+Newest results: `TESTING_REPORT.md` (2027-01-01: backend 148, frontend 159, e2e 15).
 
 | Suite | Baseline 2026-12-19 | Now (2026-12-27) |
 |---|---|---|

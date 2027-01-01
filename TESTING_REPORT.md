@@ -5,7 +5,7 @@ Run on 2026-12-30 on branch `claude/elegant-planck-9042u3`. Only things that wer
 | Suite | What it checks | Result |
 |---|---|---|
 | Backend, pytest with a real MongoDB | API, accounts, workouts, routines, statistics, suggestions, models | 148 passed |
-| Frontend, Vitest | engine, rules, counter, timer, pages, assistant, worker fallbacks | 156 passed |
+| Frontend, Vitest | engine, rules, counter, timer, pages, assistant, worker fallbacks | 159 passed |
 | End to end, Playwright (real Chromium, fake camera playing a real squat clip) | whole journeys | 15 passed |
 | Linters: ruff, oxlint, TypeScript | code quality | clean |
 
@@ -46,10 +46,17 @@ Run on 2026-12-30 on branch `claude/elegant-planck-9042u3`. Only things that wer
 | The page redrew only 24–26 times a second while the model was working | measurement |
 | The sign-up page still said "5 exercises, 17 form checks" | end-to-end failure output |
 | The live demo account, older than the demo mark, never refreshed and could be deleted by visitors | checking the live API |
+| A finished routine still said "Not done yet" when the server was slow | the end-to-end tests on the live site |
+
+## On the live site (2027-01-01, commit b90a173)
+
+9 end-to-end tests were run against https://formfit-anirudh-ed2c.vercel.app: 8 passed, 1 failed (the routine bug above; fixed, not live yet).
+The full journey failed on its first try, because three test runs signed up at the same moment and the free server needed more than the 5 seconds
+the test allows; run alone it passed. Signing up took 1.8 s alone and up to 3.7 s at the same time as others (Render log).
+The tests made 4 accounts, which were deleted afterwards.
 
 ## Not tested
 
-- The new website on its live address: Vercel has not built it yet. The live API was checked on 2026-12-31.
 - Real phones, and browsers other than Chromium.
 - Form scores on real people.
 
