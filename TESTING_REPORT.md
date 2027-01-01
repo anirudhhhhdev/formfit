@@ -59,6 +59,8 @@ The full journey failed on its first try, because three test runs signed up at t
 the test allows; run alone it passed. Signing up took 1.8 s alone and up to 3.7 s at the same time as others (Render log).
 The tests made 5 accounts, which were deleted afterwards.
 
+Repeated after pull request 20 (f186adb): all 15 end-to-end tests passed against the live site. The 8 accounts they made were deleted.
+
 ## Not tested
 
 - Real phones, and browsers other than Chromium.

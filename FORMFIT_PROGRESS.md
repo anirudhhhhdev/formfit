@@ -2,8 +2,8 @@
 
 Updated: 2027-01-01. Start here to continue the work; older notes are in [project/](project/SESSION_HANDOFF.md).
 
-**Current stage:** the roadmap in [PROJECT_AUDIT.md](PROJECT_AUDIT.md) is done and live. Password reset, two more exercises and the press fix are on
-`claude/elegant-planck-9042u3`, waiting for the owner's OK to merge.
+**Current stage:** the roadmap in [PROJECT_AUDIT.md](PROJECT_AUDIT.md) is done and live. So are password reset (hidden until
+the owner adds the Brevo key), lateral raise, triceps pushdown and the press fix (pull request 20, merged on 2027-01-01).
 
 ## Done in this stage
 
@@ -40,7 +40,7 @@ one seated press clip is rejected too; the pushdown is off by one in 3 of 6 test
 
 ## Deployment status
 
-Checked on 2027-01-01. **API: live** (b90a173; 1b403c3 changed nothing in the backend), with its own limited database user. **Website: live** (3954f76), updated by Vercel whenever `main` changes.
+Checked on 2027-01-01. **API: live** (f186adb), with its own limited database user. **Website: live** (f186adb), updated by Vercel whenever `main` changes.
 Browser tests against the live address: landing page to demo, sample clip, offline, phone and desktop layout, accessibility, sign-up, camera
 workout, rep chart, upload, history, progress and assistant passed. One failed: a finished routine still said "Not done yet" until the page was
 reloaded, because the server was still saving. Fixed, deployed, and the same test passes on the live site now.
