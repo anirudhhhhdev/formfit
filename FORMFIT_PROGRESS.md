@@ -27,7 +27,6 @@ Backend 148, frontend 159, end to end 15: all passed. Details: [TESTING_REPORT.m
 
 | Task | Who |
 |---|---|
-| Connect the Vercel project to GitHub, so that a merge updates the website by itself | owner, see [BLOCKERS](project/BLOCKERS.md) |
 | Record and label real reps, so the form scores can be validated ([guide](docs/RECORDING_PROTOCOL.md)) | owner |
 | Find real clips of shoulder press, calf raise and triceps extension before supporting more | open |
 
