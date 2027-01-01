@@ -1,5 +1,5 @@
 {
-  "run_id": "20261226-205341-real_clips_repcount",
+  "run_id": "20270101-110128-real_clips_repcount",
   "dataset": {
     "name": "formfit-real-clips",
     "synthetic": false,
@@ -10,13 +10,13 @@
   "overall": {
     "n_clips": 24,
     "gt_reps_total": 231,
-    "pred_reps_total": 219,
-    "mae": 0.833,
-    "mean_signed_error": -0.5,
-    "exact_match_rate": 0.708,
+    "pred_reps_total": 220,
+    "mae": 0.792,
+    "mean_signed_error": -0.458,
+    "exact_match_rate": 0.75,
     "within_1_rate": 0.917,
-    "relative_count_error": 0.087,
-    "scored_share_of_predicted": 0.89
+    "relative_count_error": 0.082,
+    "scored_share_of_predicted": 0.891
   },
   "per_split": {
     "dev": {
@@ -33,37 +33,37 @@
     "test": {
       "n_clips": 18,
       "gt_reps_total": 119,
-      "pred_reps_total": 118,
-      "mae": 0.389,
-      "mean_signed_error": -0.056,
-      "exact_match_rate": 0.722,
+      "pred_reps_total": 119,
+      "mae": 0.333,
+      "mean_signed_error": 0.0,
+      "exact_match_rate": 0.778,
       "within_1_rate": 0.944,
-      "relative_count_error": 0.059,
-      "scored_share_of_predicted": 0.881
+      "relative_count_error": 0.05,
+      "scored_share_of_predicted": 0.882
     }
   },
   "test_never_seen": {
     "n_clips": 13,
     "gt_reps_total": 14,
-    "pred_reps_total": 11,
-    "mae": 0.231,
-    "mean_signed_error": -0.231,
-    "exact_match_rate": 0.769,
+    "pred_reps_total": 12,
+    "mae": 0.154,
+    "mean_signed_error": -0.154,
+    "exact_match_rate": 0.846,
     "within_1_rate": 1.0,
-    "relative_count_error": 0.214,
-    "scored_share_of_predicted": 0.818
+    "relative_count_error": 0.143,
+    "scored_share_of_predicted": 0.833
   },
   "per_exercise": {
     "curl": {
       "n_clips": 12,
       "gt_reps_total": 36,
-      "pred_reps_total": 34,
-      "mae": 0.333,
-      "mean_signed_error": -0.167,
-      "exact_match_rate": 0.667,
+      "pred_reps_total": 35,
+      "mae": 0.25,
+      "mean_signed_error": -0.083,
+      "exact_match_rate": 0.75,
       "within_1_rate": 1.0,
-      "relative_count_error": 0.111,
-      "scored_share_of_predicted": 0.794
+      "relative_count_error": 0.083,
+      "scored_share_of_predicted": 0.8
     },
     "lunge": {
       "n_clips": 2,
@@ -103,13 +103,13 @@
     "filmed": {
       "n_clips": 19,
       "gt_reps_total": 119,
-      "pred_reps_total": 108,
-      "mae": 1.0,
-      "mean_signed_error": -0.579,
-      "exact_match_rate": 0.684,
+      "pred_reps_total": 109,
+      "mae": 0.947,
+      "mean_signed_error": -0.526,
+      "exact_match_rate": 0.737,
       "within_1_rate": 0.895,
-      "relative_count_error": 0.16,
-      "scored_share_of_predicted": 0.935
+      "relative_count_error": 0.151,
+      "scored_share_of_predicted": 0.936
     },
     "rendered": {
       "n_clips": 5,
@@ -126,21 +126,21 @@
   "hand_verified_only": {
     "n_clips": 18,
     "gt_reps_total": 80,
-    "pred_reps_total": 77,
-    "mae": 0.167,
-    "mean_signed_error": -0.167,
-    "exact_match_rate": 0.833,
+    "pred_reps_total": 78,
+    "mae": 0.111,
+    "mean_signed_error": -0.111,
+    "exact_match_rate": 0.889,
     "within_1_rate": 1.0,
-    "relative_count_error": 0.037,
-    "scored_share_of_predicted": 0.909
+    "relative_count_error": 0.025,
+    "scored_share_of_predicted": 0.91
   },
   "model_on_real_reps": {
-    "reps": 219,
+    "reps": 220,
     "status_counts": {
       "ok": 91,
       "uncertain": 60,
       "not_scored": 24,
-      "out_of_distribution": 44
+      "out_of_distribution": 45
     },
     "ood_features": {
       "con_s": 27,
@@ -148,7 +148,7 @@
       "hip_line_min": 11,
       "min_angle": 7,
       "rom": 5,
-      "ecc_s": 1
+      "ecc_s": 2
     },
     "note": "Real reps scored by the classifier trained on SYNTHETIC data; no fault labels, so no accuracy."
   },
