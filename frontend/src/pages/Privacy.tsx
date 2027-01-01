@@ -33,7 +33,11 @@ export default function Privacy() {
             a name). They are used, without your name or email, to test and improve the scoring. You can remove them on the session's page.
           </li>
         </ul>
-        <p>There are no ads, no analytics or tracking scripts, and nothing is sold or shared.</p>
+        <p>There are no ads, no analytics or tracking scripts, and nothing is sold.</p>
+        <p>
+          If you ask for a new password, your email address and the email with the link go through Brevo, the service that
+          delivers it. Nothing else is shared. The link works once, for 30 minutes.
+        </p>
 
         <h2>Where and how long</h2>
         <p>

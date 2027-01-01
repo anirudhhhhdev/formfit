@@ -1,0 +1,6 @@
+{
+  "name": "cv_real_clips_counting",
+  "task": "cv_real_clips",
+  "description": "REAL clips: rep counting (engine only / + guard / + guard + exercise gate) per dev/test split, false reps with the wrong exercise selected, and the shipped exercise recogniser. Skips retraining the frame model.",
+  "frame_model": false
+}

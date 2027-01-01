@@ -1,11 +1,11 @@
 # Testing report
 
-Run on 2026-12-30 on branch `claude/elegant-planck-9042u3`. Only things that were run are listed as passed.
+Run on 2027-01-01 on branch `claude/elegant-planck-9042u3`. Only things that were run are listed as passed.
 
 | Suite | What it checks | Result |
 |---|---|---|
-| Backend, pytest with a real MongoDB | API, accounts, workouts, routines, statistics, suggestions, models | 148 passed |
-| Frontend, Vitest | engine, rules, counter, timer, pages, assistant, worker fallbacks | 159 passed |
+| Backend, pytest with a real MongoDB | API, accounts, workouts, routines, statistics, suggestions, models | 161 passed |
+| Frontend, Vitest | engine, rules, counter, timer, pages, assistant, worker fallbacks | 179 passed |
 | End to end, Playwright (real Chromium, fake camera playing a real squat clip) | whole journeys | 15 passed |
 | Linters: ruff, oxlint, TypeScript | code quality | clean |
 
@@ -32,6 +32,7 @@ Run on 2026-12-30 on branch `claude/elegant-planck-9042u3`. Only things that wer
 | | choosing exercises, following a routine | end to end | passed |
 | | saving, reload in the middle, offline finish | end to end | nothing is lost |
 | | dashboard and history | end to end and backend | passed |
+| | forgotten password | backend, frontend and by hand in a browser with a made-up server answer | passed; sending through Brevo itself is **not tested** until there is a key |
 | | phone width (375 px) on every page | end to end | no sideways scrolling |
 | | video stays on the device | end to end: every request of a workout is recorded | only small number messages to our own API |
 | | accessibility rules (axe-core) and keyboard | end to end | passed |
@@ -40,6 +41,8 @@ Run on 2026-12-30 on branch `claude/elegant-planck-9042u3`. Only things that wer
 
 | Bug | Found by |
 |---|---|
+| Shoulder presses and curls filmed from the waist up were not counted at all | first real press clips (2027-01-01) |
+| A low lateral raise was always called rushed too: its lowering time is only measured for part of the way | unit test, before release |
 | Browsers on another domain could not save rep labels (`PUT` missing in the CORS list) | reading the code, then a test |
 | A floor exercise counted other movements as reps (up to 2.2 a minute) | real clips |
 | The assistant took "number" for numbness and "collapse forward" for an emergency | unseen question set |

@@ -1,0 +1,688 @@
+{
+ "data": "REAL video (data/real_clips/manifest.json), 24 clips, 5 of them rendered 3-D avatars",
+ "gate_tau": 0.8,
+ "per_clip": [
+  {
+   "id": "squat_fitnessscape_back",
+   "exercise": "squat",
+   "view": "rear-oblique",
+   "source": "filmed",
+   "split": "dev",
+   "gt": 4,
+   "baseline": 4,
+   "guard": 4,
+   "guard_gate": 4,
+   "vetoed": 0
+  },
+  {
+   "id": "pub_squat_129",
+   "exercise": "squat",
+   "view": "front",
+   "source": "rendered",
+   "split": "test",
+   "gt": 15,
+   "baseline": 15,
+   "guard": 15,
+   "guard_gate": 15,
+   "vetoed": 0
+  },
+  {
+   "id": "pub_squat_130",
+   "exercise": "squat",
+   "view": "front",
+   "source": "rendered",
+   "split": "dev",
+   "gt": 12,
+   "baseline": 12,
+   "guard": 12,
+   "guard_gate": 12,
+   "vetoed": 0
+  },
+  {
+   "id": "pub_squat_135",
+   "exercise": "squat",
+   "view": "front",
+   "source": "rendered",
+   "split": "test",
+   "gt": 15,
+   "baseline": 15,
+   "guard": 15,
+   "guard_gate": 15,
+   "vetoed": 0
+  },
+  {
+   "id": "pub_lunge_134",
+   "exercise": "lunge",
+   "view": "side",
+   "source": "rendered",
+   "split": "dev",
+   "gt": 20,
+   "baseline": 20,
+   "guard": 19,
+   "guard_gate": 19,
+   "vetoed": 0
+  },
+  {
+   "id": "pub_lunge_008",
+   "exercise": "lunge",
+   "view": "side",
+   "source": "rendered",
+   "split": "test",
+   "gt": 50,
+   "baseline": 49,
+   "guard": 49,
+   "guard_gate": 49,
+   "vetoed": 0
+  },
+  {
+   "id": "pub_curl_085",
+   "exercise": "curl",
+   "view": "front",
+   "source": "filmed",
+   "split": "dev",
+   "gt": 24,
+   "baseline": 25,
+   "guard": 25,
+   "guard_gate": 1,
+   "vetoed": 24
+  },
+  {
+   "id": "pub_pushup_098",
+   "exercise": "pushup",
+   "view": "side",
+   "source": "filmed",
+   "split": "dev",
+   "gt": 12,
+   "baseline": 12,
+   "guard": 12,
+   "guard_gate": 12,
+   "vetoed": 0
+  },
+  {
+   "id": "pub_pushup_088",
+   "exercise": "pushup",
+   "view": "oblique",
+   "source": "filmed",
+   "split": "test",
+   "gt": 11,
+   "baseline": 11,
+   "guard": 11,
+   "guard_gate": 9,
+   "vetoed": 2
+  },
+  {
+   "id": "pub_pushup_046",
+   "exercise": "pushup",
+   "view": "side",
+   "source": "filmed",
+   "split": "test",
+   "gt": 14,
+   "baseline": 17,
+   "guard": 17,
+   "guard_gate": 17,
+   "vetoed": 0
+  },
+  {
+   "id": "pub_squat_042",
+   "exercise": "squat",
+   "view": "front",
+   "source": "filmed",
+   "split": "dev",
+   "gt": 40,
+   "baseline": 28,
+   "guard": 28,
+   "guard_gate": 27,
+   "vetoed": 1
+  },
+  {
+   "id": "gym_curl_007",
+   "exercise": "curl",
+   "view": "front",
+   "source": "filmed",
+   "split": "test",
+   "gt": 0,
+   "baseline": 0,
+   "guard": 0,
+   "guard_gate": 0,
+   "vetoed": 0
+  },
+  {
+   "id": "gym_curl_008",
+   "exercise": "curl",
+   "view": "side",
+   "source": "filmed",
+   "split": "test",
+   "gt": 1,
+   "baseline": 0,
+   "guard": 0,
+   "guard_gate": 0,
+   "vetoed": 0
+  },
+  {
+   "id": "gym_curl_033",
+   "exercise": "curl",
+   "view": "front",
+   "source": "filmed",
+   "split": "test",
+   "gt": 1,
+   "baseline": 1,
+   "guard": 1,
+   "guard_gate": 1,
+   "vetoed": 0
+  },
+  {
+   "id": "gym_squat_043",
+   "exercise": "squat",
+   "view": "side",
+   "source": "filmed",
+   "split": "test",
+   "gt": 1,
+   "baseline": 1,
+   "guard": 1,
+   "guard_gate": 1,
+   "vetoed": 0
+  },
+  {
+   "id": "gym_curl_048",
+   "exercise": "curl",
+   "view": "side",
+   "source": "filmed",
+   "split": "test",
+   "gt": 1,
+   "baseline": 1,
+   "guard": 1,
+   "guard_gate": 1,
+   "vetoed": 0
+  },
+  {
+   "id": "gym_curl_057",
+   "exercise": "curl",
+   "view": "oblique",
+   "source": "filmed",
+   "split": "test",
+   "gt": 1,
+   "baseline": 1,
+   "guard": 1,
+   "guard_gate": 1,
+   "vetoed": 0
+  },
+  {
+   "id": "gym_curl_074",
+   "exercise": "curl",
+   "view": "front",
+   "source": "filmed",
+   "split": "test",
+   "gt": 1,
+   "baseline": 1,
+   "guard": 1,
+   "guard_gate": 1,
+   "vetoed": 0
+  },
+  {
+   "id": "gym_curl_081",
+   "exercise": "curl",
+   "view": "side",
+   "source": "filmed",
+   "split": "test",
+   "gt": 1,
+   "baseline": 1,
+   "guard": 1,
+   "guard_gate": 1,
+   "vetoed": 0
+  },
+  {
+   "id": "gym_curl_083",
+   "exercise": "curl",
+   "view": "front",
+   "source": "filmed",
+   "split": "test",
+   "gt": 1,
+   "baseline": 1,
+   "guard": 1,
+   "guard_gate": 1,
+   "vetoed": 0
+  },
+  {
+   "id": "gym_curl_093",
+   "exercise": "curl",
+   "view": "side",
+   "source": "filmed",
+   "split": "test",
+   "gt": 1,
+   "baseline": 1,
+   "guard": 1,
+   "guard_gate": 0,
+   "vetoed": 1
+  },
+  {
+   "id": "gym_curl_097",
+   "exercise": "curl",
+   "view": "front",
+   "source": "filmed",
+   "split": "test",
+   "gt": 2,
+   "baseline": 2,
+   "guard": 2,
+   "guard_gate": 2,
+   "vetoed": 0
+  },
+  {
+   "id": "gym_curl_111",
+   "exercise": "curl",
+   "view": "front",
+   "source": "filmed",
+   "split": "test",
+   "gt": 2,
+   "baseline": 1,
+   "guard": 1,
+   "guard_gate": 1,
+   "vetoed": 0
+  },
+  {
+   "id": "gym_squat_119",
+   "exercise": "squat",
+   "view": "rear",
+   "source": "filmed",
+   "split": "test",
+   "gt": 1,
+   "baseline": 1,
+   "guard": 1,
+   "guard_gate": 1,
+   "vetoed": 0
+  }
+ ],
+ "by_split": {
+  "dev": {
+   "baseline": {
+    "clips": 6,
+    "gt_reps": 112,
+    "pred_reps": 101,
+    "mae": 2.167,
+    "exact": 0.667,
+    "within_1": 0.833
+   },
+   "guard": {
+    "clips": 6,
+    "gt_reps": 112,
+    "pred_reps": 100,
+    "mae": 2.333,
+    "exact": 0.5,
+    "within_1": 0.833
+   },
+   "guard_gate": {
+    "clips": 6,
+    "gt_reps": 112,
+    "pred_reps": 75,
+    "mae": 6.167,
+    "exact": 0.5,
+    "within_1": 0.667
+   }
+  },
+  "test": {
+   "baseline": {
+    "clips": 18,
+    "gt_reps": 119,
+    "pred_reps": 119,
+    "mae": 0.333,
+    "exact": 0.778,
+    "within_1": 0.944
+   },
+   "guard": {
+    "clips": 18,
+    "gt_reps": 119,
+    "pred_reps": 119,
+    "mae": 0.333,
+    "exact": 0.778,
+    "within_1": 0.944
+   },
+   "guard_gate": {
+    "clips": 18,
+    "gt_reps": 119,
+    "pred_reps": 116,
+    "mae": 0.5,
+    "exact": 0.667,
+    "within_1": 0.889
+   }
+  },
+  "test_never_seen": {
+   "baseline": {
+    "clips": 13,
+    "gt_reps": 14,
+    "pred_reps": 12,
+    "mae": 0.154,
+    "exact": 0.846,
+    "within_1": 1.0
+   },
+   "guard": {
+    "clips": 13,
+    "gt_reps": 14,
+    "pred_reps": 12,
+    "mae": 0.154,
+    "exact": 0.846,
+    "within_1": 1.0
+   },
+   "guard_gate": {
+    "clips": 13,
+    "gt_reps": 14,
+    "pred_reps": 11,
+    "mae": 0.231,
+    "exact": 0.769,
+    "within_1": 1.0
+   }
+  },
+  "original_11": {
+   "baseline": {
+    "clips": 11,
+    "gt_reps": 217,
+    "pred_reps": 208,
+    "mae": 1.545,
+    "exact": 0.636,
+    "within_1": 0.818
+   },
+   "guard": {
+    "clips": 11,
+    "gt_reps": 217,
+    "pred_reps": 207,
+    "mae": 1.636,
+    "exact": 0.545,
+    "within_1": 0.818
+   },
+   "guard_gate": {
+    "clips": 11,
+    "gt_reps": 217,
+    "pred_reps": 180,
+    "mae": 3.909,
+    "exact": 0.455,
+    "within_1": 0.636
+   }
+  }
+ },
+ "rep_counting": {
+  "baseline": {
+   "clips": 24,
+   "gt_reps": 231,
+   "pred_reps": 220,
+   "mae": 0.792,
+   "exact": 0.75,
+   "within_1": 0.917,
+   "filmed": {
+    "clips": 19,
+    "gt_reps": 119,
+    "pred_reps": 109,
+    "mae": 0.947,
+    "exact": 0.737,
+    "within_1": 0.895
+   }
+  },
+  "guard": {
+   "clips": 24,
+   "gt_reps": 231,
+   "pred_reps": 219,
+   "mae": 0.833,
+   "exact": 0.708,
+   "within_1": 0.917,
+   "filmed": {
+    "clips": 19,
+    "gt_reps": 119,
+    "pred_reps": 109,
+    "mae": 0.947,
+    "exact": 0.737,
+    "within_1": 0.895
+   }
+  },
+  "guard_gate": {
+   "clips": 24,
+   "gt_reps": 231,
+   "pred_reps": 191,
+   "mae": 1.917,
+   "exact": 0.625,
+   "within_1": 0.833,
+   "filmed": {
+    "clips": 19,
+    "gt_reps": 119,
+    "pred_reps": 81,
+    "mae": 2.316,
+    "exact": 0.632,
+    "within_1": 0.789
+   }
+  }
+ },
+ "false_reps_wrong_exercise": {
+  "guard": {
+   "reps_per_min": 12.36,
+   "reps": 457,
+   "minutes": 36.97,
+   "by_selected_actual": {
+    "pushup<-squat": 72,
+    "curl<-squat": 71,
+    "press<-squat": 55,
+    "lunge<-squat": 80,
+    "squat<-lunge": 69,
+    "pushup<-lunge": 0,
+    "curl<-lunge": 0,
+    "press<-lunge": 0,
+    "squat<-curl": 0,
+    "pushup<-curl": 4,
+    "press<-curl": 30,
+    "lunge<-curl": 0,
+    "squat<-pushup": 12,
+    "curl<-pushup": 43,
+    "press<-pushup": 20,
+    "lunge<-pushup": 1
+   }
+  },
+  "guard_gate": {
+   "reps_per_min": 0.811,
+   "reps": 30,
+   "minutes": 36.97,
+   "by_selected_actual": {
+    "pushup<-squat": 2,
+    "curl<-squat": 4,
+    "press<-squat": 0,
+    "lunge<-squat": 12,
+    "squat<-lunge": 5,
+    "pushup<-lunge": 0,
+    "curl<-lunge": 0,
+    "press<-lunge": 0,
+    "squat<-curl": 0,
+    "pushup<-curl": 4,
+    "press<-curl": 2,
+    "lunge<-curl": 0,
+    "squat<-pushup": 1,
+    "curl<-pushup": 0,
+    "press<-pushup": 0,
+    "lunge<-pushup": 0
+   }
+  }
+ },
+ "exercise_classification": {
+  "windows": 525,
+  "classes_present": [
+   "squat",
+   "pushup",
+   "curl",
+   "lunge"
+  ],
+  "results": {
+   "tcn (temporal)": {
+    "window_accuracy": 0.7733,
+    "macro_f1_present_classes": 0.7181,
+    "clip_majority_accuracy": 0.783,
+    "per_clip": {
+     "gym_curl_008": {
+      "windows": 2,
+      "accuracy": 1.0,
+      "predicted": {
+       "curl": 2
+      }
+     },
+     "gym_curl_033": {
+      "windows": 2,
+      "accuracy": 0.5,
+      "predicted": {
+       "curl": 1,
+       "other": 1
+      }
+     },
+     "gym_curl_048": {
+      "windows": 1,
+      "accuracy": 0.0,
+      "predicted": {
+       "squat": 1
+      }
+     },
+     "gym_curl_057": {
+      "windows": 3,
+      "accuracy": 0.667,
+      "predicted": {
+       "squat": 1,
+       "curl": 2
+      }
+     },
+     "gym_curl_074": {
+      "windows": 2,
+      "accuracy": 0.0,
+      "predicted": {
+       "lunge": 2
+      }
+     },
+     "gym_curl_081": {
+      "windows": 4,
+      "accuracy": 1.0,
+      "predicted": {
+       "curl": 4
+      }
+     },
+     "gym_curl_083": {
+      "windows": 4,
+      "accuracy": 1.0,
+      "predicted": {
+       "curl": 4
+      }
+     },
+     "gym_curl_093": {
+      "windows": 3,
+      "accuracy": 0.0,
+      "predicted": {
+       "squat": 3
+      }
+     },
+     "gym_curl_097": {
+      "windows": 3,
+      "accuracy": 1.0,
+      "predicted": {
+       "curl": 3
+      }
+     },
+     "gym_curl_111": {
+      "windows": 2,
+      "accuracy": 0.0,
+      "predicted": {
+       "lunge": 2
+      }
+     },
+     "gym_squat_043": {
+      "windows": 3,
+      "accuracy": 1.0,
+      "predicted": {
+       "squat": 3
+      }
+     },
+     "gym_squat_119": {
+      "windows": 3,
+      "accuracy": 1.0,
+      "predicted": {
+       "squat": 3
+      }
+     },
+     "pub_curl_085": {
+      "windows": 41,
+      "accuracy": 0.0,
+      "predicted": {
+       "lunge": 41
+      }
+     },
+     "pub_lunge_008": {
+      "windows": 107,
+      "accuracy": 0.729,
+      "predicted": {
+       "squat": 29,
+       "lunge": 78
+      }
+     },
+     "pub_lunge_134": {
+      "windows": 43,
+      "accuracy": 0.651,
+      "predicted": {
+       "squat": 15,
+       "lunge": 28
+      }
+     },
+     "pub_pushup_046": {
+      "windows": 61,
+      "accuracy": 0.967,
+      "predicted": {
+       "pushup": 59,
+       "other": 2
+      }
+     },
+     "pub_pushup_088": {
+      "windows": 41,
+      "accuracy": 0.829,
+      "predicted": {
+       "squat": 3,
+       "pushup": 34,
+       "lunge": 4
+      }
+     },
+     "pub_pushup_098": {
+      "windows": 31,
+      "accuracy": 1.0,
+      "predicted": {
+       "pushup": 31
+      }
+     },
+     "pub_squat_042": {
+      "windows": 62,
+      "accuracy": 0.887,
+      "predicted": {
+       "squat": 55,
+       "other": 7
+      }
+     },
+     "pub_squat_129": {
+      "windows": 34,
+      "accuracy": 0.912,
+      "predicted": {
+       "squat": 31,
+       "other": 3
+      }
+     },
+     "pub_squat_130": {
+      "windows": 29,
+      "accuracy": 0.862,
+      "predicted": {
+       "squat": 25,
+       "other": 4
+      }
+     },
+     "pub_squat_135": {
+      "windows": 31,
+      "accuracy": 0.968,
+      "predicted": {
+       "squat": 30,
+       "other": 1
+      }
+     },
+     "squat_fitnessscape_back": {
+      "windows": 13,
+      "accuracy": 1.0,
+      "predicted": {
+       "squat": 13
+      }
+     }
+    }
+   }
+  }
+ }
+}

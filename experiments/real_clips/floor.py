@@ -25,13 +25,14 @@ FLOOR = ("bridge", "crunch", "situp", "plank")
 STANDING = ("squat", "pushup", "curl", "press", "lunge")
 
 
-def _count(clips: list[dict], out: Path) -> list[dict]:
-    """Runs the app's own engine (TypeScript) over the clips."""
+def _count(clips: list[dict], out: Path, as_shipped: bool = False) -> list[dict]:
+    """Runs the app's own engine (TypeScript) over the clips. as_shipped: with guard and wrong-exercise check."""
     listing = out.with_suffix(".clips.json")
     listing.write_text(json.dumps({"clips": clips}))
     npx = shutil.which("npx") or shutil.which("npx.cmd")
     subprocess.run([npx, "tsx", "scripts/eval-clips.ts", str(listing), str(LANDMARKS), str(out)],
-                   cwd=ROOT / "frontend", check=True, timeout=600)
+                   cwd=ROOT / "frontend", check=True, timeout=600,
+                   env=os.environ | ({"AS_SHIPPED": "1"} if as_shipped else {}))
     listing.unlink()
     return json.loads(out.read_text())
 

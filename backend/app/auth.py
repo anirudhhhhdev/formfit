@@ -1,15 +1,19 @@
 import csv
+import hashlib
 import io
 import json
-from datetime import UTC, datetime
+import secrets
+from datetime import UTC, datetime, timedelta
 
 from bson import ObjectId
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, Response
 from fastapi.encoders import jsonable_encoder
 from pydantic import BaseModel, EmailStr, Field, field_validator
 from pymongo import ReturnDocument
 from pymongo.errors import DuplicateKeyError
+from starlette.concurrency import run_in_threadpool
 
+from . import mailer
 from .clientip import client_ip
 from .config import get_settings
 from .db import get_db
@@ -28,6 +32,8 @@ _s = get_settings()
 login_guard = LoginGuard(_s.login_max_failures, _s.login_window_seconds, _s.login_email_free_failures,
                          _s.login_email_max_delay_seconds, _s.ratelimit_max_keys)
 register_limiter = WindowCounter(_s.register_limit_per_hour, 3600, _s.ratelimit_max_keys)
+reset_email_limiter = WindowCounter(_s.reset_emails_per_hour, 3600, _s.ratelimit_max_keys)
+reset_ip_limiter = WindowCounter(_s.reset_requests_per_ip_hour, 3600, _s.ratelimit_max_keys)
 
 
 PASSWORD_MIN_CHARS = 8
@@ -166,7 +172,76 @@ async def delete_account(body: DeleteAccountIn, user: dict = Depends(current_use
     db = get_db()
     await db.sessions.delete_many({"user_id": user["_id"]})
     await db.routines.delete_many({"user_id": user["_id"]})
+    await db.password_resets.delete_many({"user_id": user["_id"]})
     await db.users.delete_one({"_id": user["_id"]})
+    return Response(status_code=204)
+
+
+# ------------------------------------------------------------------------------------------------
+# forgotten password
+
+class ForgotPasswordIn(BaseModel):
+    email: EmailStr
+
+
+class ResetPasswordIn(BaseModel):
+    token: str = Field(min_length=20, max_length=200)
+    new_password: str
+
+    @field_validator("new_password")
+    @classmethod
+    def _password_rules(cls, v: str) -> str:
+        return check_new_password(v)
+
+
+def _token_hash(token: str) -> str:
+    """Only this is stored, so someone who can read the database still can't use a link."""
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+async def _mail_reset_link(email: str) -> None:
+    user = await get_db().users.find_one({"email": email})
+    if not user or user.get("is_demo"):
+        return
+    token = secrets.token_urlsafe(32)
+    minutes = get_settings().reset_minutes
+    await get_db().password_resets.insert_one({
+        "token_hash": _token_hash(token), "user_id": user["_id"],
+        "expires_at": datetime.now(UTC) + timedelta(minutes=minutes)})
+    await run_in_threadpool(mailer.send_reset, email, token, minutes)
+
+
+@router.get("/options")
+async def options():
+    """What the sign-in page may offer."""
+    return {"password_reset": mailer.ready()}
+
+
+@router.post("/forgot-password", status_code=202)
+async def forgot_password(body: ForgotPasswordIn, request: Request, later: BackgroundTasks):
+    """Always gives the same answer, equally fast: otherwise anyone could find out who has an account here."""
+    if not mailer.ready():
+        raise HTTPException(503, "Password reset by email isn't set up on this server")
+    enforce(reset_ip_limiter, client_ip(request), "password reset requests from this network")
+    email = body.email.lower()
+    if not reset_email_limiter.hit(email):   # over the limit: same answer, no further email
+        later.add_task(_mail_reset_link, email)
+    return {"detail": "If there is an account with this email, a link is on its way."}
+
+
+@router.post("/reset-password", status_code=204)
+async def reset_password(body: ResetPasswordIn, request: Request):
+    enforce(reset_ip_limiter, client_ip(request), "password reset requests from this network")
+    # finding and deleting in one step: a link works exactly once, even if it is sent twice at the same moment
+    found = await get_db().password_resets.find_one_and_delete(
+        {"token_hash": _token_hash(body.token), "expires_at": {"$gt": datetime.now(UTC)}})
+    user = found and await get_db().users.find_one({"_id": found["user_id"]})
+    if not user:
+        raise HTTPException(400, "This link has expired or was already used. Please ask for a new one.")
+    # raises the token version too, so every device that was signed in is signed out
+    await _bump_token_version(user, {"password_hash": hash_password(body.new_password)})
+    await get_db().password_resets.delete_many({"user_id": user["_id"]})
+    login_guard.succeeded(user["email"], client_ip(request))   # no waiting because of earlier wrong passwords
     return Response(status_code=204)
 
 

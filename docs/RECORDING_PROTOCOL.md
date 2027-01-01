@@ -37,6 +37,13 @@ One set per row and person: 8 to 10 reps, stand still for 2 seconds before and a
 | Bicep curl | elbows at your side | elbows drifting forward · swinging the body · not going all the way down · not curling all the way up |
 | Shoulder press | arms straight at the top | stopping short of the top · leaning back slightly (no weight) |
 | Lunge | back knee close to the floor | too shallow · leaning forward · front knee caving in |
+| Glute bridge | straight line from shoulders to knees | hips not high enough |
+| Crunch | shoulder blades off the floor, head back down each time | shoulders barely lifted · coming up too far |
+| Sit-up | all the way up and down | stopping half way up · not lowering fully |
+| Lateral raise (from the front) | elbows at shoulder height | stopping low · far above the shoulders · swinging the body |
+| Triceps pushdown | upper arms still, arms straight at the bottom | arms not straight · elbows moving away · swinging the body |
+
+**Short on time?** Start with squat, push-up and curl: three friends, one clean and two faulty sets of 8 to 10 reps each, is about 15 minutes per person.
 
 ## Label it in the app
 
@@ -58,6 +65,9 @@ cd .. && python -m experiments.evaluate_labelled   # rules against model, saved 
 The export contains no names, emails or account ids. The evaluation always tests on people who were not in the training data.
 
 ## How to read the result
+
+`per_fault` is the most useful part: *recall* is how many of the faults you labelled the app found, *precision* is how many of the app's corrections you
+agree with.
 
 - **If the rules have the higher ROC-AUC, or the intervals overlap:** keep the rules as the main score and the model marked experimental.
 - **If the model is clearly better:** it has earned a bigger place in the app.

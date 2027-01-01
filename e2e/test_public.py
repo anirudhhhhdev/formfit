@@ -83,7 +83,7 @@ def test_every_page_fits_and_has_names(page: Page, size):
         }""", path))
         if size[0] < 400:
             page.screenshot(path=str(HERE / ".cache" / f"phone{path.replace('/', '-') if path != '/' else '-home'}.png"))
-    for path in ("/", "/try", "/login", "/privacy"):
+    for path in ("/", "/try", "/login", "/privacy", "/forgot-password", "/reset-password"):
         check(path)
     page.goto(BASE)
     page.get_by_test_id("try-demo").click()
@@ -110,7 +110,7 @@ def test_accessibility_rules_and_keyboard(page: Page):
         for v in page.evaluate("async () => (await axe.run({runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']})).violations"):
             problems.extend(f"{path} {v['id']}: {n['html'][:110]} {n['any'][0]['message'][:150] if n['any'] else ''}" for n in v["nodes"])
 
-    for path in ("/", "/try", "/login", "/login?new", "/privacy"):
+    for path in ("/", "/try", "/login", "/login?new", "/privacy", "/forgot-password", "/reset-password#made-up-token"):
         check(path)
     page.goto(BASE)
     for _ in range(12):

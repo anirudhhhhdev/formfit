@@ -61,7 +61,7 @@ FAULT_PENALTY = {
     "shallow_pushup": 30, "elbow_drift": 25, "torso_swing": 25, "partial_extension": 20,
     "partial_curl": 20, "back_arch": 30, "short_press": 20, "torso_lean_lunge": 20,
     "shallow_lunge": 30, "unsteady": 15, "knee_forward": 15, "low_bridge": 30, "low_crunch": 25, "crunch_too_high": 15, "short_situp": 30,
-    "incomplete_lowering": 15,
+    "incomplete_lowering": 15, "low_raise": 25, "raise_too_high": 10,
 }
 
 FAULT_LABEL = {
@@ -73,7 +73,8 @@ FAULT_LABEL = {
     "torso_lean_lunge": "Leaning forward", "shallow_lunge": "Lunge too shallow",
     "unsteady": "Wobbling", "knee_forward": "Front knee far forward", "low_bridge": "Hips not high enough", "low_crunch": "Shoulders barely lifted",
     "crunch_too_high": "Came up too far", "short_situp": "Not all the way up",
-    "incomplete_lowering": "Not all the way down",
+    "incomplete_lowering": "Not all the way down", "low_raise": "Arms not high enough",
+    "raise_too_high": "Arms above shoulder height",
 }
 
 

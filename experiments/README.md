@@ -45,6 +45,11 @@ Only runs that were actually executed are committed. Write-ups comparing runs go
 | `20261226-205341-cv_real_clips_counting` | **real**, guard and gate on, AFTER | original 11: MAE 3.91; false reps 0.81/min (worse) | §8 |
 | `20261226-205207-cv_repcount` | **synthetic**, AFTER | Rep MAE 1.74 → 1.08, recall 0.785 → 0.869, precision 1.000 → 0.998 | §8, §9 |
 | `20261226-210055-browser_fps` | live page, slow CPU **emulated** | At 4× slowdown 8.8 pictures/s, 9.3 with automatic downscaling: helps little | `e2e/bench_fps.py` |
+| `20270101-110011-gym_exercises` | **real**, 34 clips / 69 reps, first and only run of the test clips with frozen rules | Test clips: lateral raise 10 of 10, pushdown 8 for 9, press 5 of 19 | [MODEL_EVALUATION.md](../MODEL_EVALUATION.md) |
+| `20270101-110128-gym_exercises`, `20270101-110355-gym_exercises` | same clips, after presses and curls no longer need visible hips | Press 20 for 19 (counter alone), 17 as the app ships; the others unchanged | same |
+| `20270101-110128-real_clips_repcount` | **real**, 24 clips | Count MAE 0.83 → 0.79 | same |
+| `20270101-110355-cv_real_clips_counting` | **real**, guard and gate on | 18 test clips: MAE 0.56 → 0.50; false reps unchanged at 0.81/min | same |
+| `20270101-110319-cv_repcount` | **synthetic**, after the waist-up fix | Press MAE 0.21 → 0.14, curl 1.54 → 1.52 (guard off); squat, push-up and lunge unchanged | same |
 | posture precision/recall on real video | — | Dataset required before evaluation (no coach-labelled real reps). | — |
 | real-video form accuracy | — | Dataset required before evaluation. (No coach-labelled real reps.) | — |
 | fatigue on real sets | — | Dataset required before evaluation. | — |

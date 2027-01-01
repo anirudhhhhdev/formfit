@@ -6,7 +6,8 @@ from ml.features import EXTRA_FEATURES, FAULT_PENALTY, FEATURES
 from ml.rules import EXERCISE_FAULTS, HOLD_FAULTS
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-Exercise = Literal["squat", "pushup", "curl", "press", "lunge", "bridge", "crunch", "situp", "plank"]
+Exercise = Literal["squat", "pushup", "curl", "press", "lunge", "bridge", "crunch", "situp", "plank",
+                   "lateral", "pushdown"]
 HOLDS = frozenset(HOLD_FAULTS)   # exercises that are timed instead of counted
 
 

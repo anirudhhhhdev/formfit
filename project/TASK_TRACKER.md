@@ -11,7 +11,7 @@
 | A7 | Bounded limiter memory | done |
 | A8 | Limits on sign-up and writes | done |
 | A9 | Long passwords | done |
-| A10 | Account basics, privacy, export | done, except reset by email (needs a provider) |
+| A10 | Account basics, privacy, export | done; reset by email is built and waits for the owner's Brevo key |
 | A11 | Health, startup, 503 vs 401 | done |
 | A12 | Reproducible builds | done |
 | A13 | npm audit, Dependabot | done |
@@ -31,4 +31,4 @@
 | B9 | Fatigue labelled experimental | done |
 | B10 | Load progress, lazy charts | done |
 | B11 | Safety notes | done |
-| B12 | More exercises (optional) | not done: no usable real clips, see DECISIONS.md |
+| B12 | More exercises (optional) | done where real clips exist: 4 floor exercises, lateral raise, triceps pushdown |

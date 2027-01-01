@@ -51,6 +51,9 @@ def main() -> None:
     elif task == "floor_exercises":
         from experiments.real_clips.floor import run as run_floor
         report = run_floor(cfg, out)
+    elif task == "gym_exercises":
+        from experiments.real_clips.gym import run as run_gym
+        report = run_gym(cfg, out)
         (out / "metrics.json").write_text(json.dumps(report, indent=2))
     elif task == "stress":
         from experiments.real_clips.stress import run as run_stress

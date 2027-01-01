@@ -8,7 +8,7 @@ import { LandmarkGuard, type GuardOptions } from "./guard";
 import { FAULT_SHARE, HoldTracker, type Hold } from "./hold";
 import type { ExerciseRecognizer, Recognition } from "./exercise";
 import {
-  EXERCISES, FAULT_INFO, NEUTRAL, checkVisibility, evaluateRep, frameMetrics, requiredJoints, scoreFaults, toApiFeatures,
+  EXERCISES, FAULT_INFO, NEUTRAL, canSee, checkVisibility, evaluateRep, frameMetrics, requiredJoints, scoreFaults, toApiFeatures,
   type ExerciseId, type FaultCode, type FrameMetrics, type RepFeatures,
 } from "./rules";
 
@@ -313,7 +313,9 @@ export class PoseSession {
     // ---- tracking confidence for this frame ----
     const need = requiredJoints(this.exercise, this.side);
     const noise = this.jitter.update(raw.primary, t);
-    const conf = visibilityScore(need.map((i) => lms![i].visibility ?? 0)) * (noise === null ? 1 : jitterScore(noise));
+    const seen = visibilityScore(need.map((i) => lms![i].visibility ?? 0)) * (noise === null ? 1 : jitterScore(noise));
+    // a joint the form checks need is out of the picture: still good enough to count, never to judge the form
+    const conf = need.every((i) => canSee(lms![i])) ? seen : Math.min(seen, FRAME_MIN - 0.01);
     this.confEma = 0.3 * conf + 0.7 * this.confEma;
     this.weakest = weakestPart(lms, need);
     this.buf[this.buf.length - 1].conf = conf;

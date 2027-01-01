@@ -1,0 +1,539 @@
+{
+  "dataset": {
+    "name": "formfit-real-clips-gym",
+    "synthetic": false,
+    "manifest_sha256": "e4568a2a722a7cb9508e3a326d23c1fc4c1868b193f70c0d1357613d8916c0ac",
+    "n_clips": 34
+  },
+  "counting": {
+    "lateral": {
+      "dev": {
+        "n_clips": 11,
+        "gt_reps_total": 15,
+        "pred_reps_total": 14,
+        "mae": 0.091,
+        "mean_signed_error": -0.091,
+        "exact_match_rate": 0.909,
+        "within_1_rate": 1.0,
+        "relative_count_error": 0.067,
+        "scored_share_of_predicted": 0.857,
+        "people": 1
+      },
+      "test": {
+        "n_clips": 4,
+        "gt_reps_total": 10,
+        "pred_reps_total": 10,
+        "mae": 0.0,
+        "mean_signed_error": 0.0,
+        "exact_match_rate": 1.0,
+        "within_1_rate": 1.0,
+        "relative_count_error": 0.0,
+        "scored_share_of_predicted": 1.0,
+        "people": 2
+      }
+    },
+    "pushdown": {
+      "dev": {
+        "n_clips": 8,
+        "gt_reps_total": 16,
+        "pred_reps_total": 16,
+        "mae": 0.0,
+        "mean_signed_error": 0.0,
+        "exact_match_rate": 1.0,
+        "within_1_rate": 1.0,
+        "relative_count_error": 0.0,
+        "scored_share_of_predicted": 1.0,
+        "people": 4
+      },
+      "test": {
+        "n_clips": 6,
+        "gt_reps_total": 9,
+        "pred_reps_total": 8,
+        "mae": 0.5,
+        "mean_signed_error": -0.167,
+        "exact_match_rate": 0.5,
+        "within_1_rate": 1.0,
+        "relative_count_error": 0.333,
+        "scored_share_of_predicted": 0.875,
+        "people": 6
+      }
+    },
+    "press": {
+      "test": {
+        "n_clips": 5,
+        "gt_reps_total": 19,
+        "pred_reps_total": 5,
+        "mae": 2.8,
+        "mean_signed_error": -2.8,
+        "exact_match_rate": 0.2,
+        "within_1_rate": 0.2,
+        "relative_count_error": 0.737,
+        "scored_share_of_predicted": 0.8,
+        "people": 2
+      }
+    }
+  },
+  "clips": [
+    {
+      "id": "lateral_2_25",
+      "split": "dev",
+      "person": "A",
+      "view": "front",
+      "gt_reps": 1,
+      "pred_reps": 1,
+      "scored_reps": 1,
+      "conditions": [
+        "hands cut off at the top"
+      ]
+    },
+    {
+      "id": "lateral_2_38",
+      "split": "dev",
+      "person": "A",
+      "view": "oblique",
+      "gt_reps": 1,
+      "pred_reps": 1,
+      "scored_reps": 1,
+      "conditions": [
+        "seated"
+      ]
+    },
+    {
+      "id": "lateral_2_75",
+      "split": "dev",
+      "person": "A",
+      "view": "rear",
+      "gt_reps": 2,
+      "pred_reps": 2,
+      "scored_reps": 1,
+      "conditions": [
+        "camera pulls back"
+      ]
+    },
+    {
+      "id": "lateral_2_82",
+      "split": "dev",
+      "person": "A",
+      "view": "rear",
+      "gt_reps": 1,
+      "pred_reps": 1,
+      "scored_reps": 1,
+      "conditions": [
+        "hands cut off at the top"
+      ]
+    },
+    {
+      "id": "lateral_2_95",
+      "split": "dev",
+      "person": "A",
+      "view": "front",
+      "gt_reps": 1,
+      "pred_reps": 1,
+      "scored_reps": 1,
+      "conditions": [
+        "hands cut off at the top",
+        "slow"
+      ]
+    },
+    {
+      "id": "lateral_2_103",
+      "split": "dev",
+      "person": "A",
+      "view": "rear",
+      "gt_reps": 1,
+      "pred_reps": 1,
+      "scored_reps": 0,
+      "conditions": [
+        "hands cut off at the top"
+      ]
+    },
+    {
+      "id": "lateral_2_123",
+      "split": "dev",
+      "person": "A",
+      "view": "front",
+      "gt_reps": 3,
+      "pred_reps": 2,
+      "scored_reps": 2,
+      "conditions": [
+        "starts with the arms already rising"
+      ]
+    },
+    {
+      "id": "lateral_3_0",
+      "split": "dev",
+      "person": "A",
+      "view": "rear",
+      "gt_reps": 1,
+      "pred_reps": 1,
+      "scored_reps": 1,
+      "conditions": [
+        "hands cut off at the top"
+      ]
+    },
+    {
+      "id": "lateral_3_8",
+      "split": "dev",
+      "person": "A",
+      "view": "front",
+      "gt_reps": 1,
+      "pred_reps": 1,
+      "scored_reps": 1,
+      "conditions": [
+        "starts with the arms up"
+      ]
+    },
+    {
+      "id": "lateral_3_24",
+      "split": "dev",
+      "person": "A",
+      "view": "front",
+      "gt_reps": 1,
+      "pred_reps": 1,
+      "scored_reps": 1,
+      "conditions": [
+        "starts with the arms up"
+      ]
+    },
+    {
+      "id": "lateral_3_64",
+      "split": "dev",
+      "person": "A",
+      "view": "rear-oblique",
+      "gt_reps": 2,
+      "pred_reps": 2,
+      "scored_reps": 2,
+      "conditions": [
+        "camera pulls back"
+      ]
+    },
+    {
+      "id": "lateral_3_4",
+      "split": "test",
+      "person": "B",
+      "view": "front",
+      "gt_reps": 1,
+      "pred_reps": 1,
+      "scored_reps": 1,
+      "conditions": [
+        "slow"
+      ]
+    },
+    {
+      "id": "lateral_3_90",
+      "split": "test",
+      "person": "C",
+      "view": "front",
+      "gt_reps": 3,
+      "pred_reps": 3,
+      "scored_reps": 3,
+      "conditions": []
+    },
+    {
+      "id": "lateral_3_110",
+      "split": "test",
+      "person": "C",
+      "view": "front",
+      "gt_reps": 3,
+      "pred_reps": 3,
+      "scored_reps": 3,
+      "conditions": [
+        "hips at the edge of the picture",
+        "other people in the background"
+      ]
+    },
+    {
+      "id": "lateral_3_122",
+      "split": "test",
+      "person": "C",
+      "view": "front",
+      "gt_reps": 3,
+      "pred_reps": 3,
+      "scored_reps": 3,
+      "conditions": []
+    },
+    {
+      "id": "pushdown_0_27",
+      "split": "dev",
+      "person": "D",
+      "view": "side",
+      "gt_reps": 1,
+      "pred_reps": 1,
+      "scored_reps": 1,
+      "conditions": []
+    },
+    {
+      "id": "pushdown_0_107",
+      "split": "dev",
+      "person": "D",
+      "view": "oblique",
+      "gt_reps": 1,
+      "pred_reps": 1,
+      "scored_reps": 1,
+      "conditions": []
+    },
+    {
+      "id": "pushdown_0_45",
+      "split": "dev",
+      "person": "E",
+      "view": "oblique",
+      "gt_reps": 1,
+      "pred_reps": 1,
+      "scored_reps": 1,
+      "conditions": []
+    },
+    {
+      "id": "pushdown_0_124",
+      "split": "dev",
+      "person": "F",
+      "view": "side",
+      "gt_reps": 1,
+      "pred_reps": 1,
+      "scored_reps": 1,
+      "conditions": [
+        "leaning forward"
+      ]
+    },
+    {
+      "id": "pushdown_2_46",
+      "split": "dev",
+      "person": "G",
+      "view": "side",
+      "gt_reps": 1,
+      "pred_reps": 1,
+      "scored_reps": 1,
+      "conditions": [
+        "fades in"
+      ]
+    },
+    {
+      "id": "pushdown_3_73",
+      "split": "dev",
+      "person": "G",
+      "view": "side",
+      "gt_reps": 3,
+      "pred_reps": 3,
+      "scored_reps": 3,
+      "conditions": [
+        "starts with the elbows straight"
+      ]
+    },
+    {
+      "id": "pushdown_3_93",
+      "split": "dev",
+      "person": "G",
+      "view": "side",
+      "gt_reps": 4,
+      "pred_reps": 4,
+      "scored_reps": 4,
+      "conditions": []
+    },
+    {
+      "id": "pushdown_3_111",
+      "split": "dev",
+      "person": "G",
+      "view": "side",
+      "gt_reps": 4,
+      "pred_reps": 4,
+      "scored_reps": 4,
+      "conditions": []
+    },
+    {
+      "id": "pushdown_0_13",
+      "split": "test",
+      "person": "H",
+      "view": "side",
+      "gt_reps": 1,
+      "pred_reps": 1,
+      "scored_reps": 1,
+      "conditions": [
+        "elbows away from the body"
+      ]
+    },
+    {
+      "id": "pushdown_0_70",
+      "split": "test",
+      "person": "I",
+      "view": "side",
+      "gt_reps": 1,
+      "pred_reps": 1,
+      "scored_reps": 1,
+      "conditions": [
+        "whole body visible"
+      ]
+    },
+    {
+      "id": "pushdown_0_92",
+      "split": "test",
+      "person": "J",
+      "view": "side",
+      "gt_reps": 1,
+      "pred_reps": 0,
+      "scored_reps": 0,
+      "conditions": [
+        "leaning forward"
+      ]
+    },
+    {
+      "id": "pushdown_1_8",
+      "split": "test",
+      "person": "K",
+      "view": "side",
+      "gt_reps": 1,
+      "pred_reps": 2,
+      "scored_reps": 1,
+      "conditions": [
+        "dark picture"
+      ]
+    },
+    {
+      "id": "pushdown_3_70",
+      "split": "test",
+      "person": "L",
+      "view": "side",
+      "gt_reps": 2,
+      "pred_reps": 2,
+      "scored_reps": 2,
+      "conditions": []
+    },
+    {
+      "id": "pushdown_3_89",
+      "split": "test",
+      "person": "M",
+      "view": "front",
+      "gt_reps": 3,
+      "pred_reps": 2,
+      "scored_reps": 2,
+      "conditions": [
+        "camera moves at the start"
+      ]
+    },
+    {
+      "id": "press_3_5",
+      "split": "test",
+      "person": "N",
+      "view": "front",
+      "gt_reps": 4,
+      "pred_reps": 0,
+      "scored_reps": 0,
+      "conditions": [
+        "machine",
+        "seated"
+      ]
+    },
+    {
+      "id": "press_3_33",
+      "split": "test",
+      "person": "N",
+      "view": "front",
+      "gt_reps": 5,
+      "pred_reps": 2,
+      "scored_reps": 1,
+      "conditions": [
+        "machine",
+        "seated"
+      ]
+    },
+    {
+      "id": "press_3_45",
+      "split": "test",
+      "person": "N",
+      "view": "front",
+      "gt_reps": 4,
+      "pred_reps": 0,
+      "scored_reps": 0,
+      "conditions": [
+        "machine",
+        "seated",
+        "hands leave the picture"
+      ]
+    },
+    {
+      "id": "press_3_77",
+      "split": "test",
+      "person": "N",
+      "view": "front",
+      "gt_reps": 3,
+      "pred_reps": 0,
+      "scored_reps": 0,
+      "conditions": [
+        "machine",
+        "seated",
+        "one hand leaves the picture"
+      ]
+    },
+    {
+      "id": "press_3_100",
+      "split": "test",
+      "person": "O",
+      "view": "oblique",
+      "gt_reps": 3,
+      "pred_reps": 3,
+      "scored_reps": 3,
+      "conditions": [
+        "machine",
+        "seated",
+        "starts with the arms up"
+      ]
+    }
+  ],
+  "false_reps_new_counters": {
+    "lateral": {
+      "clips": 58,
+      "minutes": 20.4,
+      "false_reps": 27,
+      "per_minute": 1.32,
+      "worst": [
+        [
+          "pub_squat_042",
+          20
+        ],
+        [
+          "press_3_100",
+          3
+        ],
+        [
+          "pub_curl_085",
+          2
+        ],
+        [
+          "pub_pushup_088",
+          1
+        ],
+        [
+          "gym_squat_043",
+          1
+        ]
+      ]
+    },
+    "pushdown": {
+      "clips": 59,
+      "minutes": 20.9,
+      "false_reps": 87,
+      "per_minute": 4.17,
+      "worst": [
+        [
+          "pub_curl_085",
+          24
+        ],
+        [
+          "pub_squat_042",
+          15
+        ],
+        [
+          "pub_squat_129",
+          14
+        ],
+        [
+          "pub_squat_135",
+          14
+        ],
+        [
+          "pub_squat_130",
+          11
+        ]
+      ]
+    }
+  },
+  "note": "Small sample from a few fitness channels: short clips, mostly experienced people. This measures counting, not whether the form scores are right: nobody has labelled the form in these clips."
+}
