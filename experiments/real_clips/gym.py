@@ -35,6 +35,7 @@ def run(cfg: dict, out_dir: Path) -> dict:
     for r in rows:
         r.update({k: info[r["id"]][k] for k in ("split", "view", "person", "conditions", "source_type")})
     (out_dir / "per_clip.json").write_text(json.dumps(rows, indent=1))
+    shipped = _count(gym, out_dir / "per_clip_as_shipped.json", as_shipped=True)
     counting = {ex: {sp: _metrics([r for r in rows if r["exercise"] == ex and r["split"] == sp]) | {
                      "people": len({r["person"] for r in rows if r["exercise"] == ex and r["split"] == sp})}
                      for sp in ("dev", "test") if any(r["exercise"] == ex and r["split"] == sp for r in rows)}
@@ -42,6 +43,8 @@ def run(cfg: dict, out_dir: Path) -> dict:
     return {
         "dataset": {"name": "formfit-real-clips-gym", "synthetic": False, "manifest_sha256": sha256(GYM_MANIFEST), "n_clips": len(gym)},
         "counting": counting,
+        "counting_as_shipped": {ex: _metrics([r for r in shipped if r["exercise"] == ex]) | {
+                                    "rejected_reps": sum(r["rejected_reps"] for r in shipped if r["exercise"] == ex)} for ex in (*NEW, "press")},
         "clips": [{k: r[k] for k in ("id", "split", "person", "view", "gt_reps", "pred_reps", "scored_reps", "conditions")} for r in rows],
         "false_reps_new_counters": _false_reps(gym + others, NEW, out_dir / "cross.json"),
         "note": "Small sample from a few fitness channels: short clips, mostly experienced people. This measures counting, "
